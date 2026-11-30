@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import logoLaranja from './assets/logoLaranja.png';
 import { Botao } from './ui/index';
 import { variantesCabecalho, variantesCabecalhoUsuario } from './headerConfig';
+import { useGora } from '../features/onboarding/goraContext';
 
 export default function Cabecalho({
   variante = 'usuario',
@@ -13,6 +14,7 @@ export default function Cabecalho({
   acaoPrincipal,
 }) {
   const localizacao = useLocation();
+  const areaInicial = useGora()?.areaInicial;
   const referenciaCabecalho = useRef(null);
   const referenciaBotao = useRef(null);
   const idMenu = useId();
@@ -117,12 +119,20 @@ export default function Cabecalho({
     linksNavegacao.map(item => {
       const ancora = item.rota.startsWith('#');
       const Elemento = ancora ? 'a' : Link;
+      const destinoGuiado = areaInicial?.item === item.rota ? areaInicial : null;
       return (
         <Elemento
           key={item.rota}
-          {...(ancora ? { href: item.rota } : { to: item.rota })}
+          {...(ancora ? { href: item.rota } : { to: destinoGuiado?.rota ?? item.rota })}
+          data-gora-alvo={destinoGuiado ? 'area-inicial' : undefined}
           aria-current={ehRotaAtiva(item.rota) ? 'page' : undefined}
-          onClick={fecharMenu}
+          onClick={evento => {
+            fecharMenu();
+            if (!evento.defaultPrevented && evento.button === 0 &&
+                !evento.ctrlKey && !evento.metaKey && !evento.shiftKey && !evento.altKey) {
+              destinoGuiado?.aoAbrir();
+            }
+          }}
           className={`text-sm font-bold transition-colors hover:text-(--laranja-principal) sm:text-[15px] ${
             ehRotaAtiva(item.rota)
               ? 'text-(--laranja-principal)'
@@ -173,13 +183,13 @@ export default function Cabecalho({
         <Link
           className='min-w-0 @min-[72rem]/cabecalho:shrink-0'
           to={rotaLogo}
-          aria-label='Página inicial Iagora'
+          aria-label='Página inicial I Agora'
           onClick={fecharMenu}
         >
           <img
             className='block h-[42px] w-[126px] object-contain sm:h-[46px]'
             src={logoLaranja}
-            alt='IAgora'
+            alt='I Agora'
           />
         </Link>
 
@@ -203,6 +213,7 @@ export default function Cabecalho({
             aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={menuAberto}
             aria-controls={idMenu}
+            data-gora-alvo={areaInicial ? 'menu-principal' : undefined}
             onClick={() => setAbertoEm(menuAberto ? null : chaveNavegacao)}
           >
             {menuAberto ? (

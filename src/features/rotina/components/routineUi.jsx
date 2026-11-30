@@ -234,8 +234,7 @@ export function CabecalhoModalRotina({
 }
 
 export function CampoRotina({ erro, classe = '', ...propriedades }) {
-  const temSeletor =
-    propriedades.type === 'date' || propriedades.type === 'time';
+  const temSeletor = propriedades.type === 'time';
   return (
     <div className={`${classesRotina.envoltorioCampo} ${classe}`}>
       <CampoFormulario

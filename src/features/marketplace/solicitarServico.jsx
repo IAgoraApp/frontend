@@ -20,6 +20,7 @@ export default function SolicitarServico({
   aoEnviar,
 }) {
   const servidor = useDadosServidor();
+  const pagamentoTeste = servidor && import.meta.env.VITE_IAGORA_ESTANDE === 'true';
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   const [usarNovoEndereco, setUsarNovoEndereco] = useState(!endereco);
@@ -36,7 +37,7 @@ export default function SolicitarServico({
       if (!descricao) throw new Error('Descreva o serviço que você precisa.');
       if (data && data < `${hoje()}T00:00`)
         throw new Error('Escolha uma data a partir de hoje.');
-      if (!dados.has('ciente'))
+      if (!pagamentoTeste && !dados.has('ciente'))
         throw new Error('Confirme como o pagamento será combinado.');
       let chatId;
       const novoEndereco = usarNovoEndereco
@@ -129,7 +130,7 @@ export default function SolicitarServico({
   }
 
   return (
-    <DialogoMarketplace titulo='Iniciar conversa' aoFechar={aoFechar}>
+    <DialogoMarketplace titulo={pagamentoTeste ? 'Solicitar serviço' : 'Iniciar conversa'} aoFechar={aoFechar}>
       <div className='mercado-a-dialogo-contexto'>
         <MarcaEmpresa empresa={empresa} />
         <div>
@@ -209,10 +210,10 @@ export default function SolicitarServico({
             Ao enviar, uma conversa deste serviço será aberta para combinar os
             detalhes.
           </p>
-          <label>
+          {pagamentoTeste ? <p>Você confere a proposta da empresa antes de pagar.</p> : <label>
             <input type='checkbox' name='ciente' required /> Estou ciente de que
             o pagamento é combinado e feito diretamente com a empresa.
-          </label>
+          </label>}
         </div>
         {erro && (
           <p className='mvp-confirmacao' role='alert'>
@@ -221,7 +222,7 @@ export default function SolicitarServico({
         )}
         <div className='mercado-a-contato-acoes'>
           <button type='submit' disabled={enviando} className='mvp-primario'>
-            Abrir conversa
+            {pagamentoTeste ? 'Enviar solicitação' : 'Abrir conversa'}
           </button>
           <button type='button' className='mvp-link' onClick={aoFechar}>
             Voltar

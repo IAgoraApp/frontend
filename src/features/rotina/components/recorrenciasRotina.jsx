@@ -1,3 +1,4 @@
+import { EntradaData } from '../../../shared/ui/entradaData';
 import { contaApi } from '../../../app/dados/contaApi';
 import { useDadosServidor } from '../../../app/dados/contextoServidor';
 import { editarRecorrenciaRotina } from '../rotinaApi';
@@ -159,8 +160,7 @@ function EditorRecorrencia({ regra, tarefas, aoSalvar, aoFechar, aoExcluir }) {
         <div className='rotina-recorrencia-campos'>
           <label>
             Começa em
-            <input
-              type='date'
+            <EntradaData
               name='inicio'
               required
               defaultValue={regra?.inicio || hoje()}
@@ -168,7 +168,7 @@ function EditorRecorrencia({ regra, tarefas, aoSalvar, aoFechar, aoExcluir }) {
           </label>
           <label>
             Termina em (opcional)
-            <input type='date' name='fim' defaultValue={regra?.fim || ''} />
+            <EntradaData name='fim' defaultValue={regra?.fim || ''} />
           </label>
         </div>
         {erro && (

@@ -1,5 +1,3 @@
-import { ArrowUpRight } from 'lucide-react';
-
 const variantes = {
   solido: 'rounded-full px-7 py-3 min-h-[48px] font-bold',
   secundario:
@@ -10,7 +8,7 @@ const variantes = {
     'rounded-full bg-[#102a43] px-7 py-3 min-h-[48px] font-bold text-white hover:bg-[#0c1f32]',
   contorno:
     'rounded-full border border-[#dbe5ed] bg-white px-6 py-3 min-h-[48px] font-bold text-(--azul-titulo) hover:bg-[#f4f7fa]',
-  link: 'gap-2 font-bold',
+  link: 'gap-2 font-bold hover:underline underline-offset-4',
 };
 
 const cores = {
@@ -59,7 +57,6 @@ export function Botao({
       {...propriedades}
     >
       {children}
-      {variante === 'link' && <ArrowUpRight size={18} aria-hidden='true' />}
     </Etiqueta>
   );
 }

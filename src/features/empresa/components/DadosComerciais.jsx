@@ -1,3 +1,4 @@
+import { validarCnpj, validarTelefoneComercial } from '../validacaoComercial';
 import { useDadosServidor } from '../../../app/dados/contextoServidor';
 import { salvarPerfilEmpresa } from '../empresaApi';
 import ImagemMarketplace from '../../marketplace/ImagemMarketplace';
@@ -214,9 +215,10 @@ export default function DadosComerciais({
           descricao,
           local,
         } = valores;
-        const cnpjSemMascara = cnpj?.replace(/\D/g, '');
-        if (!/^\d{14}$/.test(cnpjSemMascara ?? ''))
-          throw new Error('Informe os 14 dígitos do CNPJ.');
+        const cnpjCanonico = empresa && cnpj === empresa.cnpj
+          ? cnpj : validarCnpj(cnpj);
+        const telefoneCanonico = empresa && telefone === empresa.telefone
+          ? telefone : validarTelefoneComercial(telefone);
         if (site && !/^https?:\/\//i.test(site))
           throw new Error('O site deve começar com http:// ou https://.');
         const alterados = JSON.parse(valores.horario_atendimento ?? '{}');
@@ -233,9 +235,9 @@ export default function DadosComerciais({
         }
         const dados = {
           nome,
-          cnpj: cnpjSemMascara,
+          cnpj: cnpjCanonico,
           categoria,
-          telefone,
+          telefone: telefoneCanonico,
           email_comercial,
           site,
           descricao,

@@ -129,7 +129,7 @@ const classesRotina = {
   legendaCalendario:
     'flex flex-wrap gap-x-3 gap-y-1 [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5 text-xs',
   modal:
-    'fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-180 max-h-[calc(100dvh-1rem)] overflow-hidden overscroll-contain rounded-xl border border-[#dbe5ed] bg-white p-0 shadow-[0_1.5rem_5rem_#102a4333] backdrop:bg-[#102a4373] backdrop:backdrop-blur-[3px] open:flex open:flex-col max-[480px]:w-[calc(100%-1.5rem)]',
+    'fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-180 max-h-[calc(100dvh-1rem)] overflow-hidden overscroll-contain rounded-xl border border-[#dbe5ed] bg-white p-0 shadow-[0_1.5rem_5rem_#102a4333] backdrop:bg-[#102a4373] open:flex open:flex-col max-[480px]:w-[calc(100%-1.5rem)]',
   modalLargo: 'max-w-260',
   barraModal:
     'relative flex min-w-0 shrink-0 basis-11 items-center bg-white px-4',

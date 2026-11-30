@@ -2,7 +2,7 @@ import { useDadosServidor } from '../../../app/dados/contextoServidor';
 import { salvarPerfilPessoal } from '../perfilApi';
 import { useAvisoPerfilA } from '../../../app/avisos/avisosPerfilA';
 import { useState } from 'react';
-import { ArrowRight, Check, House, KeyRound } from 'lucide-react';
+import { Check, House, KeyRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { definirUsuarioMvpAtivo, rotaPerfilMoradia } from '../../../app/dados/perfilNavegacao';
 import { Botao, Titulo } from '../../../shared/ui';
@@ -77,7 +77,7 @@ export default function MomentoPerfilA({ perfil }) {
             Seu momento de moradia
           </Titulo>
           <p>
-            Escolha a opção que combina com o que você quer organizar no IAgora.
+            Escolha a opção que combina com o que você quer organizar no I Agora.
           </p>
         </header>
         <fieldset className='perfil-momento-opcoes'>
@@ -142,7 +142,7 @@ export default function MomentoPerfilA({ perfil }) {
           ) : (
             atual && (
               <Link to={atual.rota} className='perfil-momento-destino'>
-                {atual.destino} <ArrowRight size={16} aria-hidden='true' />
+                {atual.destino}
               </Link>
             )
           )}

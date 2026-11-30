@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import caixaImg from '../assets/caixa-usuario.png';
@@ -1158,7 +1157,7 @@ export default function SecaoHero() {
 
           <div className='mt-2 flex flex-wrap items-center justify-center gap-3'>
             <Link to='/login' className='inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-(--laranja-principal) px-6 font-bold text-white hover:bg-[#c43300] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--azul-principal)'>
-              Acessar plataforma <ArrowRight size={19} aria-hidden='true' />
+              Acessar plataforma
             </Link>
             <a href='#funcionalidades' className='inline-flex min-h-12 items-center justify-center rounded-full border border-(--borda-suave) bg-white px-6 font-bold text-(--azul-titulo) hover:bg-(--azul-fundo) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--azul-principal)'>
               Conhecer os recursos
@@ -1199,7 +1198,7 @@ export default function SecaoHero() {
           >
             <img
               src={caixaImg}
-              alt='Caixa do Iagora com ferramentas para cuidar da casa'
+              alt='Caixa do I Agora com ferramentas para cuidar da casa'
               className='pointer-events-none invisible block h-auto w-full object-contain'
             />
 

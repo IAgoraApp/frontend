@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Container } from '../../../shared/ui';
 
@@ -25,7 +24,7 @@ export default function SecaoEncerramento() {
           to='/login'
           className='inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-(--laranja-principal) px-5 font-bold text-white hover:bg-[#c43300] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
         >
-          Acessar plataforma <ArrowRight size={18} aria-hidden='true' />
+          Acessar plataforma
         </Link>
       </Container>
     </section>

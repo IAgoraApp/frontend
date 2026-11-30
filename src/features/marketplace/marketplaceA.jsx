@@ -34,6 +34,7 @@ import './marketplaceA.css';
 
 export default function MarketplaceA({ dentroDaEmpresa = false }) {
   const servidor = useDadosServidor();
+  const pagamentoTeste = servidor && import.meta.env.VITE_IAGORA_ESTANDE === 'true';
   const preparacao = usePerfilPreparacao();
   const { b, perfil, endereco } = useBancoMvp();
   const { id, slug } = useParams();
@@ -199,7 +200,9 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
                 </p>
               )}
               <p className='mercado-a-servico-pagamento'>
-                Pagamento combinado diretamente com a empresa.
+                {pagamentoTeste
+                  ? 'Solicite o serviço e pague pelo I Agora depois de aceitar a proposta.'
+                  : 'Pagamento combinado diretamente com a empresa.'}
               </p>
               {!dentroDaEmpresa && <div className='mercado-a-servico-acoes'>
                 {chatLiberado(pedidoAberto) ? (
@@ -218,7 +221,7 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
                     className='mvp-primario'
                     onClick={() => setContratar(true)}
                   >
-                    Iniciar conversa
+                    {pagamentoTeste ? 'Solicitar serviço' : 'Iniciar conversa'}
                   </button>
                 )}
                 <Link className='mvp-link' to='/servicos-contratados'>

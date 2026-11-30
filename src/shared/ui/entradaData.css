@@ -1,0 +1,53 @@
+.entrada-data {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  width: 100%;
+}
+
+.entrada-data > input[type='text'] {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding-inline-end: 3rem;
+}
+
+.entrada-data-botao {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  max-height: 100%;
+  border-radius: 8px;
+  color: var(--azul-titulo);
+}
+
+.entrada-data-botao:focus-visible {
+  outline: 2px solid var(--laranja-principal);
+  outline-offset: -2px;
+}
+
+.entrada-data-botao:disabled {
+  opacity: 0.5;
+}
+
+.entrada-data > .entrada-data-nativa[data-visivel='false'] {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.entrada-data-erro {
+  margin-top: 0.25rem;
+  color: var(--vermelho-alerta);
+  font-size: 0.875rem;
+}

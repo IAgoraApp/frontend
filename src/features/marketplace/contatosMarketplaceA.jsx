@@ -1,6 +1,5 @@
 import { useDadosServidor } from '../../app/dados/contextoServidor';
 import { gravarAvaliacao, marcarMensagensLidas, mudarContratacao, ocultarConversa, salvarMensagem } from './marketplaceApi';
-import { usePerfilPreparacao } from '../../app/dados/perfilNavegacao';
 import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -15,7 +14,7 @@ import DialogoMarketplace from './dialogoMarketplace';
 import AcordoServico from './acordoServico';
 import CaixaConversas from './CaixaConversas';
 import NavegacaoMarketplace from './navegacaoMarketplace';
-import { statusContratacao } from './marketplaceDados';
+import { rotuloContratacao } from './marketplaceDados';
 import {
   chatDaContratacao,
   chatLiberado,
@@ -48,7 +47,6 @@ export default function ContatosMarketplaceA({
   const atualizar = servidor?.atualizar;
   const [ocupado, setOcupado] = useState(false);
   const navegar = useNavigate();
-  const preparacao = usePerfilPreparacao();
   const [params] = useSearchParams();
   const filtro = params.get('status');
   const concluidos = filtro === 'concluidos' || filtro === 'avaliados';
@@ -229,7 +227,7 @@ export default function ContatosMarketplaceA({
                           {servico?.titulo || 'Serviço indisponível'}
                         </strong>
                         <span className='mercado-a-nota'>
-                          {statusContratacao[c.status] || c.status}
+                          {rotuloContratacao(c)}
                         </span>
                       </div>
                       <p>{c.descricao}</p>
@@ -326,9 +324,7 @@ export default function ContatosMarketplaceA({
               servicoAtual &&
               [
                 empresaAtual?.nome,
-                vinculoAtual &&
-                  (statusContratacao[vinculoAtual.status] ||
-                    vinculoAtual.status),
+                vinculoAtual && rotuloContratacao(vinculoAtual),
               ]
                 .filter(Boolean)
                 .join(' · ')
@@ -345,13 +341,11 @@ export default function ContatosMarketplaceA({
                       )}
                     </p>
                   )}
-                  {!preparacao && (
-                    <AcordoServico
-                      pedido={vinculoAtual}
-                      propostas={banco.propostas_marketplace}
-                      userId={perfil.user_id}
-                    />
-                  )}
+                  <AcordoServico
+                    pedido={vinculoAtual}
+                    propostas={banco.propostas_marketplace}
+                    userId={perfil.user_id}
+                  />
                 </>
               )
             }

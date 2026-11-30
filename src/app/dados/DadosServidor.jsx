@@ -9,7 +9,7 @@ import { carregarPerfil } from '../../features/perfil/perfilApi';
 import { carregarCobrancas } from '../../features/perfil/cobrancasApi';
 import { carregarFinancas } from '../../features/financas/financasApi';
 import { carregarRotina } from '../../features/rotina/rotinaApi';
-import { carregarCozinha } from '../../features/cozinha/cozinhaApi';
+import { carregarCozinha, carregarItensCompras } from '../../features/cozinha/cozinhaApi';
 import { carregarCasa } from '../../features/casa/casaApi';
 import {
   carregarDinheiro,
@@ -50,8 +50,8 @@ async function consultar(sessao, escopo, detalhe, signal) {
       carregarRotina(sessao.id, opcoes),
       carregarFinancas(sessao.id, opcoes),
     ]);
-    const cozinha = await carregarCozinha(sessao.id, casa, opcoes);
-    return { ...base, ...casa, ...rotina, ...financas, ...cozinha };
+    const compras = await carregarItensCompras(casa, opcoes);
+    return { ...base, ...casa, ...rotina, ...financas, ...compras };
   }
   if (escopo === 'dinheiro' || escopo === 'inicio-b') {
     const [dinheiro, moradia, jornada, aprendizado] = await Promise.all([
@@ -78,14 +78,14 @@ async function consultar(sessao, escopo, detalhe, signal) {
     const casa = await carregarCasa(sessao.id, perfil, opcoes);
     const cozinha =
       escopo === 'cozinha'
-        ? await carregarCozinha(sessao.id, casa, opcoes)
+        ? await carregarCozinha(sessao.id, casa, opcoes, detalhe.receita)
         : {};
     return { ...base, ...casa, ...cozinha };
   }
   return base;
 }
 
-function Carregador({ sessao, escopo, aula, chat, servico, cobrancas, children }) {
+function Carregador({ sessao, escopo, aula, chat, servico, cobrancas, receita, contratacao, children }) {
   const requisicao = useRef(null);
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState('');
@@ -99,7 +99,7 @@ function Carregador({ sessao, escopo, aula, chat, servico, cobrancas, children }
       const resultado = await consultar(
         { id, email, tipo, token },
         escopo,
-        { aula, chat, servico, cobrancas },
+        { aula, chat, servico, cobrancas, receita, contratacao },
         controller.signal
       );
       if (!controller.signal.aborted) {
@@ -109,7 +109,7 @@ function Carregador({ sessao, escopo, aula, chat, servico, cobrancas, children }
     } catch (falha) {
       if (!controller.signal.aborted) setErro(falha.message);
     }
-  }, [id, email, tipo, token, escopo, aula, chat, servico, cobrancas]);
+  }, [id, email, tipo, token, escopo, aula, chat, servico, cobrancas, receita, contratacao]);
 
   useEffect(() => {
     let ativo = true;
@@ -136,6 +136,7 @@ const rotasMarketplace =
 function escopoDaPagina(pathname, tipo, params) {
   if (rotasMarketplace.test(pathname)) return 'marketplace';
   if (tipo === 2) return 'empresa';
+  if (pathname === '/financas-b/registros') return 'financas';
   if (
     /^\/(financas-b|planejamento|encontrar-casa|minhajornada)(\/|$)/.test(
       pathname
@@ -170,6 +171,7 @@ export default function DadosServidor({ sessao, children }) {
     params
   );
   const aula = escopo === 'aprendizado' ? Number(params.get('aula')) : 0;
+  const receita = escopo === 'cozinha' ? Number(params.get('editar') ?? params.get('receita')) || 0 : 0;
   const chat = Number(
     pathname.match(/\/(?:meus-contatos|contatos)\/(\d+)(\/|$)/)?.[1] ?? 0
   );
@@ -178,16 +180,20 @@ export default function DadosServidor({ sessao, children }) {
       0
   );
   const cobrancas = escopo === 'empresa' && (
+    pathname.replace(/\/$/, '') === '/empresa/planos' ||
     /^\/(?:empresa\/anuncios|meus-servicos)\/\d+\/?$/.test(pathname) ||
     ['/empresa/perfil', '/perfil-empresa'].includes(pathname.replace(/\/$/, '')) &&
       ['assinatura', 'pagamentos'].includes(params.get('visao'))
   );
+  const contratacao = pathname === '/empresa/contatos' ? Number(params.get('contratacao')) || 0 : 0;
   return (
     <Carregador
-      key={[sessao.token, escopo, aula, chat, servico, cobrancas].join(':')}
+      key={[sessao.token, escopo, aula, chat, servico, cobrancas, receita, contratacao].join(':')}
+      receita={receita}
       cobrancas={cobrancas}
       chat={chat}
       servico={servico}
+      contratacao={contratacao}
       aula={aula}
       sessao={sessao}
       escopo={escopo}

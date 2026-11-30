@@ -25,3 +25,27 @@
     }
   }
 }
+
+@media (min-width: 1280px) {
+  .fundo-ondas {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+  }
+
+  .fundo-ondas::before,
+  .fundo-ondas::after {
+    position: absolute;
+    z-index: -1;
+    bottom: 0;
+    width: min(14vw, 220px);
+    height: clamp(140px, 36vh, 340px);
+    background: var(--laranja-fundo);
+    mask: url('../../features/onboarding/assets/onda.svg') left center / 250% 100% no-repeat;
+    pointer-events: none;
+    content: '';
+  }
+
+  .fundo-ondas::before { left: 0; }
+  .fundo-ondas::after { right: 0; transform: scaleX(-1); }
+}

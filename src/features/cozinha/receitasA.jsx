@@ -35,6 +35,7 @@ import {
   situacoesPreparo,
   tiposReceita,
 } from './receitasDados';
+import { selecionarCatalogoMvp } from './catalogoMvp';
 import './receitasA.css';
 
 const visoes = {
@@ -427,7 +428,7 @@ export default function ReceitasA({ banco, casaId, usuario }) {
       .map(item => [item.receita_id, item.status])
   );
   const origem = {
-    inicio: publicas,
+    inicio: selecionarCatalogoMvp(publicas),
     minhas,
     favoritas: disponiveis.filter(r => favoritas.has(r.id)),
     plano: disponiveis.filter(r => plano.has(r.id)),

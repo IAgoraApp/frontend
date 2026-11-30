@@ -1,7 +1,7 @@
+import { EntradaData } from '../../../shared/ui/entradaData';
 import { useState } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   CalendarDays,
   Plus,
   Trash2,
@@ -228,7 +228,7 @@ export default function MetasMudanca({
               ) : (
                 <span>Valor a definir em Meu plano</span>
               )}
-              <ArrowRight size={18} aria-hidden='true' />
+
             </div>
           </Link>
         );
@@ -426,8 +426,7 @@ function EditorMeta({
           <div className='meta-data'>
             <label>
               Até quando quer juntar?
-              <input
-                type='date'
+              <EntradaData
                 name='data'
                 value={data}
                 onChange={preencher}

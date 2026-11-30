@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ArrowUpRight,
   CalendarDays,
   Clock3,
   Search,
@@ -165,7 +164,7 @@ export default function ExtratoLimpeza({
                         </span>
                         <span className='extrato-registro-acao'>
                           <span className='extrato-concluida'>Concluída</span>
-                          <ArrowUpRight size={16} aria-hidden='true' />
+
                         </span>
                       </button>
                     </li>

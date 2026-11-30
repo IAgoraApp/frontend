@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Check, ChevronLeft, ListChecks } from 'lucide-react';
+import { Check, ChevronLeft, ListChecks } from 'lucide-react';
 import { Botao } from '../../shared/ui';
 import { useDadosServidor } from '../../app/dados/contextoServidor';
 import { finalizarQuiz, iniciarQuiz, responderQuiz } from './aprendizadoApi';
@@ -242,11 +242,11 @@ export default function QuizAula({
                   disabled={!resposta}
                   onClick={() => setIndice(posicao + 1)}
                 >
-                  Próxima questão <ArrowRight size={16} aria-hidden='true' />
+                  Próxima questão
                 </Botao>
               ) : (
                 <Botao type='button' disabled={!completa || ocupado} onClick={finalizar}>
-                  Ver resultado <ArrowRight size={16} aria-hidden='true' />
+                  Ver resultado
                 </Botao>
               )}
             </>

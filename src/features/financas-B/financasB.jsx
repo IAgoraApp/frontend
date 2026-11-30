@@ -16,6 +16,8 @@ import EditorImovel from '../encontrar-casa/EditorImovel';
 import MeuDinheiro from './components/MeuDinheiro';
 import CustosIniciais from './components/CustosIniciais';
 import MetasMudanca from './components/MetasMudanca';
+import { GoraDica } from '../onboarding/GoraGuia';
+import { useGora } from '../onboarding/goraContext';
 import {
   alterarDinheiro,
   lerMeuDinheiro,
@@ -73,6 +75,7 @@ const secoes = [
     links: [],
   },
   { rota, nome: 'Metas', Icone: Flag, visaoDireta: 'metas', links: [] },
+  { rota: '/financas-b/registros', nome: 'Lançamentos', Icone: List, visaoDireta: 'lancamentos', links: [] },
 ];
 
 export default function Planejamento() {
@@ -142,17 +145,20 @@ export default function Planejamento() {
       ...(planoMudanca && { plano: planoMudanca.id }),
       ...(imovel && plano === planoMudanca && { imovel: imovel.id }),
     });
+  const guia = useGora();
+
   async function salvarSituacao(valores) {
+    const valorRenda = valores.renda == null ? null : validarValor(valores.renda, 'a renda');
     if (servidor) {
       await salvarSituacaoFinanceira({
-        renda: valores.renda == null ? null : validarValor(valores.renda, 'a renda'),
+        renda: valorRenda,
         reserva: valores.reserva == null ? null : validarValor(valores.reserva, 'a reserva'),
         mudancaPrevista: valores.data || null,
       });
       await servidor.atualizar();
     } else alterarDinheiro(usuario, (registro, banco) => {
       registro.renda =
-        valores.renda == null ? renda : validarValor(valores.renda, 'a renda');
+        valorRenda ?? renda;
       registro.reserva =
         valores.reserva == null
           ? reserva
@@ -161,6 +167,7 @@ export default function Planejamento() {
         gravarPrevisaoMudanca(banco, usuario, valores.data);
     });
     notificar('Dados financeiros atualizados.');
+    if (valorRenda !== null) guia?.concluirPasso('renda');
   }
 
   function abrirEditor(
@@ -434,6 +441,9 @@ export default function Planejamento() {
             titulo='Renda, reserva e mudança'
             aoFechar={() => setEditarSituacao(false)}
           >
+            <GoraDica passo='renda'>
+              Preencha sua renda mensal. Você pode deixar a reserva e a data em branco por enquanto.
+            </GoraDica>
             <p className='mb-4 text-sm text-(--texto-apoio)'>
               Estes dados são usados em Meu dinheiro, Meu plano e Metas.
             </p>

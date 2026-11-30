@@ -96,6 +96,13 @@ export function mudarContratacao(id, acao) {
   return contaApi(`/contratacoes/${id}/${acao}`, { metodo: 'PATCH' });
 }
 
+export function comprarServicoEmTeste(id, valor) {
+  return contaApi(`/contratacoes/${id}/compra-teste`, {
+    metodo: 'POST',
+    dados: { valor },
+  });
+}
+
 export function ocultarConversa(id) {
   return contaApi(`/chats-servico/${id}`, { metodo: 'DELETE' });
 }

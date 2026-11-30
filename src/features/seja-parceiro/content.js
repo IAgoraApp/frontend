@@ -121,7 +121,7 @@ export const duvidasFrequentesParceiro = [
     id: 'pagamento',
     pergunta: 'É preciso pagar para anunciar?',
     resposta:
-      'Para conhecer as condições de publicação de anúncios, fale com a equipe pelo e-mail Iagora@hotmail.com.',
+      'Para conhecer as condições de publicação de anúncios, fale com a equipe pelo e-mail iagoracasa@gmail.com.',
   },
   {
     id: 'contatos',
@@ -131,8 +131,8 @@ export const duvidasFrequentesParceiro = [
   },
   {
     id: 'seguranca',
-    pergunta: 'O Iagora é seguro para empresas e prestadores de serviço?',
+    pergunta: 'O I Agora é seguro para empresas e prestadores de serviço?',
     resposta:
-      'O Iagora aproxima profissionais de pessoas que precisam de serviços. Para esclarecer dúvidas sobre o cadastro e o funcionamento da plataforma, fale com a equipe pelo e-mail Iagora@hotmail.com.',
+      'O I Agora aproxima profissionais de pessoas que precisam de serviços. Para esclarecer dúvidas sobre o cadastro e o funcionamento da plataforma, fale com a equipe pelo e-mail iagoracasa@gmail.com.',
   },
 ];

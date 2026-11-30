@@ -1,51 +1,66 @@
 import { contaApi } from '../../app/dados/contaApi';
 import { listarApi } from '../../app/dados/contratoApi';
 
-export async function carregarCozinha(usuario, casa, opcoes) {
-  const [
-    produtos,
-    publicas,
-    privadas,
-    favoritas,
-    receitasUsuario,
-    itensCompra,
-  ] = await Promise.all([
-    listarApi('/produtos', opcoes),
-    listarApi('/receitas', opcoes),
-    listarApi(`/receitas/user/${usuario}`, opcoes),
-    listarApi(`/users/${usuario}/receitas-favoritas`, opcoes),
-    listarApi(`/users/${usuario}/receitas`, opcoes),
-    Promise.all(
-      (casa.compras ?? []).map(lista =>
-        listarApi(`/compras/${lista.id}/itens`, opcoes)
-      )
-    ),
-  ]);
-  const disponiveis = [
-    ...new Map(
-      [...privadas, ...publicas].map(receita => [receita.id, receita])
-    ).values(),
-  ];
-  const ingredientes = await Promise.all(
-    disponiveis.map(receita =>
-      listarApi(`/receitas/${receita.id}/itens`, opcoes)
+
+const validadeCatalogo = 2 * 60 * 1000;
+let cacheDaSessao;
+
+function cachePara(token) {
+  if (!cacheDaSessao || cacheDaSessao.token !== token)
+    cacheDaSessao = { token, valores: new Map() };
+  return cacheDaSessao.valores;
+}
+
+async function carregarCatalogo(chave, caminho, opcoes) {
+  const cache = cachePara(opcoes.token);
+  const salvo = cache.get(chave);
+  if (salvo?.expira > Date.now()) return salvo.valor;
+  const valor = await listarApi(caminho, opcoes);
+  if (!opcoes.signal?.aborted)
+    cache.set(chave, { valor, expira: Date.now() + validadeCatalogo });
+  return valor;
+}
+
+export async function carregarItensCompras(casa, opcoes) {
+  const itens = await Promise.all(
+    (casa.compras ?? []).map(lista =>
+      listarApi(`/compras/${lista.id}/itens`, opcoes)
     )
   );
+  return { compra_item: itens.flat() };
+}
+
+export async function carregarCozinha(usuario, casa, opcoes, receitaId) {
+  const [produtos, publicas, privadas, favoritas, receitasUsuario, itensCompra] =
+    await Promise.all([
+      carregarCatalogo('produtos', '/produtos', opcoes),
+      carregarCatalogo('publicas', '/receitas', opcoes),
+      carregarCatalogo('particulares', `/receitas/user/${usuario}`, opcoes),
+      listarApi(`/users/${usuario}/receitas-favoritas`, opcoes),
+      listarApi(`/users/${usuario}/receitas`, opcoes),
+      carregarItensCompras(casa, opcoes),
+    ]);
+  const disponiveis = [...new Map(
+    [...privadas, ...publicas, ...favoritas].map(receita => [receita.id, receita])
+  ).values()];
+  const receita = disponiveis.find(item => item.id === receitaId);
+  const ingredientes = receita
+    ? await carregarCatalogo(`ingredientes:${receita.id}`, `/receitas/${receita.id}/itens`, opcoes)
+    : [];
+
   return {
     produto: produtos,
     receitas: disponiveis.map(receita => ({
       ...receita,
-      status:
-        receita.status_publicacao ??
-        (receita.publica ? 'publicada' : 'rascunho'),
+      status: receita.status_publicacao ?? (receita.publica ? 'publicada' : 'rascunho'),
     })),
-    receita_item: ingredientes.flat(),
+    receita_item: ingredientes,
     receita_favorita: favoritas.map(receita => ({
       receita_id: receita.id,
       user_id: usuario,
     })),
     receita_usuario: receitasUsuario,
-    compra_item: itensCompra.flat(),
+    ...itensCompra,
   };
 }
 
@@ -60,8 +75,12 @@ export function salvarEstoque(id, dados) {
   return gravar('/estoque-itens', id, dados);
 }
 
-export function salvarProduto(dados) {
-  return gravar('/produtos', null, dados);
+export async function salvarProduto(dados) {
+  try {
+    return await gravar('/produtos', null, dados);
+  } finally {
+    cacheDaSessao = null;
+  }
 }
 
 export function salvarListaCompras(id, dados) {
@@ -94,8 +113,12 @@ export function planejarReceita(id, userId, status, existe) {
   });
 }
 
-export function excluirReceita(id) {
-  return gravar('/receitas', id);
+export async function excluirReceita(id) {
+  try {
+    return await gravar('/receitas', id);
+  } finally {
+    cacheDaSessao = null;
+  }
 }
 
 export function adicionarAoEstoque(casaId, produtoId, quantidade) {
@@ -128,6 +151,10 @@ export async function salvarReceitaApi(receita, ingredientes, userId, arquivo) {
     corpo.append('receita', new Blob([JSON.stringify(dados)], { type: 'application/json' }));
     corpo.append('arquivo', arquivo);
   }
-  const resposta = await gravar('/receitas', id, corpo);
-  return resposta?.id ?? id;
+  try {
+    const resposta = await gravar('/receitas', id, corpo);
+    return resposta?.id ?? id;
+  } finally {
+    cacheDaSessao = null;
+  }
 }

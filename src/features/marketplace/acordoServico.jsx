@@ -1,5 +1,6 @@
 import { useDadosServidor } from '../../app/dados/contextoServidor';
-import { editarProposta } from './marketplaceApi';
+import { comprarServicoEmTeste, editarProposta } from './marketplaceApi';
+import DialogoMarketplace from './dialogoMarketplace';
 import { useState } from 'react';
 import { alterarBancoMarketplace, moeda } from '../../app/dados/bancoMvp';
 import { atualizarAcordo } from './contratacoes';
@@ -10,15 +11,37 @@ const formatarAgendamento = data =>
     timeStyle: 'short',
   });
 
-export default function AcordoServico({ pedido, propostas, userId }) {
+export default function AcordoServico({
+  pedido,
+  propostas,
+  userId,
+  empresa = false,
+}) {
   const servidor = useDadosServidor();
   const [ocupado, setOcupado] = useState(false);
   const [editando, setEditando] = useState(false);
   const [erro, setErro] = useState('');
+  const [comprando, setComprando] = useState(false);
   const proposta = propostas?.findLast(
     item => item.contratado_id === pedido.id && item.status === 'pendente'
   );
   const minha = proposta?.autor_user_id === userId;
+  const pagamentoPlataforma = Boolean(pedido.pagamento_plataforma);
+
+  async function comprar() {
+    if (ocupado) return;
+    setOcupado(true);
+    setErro('');
+    try {
+      await comprarServicoEmTeste(pedido.id, pedido.valor);
+      setComprando(false);
+      await servidor.atualizar();
+    } catch (falha) {
+      setErro(falha.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
 
   async function executar(tipo, campos = {}) {
     if (ocupado) return;
@@ -27,13 +50,14 @@ export default function AcordoServico({ pedido, propostas, userId }) {
       if (servidor) {
         await editarProposta(pedido.id, proposta?.id, tipo, campos);
         await servidor.atualizar();
-      } else alterarBancoMarketplace(db =>
-        atualizarAcordo(db, pedido.id, userId, {
-          tipo,
-          propostaId: proposta?.id ?? null,
-          ...campos,
-        })
-      );
+      } else
+        alterarBancoMarketplace(db =>
+          atualizarAcordo(db, pedido.id, userId, {
+            tipo,
+            propostaId: proposta?.id ?? null,
+            ...campos,
+          })
+        );
       setErro('');
       setEditando(false);
     } catch (falha) {
@@ -51,7 +75,9 @@ export default function AcordoServico({ pedido, propostas, userId }) {
         <strong>
           {pedido.status === 'concluido'
             ? 'Serviço concluído'
-            : 'Serviço marcado'}
+            : pagamentoPlataforma && !pedido.pago_em
+              ? 'Proposta aceita'
+              : 'Serviço marcado'}
         </strong>
         <p>
           {[
@@ -62,6 +88,71 @@ export default function AcordoServico({ pedido, propostas, userId }) {
             .filter(Boolean)
             .join(' · ')}
         </p>
+        {pagamentoPlataforma &&
+          (pedido.pago_em ? (
+            <>
+              <p className='font-bold text-(--verde-sucesso)'>
+                Pagamento de teste confirmado
+              </p>
+              {empresa && (
+                <p>
+                  Comissão de {pedido.taxa_comissao}% (
+                  {moeda(pedido.valor_comissao)}). Repasse simulado de{' '}
+                  {moeda(pedido.valor_repasse)}.
+                </p>
+              )}
+            </>
+          ) : empresa ? (
+            <>
+              <p>Aguardando o pagamento do cliente.</p>
+              <button
+                type='button'
+                className='mvp-link'
+                onClick={() => servidor?.atualizar()}
+              >
+                Atualizar situação
+              </button>
+            </>
+          ) : (
+            <button
+              type='button'
+              className='mvp-primario justify-self-start'
+              onClick={() => {
+                setErro('');
+                setComprando(true);
+              }}
+            >
+              Comprar serviço
+            </button>
+          ))}
+        {comprando && (
+          <DialogoMarketplace
+            titulo='Confirmar compra de teste'
+            aoFechar={() => {
+              if (!ocupado) setComprando(false);
+            }}
+          >
+            <p className='mb-2'>
+              Total do serviço <strong>{moeda(pedido.valor)}</strong>
+            </p>
+            <p className='mb-4'>
+              A compra é simulada neste ambiente. Nenhum valor será cobrado.
+            </p>
+            {erro && (
+              <p className='mvp-confirmacao' role='alert'>
+                {erro}
+              </p>
+            )}
+            <button
+              type='button'
+              disabled={ocupado}
+              className='mvp-primario'
+              onClick={comprar}
+            >
+              {ocupado ? 'Confirmando…' : 'Confirmar pagamento de teste'}
+            </button>
+          </DialogoMarketplace>
+        )}
       </section>
     );
   }
@@ -71,9 +162,7 @@ export default function AcordoServico({ pedido, propostas, userId }) {
       {proposta && (
         <div className='mercado-a-acordo-resumo'>
           <strong>
-            {minha
-              ? 'Aguardando confirmação'
-              : 'Proposta de serviço'}
+            {minha ? 'Aguardando confirmação' : 'Proposta de serviço'}
           </strong>
           <p>
             {formatarAgendamento(proposta.data_agendamento)} ·{' '}
@@ -117,7 +206,11 @@ export default function AcordoServico({ pedido, propostas, userId }) {
               }
             />
           </label>
-          <p>O pagamento é feito diretamente com a empresa.</p>
+          <p>
+            {pagamentoPlataforma
+              ? 'O cliente poderá pagar pelo I Agora após aceitar a proposta.'
+              : 'O pagamento é feito diretamente com a empresa.'}
+          </p>
           <div className='mercado-a-contato-acoes'>
             <button type='submit' disabled={ocupado} className='mvp-primario'>
               Enviar proposta
@@ -140,25 +233,40 @@ export default function AcordoServico({ pedido, propostas, userId }) {
             <button
               type='button'
               className='mvp-primario'
+              disabled={ocupado}
               onClick={() => executar('confirmar')}
             >
               Aceitar proposta
             </button>
           )}
-          <button
-            type='button'
-            className={proposta ? 'mvp-link' : 'mvp-primario'}
-            onClick={() => {
-              setErro('');
-              setEditando(true);
-            }}
-          >
-            {proposta
-              ? minha
-                ? 'Revisar proposta'
-                : 'Enviar contraproposta'
-              : 'Confirmar serviço'}
-          </button>
+          {(!pagamentoPlataforma || empresa || proposta) && (
+            <button
+              type='button'
+              className={proposta ? 'mvp-link' : 'mvp-primario'}
+              onClick={() => {
+                setErro('');
+                setEditando(true);
+              }}
+            >
+              {proposta
+                ? minha
+                  ? 'Revisar proposta'
+                  : 'Enviar contraproposta'
+                : 'Enviar proposta'}
+            </button>
+          )}
+          {pagamentoPlataforma && !empresa && !proposta && (
+            <>
+              <p>A empresa enviará a data e o valor antes da compra.</p>
+              <button
+                type='button'
+                className='mvp-link'
+                onClick={() => servidor?.atualizar()}
+              >
+                Buscar proposta
+              </button>
+            </>
+          )}
           {proposta && (
             <button
               type='button'
@@ -166,6 +274,15 @@ export default function AcordoServico({ pedido, propostas, userId }) {
               onClick={() => executar(minha ? 'retirar' : 'recusar')}
             >
               {minha ? 'Retirar proposta' : 'Recusar proposta'}
+            </button>
+          )}
+          {pagamentoPlataforma && minha && (
+            <button
+              type='button'
+              className='mvp-link'
+              onClick={() => servidor?.atualizar()}
+            >
+              Atualizar situação
             </button>
           )}
         </div>

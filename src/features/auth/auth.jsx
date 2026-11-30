@@ -3,19 +3,31 @@ import { selecionarContaEmpresaLocal } from '../empresa/empresaDados';
 import { acessoLocal } from '../../app/dados/acessoLocal';
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, House } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, House } from 'lucide-react';
 import logoLaranja from '../../shared/assets/logoLaranja.png';
 import fotoProfissional from '../empresa/assets/ServiceCover.png';
 import { Botao } from '../../shared/index';
 import { contaApi, salvarSessao } from '../../app/dados/contaApi';
+import { rotaPainelMoradia, rotaPerfilMoradia } from '../../app/dados/perfilNavegacao';
 import fotoChaveiro from './assets/autenticacao-chaveiro.png';
 import EntrarComGoogle from './components/EntrarComGoogle';
 import { regrasSenha } from './content';
 import './auth.css';
 
+const contasEstande = [
+  ['moradia', 'Preciso morar agora'],
+  ['planejamento', 'Quero me planejar'],
+  ['empresa', 'Sou profissional'],
+];
+
+const acessoEstande =
+  import.meta.env.DEV &&
+  import.meta.env.VITE_IAGORA_ESTANDE === 'true' &&
+  ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
 const textos = {
   login: [
-    'Entre no IAgora',
+    'Entre no I Agora',
     'Use seu e-mail e sua senha para acessar sua conta.',
   ],
   cadastro: [
@@ -41,6 +53,7 @@ function FormularioAcesso({ params }) {
   const navegar = useNavigate();
   const { b } = useBancoMvp();
   const token = params.get('token');
+  const plano = Number(params.get('plano'));
   const modo = token
     ? 'nova-senha'
     : ['cadastro', 'recuperar'].includes(params.get('modo'))
@@ -49,13 +62,13 @@ function FormularioAcesso({ params }) {
   const cadastro = modo === 'cadastro';
   const empresa = cadastro && params.get('perfil') === 'empresa';
   const entradaLocal = acessoLocal && (cadastro || modo === 'login');
+  const mostrarContasEstande = acessoEstande && !entradaLocal && modo === 'login';
   const recuperacao = modo === 'recuperar';
   const redefinicao = modo === 'nova-senha';
   const [mostrar, setMostrar] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
-  const [entrada, setEntrada] = useState(null);
   const [vinculoGoogle, setVinculoGoogle] = useState(null);
   const requisicao = useRef(false);
   const [titulo, descricao] = textos[modo];
@@ -70,18 +83,17 @@ function FormularioAcesso({ params }) {
   };
 
   const entrar = useCallback(
-    (sessao, novaConta = false) => {
-      salvarSessao({ ...sessao, cadastroPendente: novaConta });
+    sessao => {
+      salvarSessao(sessao);
       const profissional = sessao.tipo === 2;
-      let destino = profissional ? '/empresa' : '/home';
-      if (novaConta) {
-        destino = profissional ? '/cadastro/dados-da-empresa' : '/cadastro/moradia';
-      }
-      navegar(destino, {
-        replace: true,
-      });
+      const destino = sessao.cadastroPendente
+        ? profissional ? '/cadastro/dados-da-empresa' : '/cadastro/moradia'
+        : profissional ? '/empresa' : rotaPainelMoradia(sessao.momentoMoradia);
+      navegar(!sessao.cadastroPendente && !profissional && Number.isSafeInteger(plano) && plano > 0
+        ? rotaPerfilMoradia(sessao.momentoMoradia) + '?visao=assinatura&plano=' + plano
+        : destino, { replace: true });
     },
-    [navegar]
+    [navegar, plano]
   );
 
   const entrarComGoogle = useCallback(
@@ -99,7 +111,11 @@ function FormularioAcesso({ params }) {
             ...(cadastro && { tipo: empresa ? 2 : 1 }),
           },
         });
-        entrar(sessao, sessao.novaConta);
+        if (sessao.token) entrar(sessao);
+        else navegar('/confirmar-email', {
+          replace: true,
+          state: { email: sessao.email, solicitado: sessao.confirmacaoSolicitada },
+        });
       } catch (falha) {
         if (falha.status === 409 && !senha) setVinculoGoogle(credential);
         else setErro(falha.message);
@@ -108,10 +124,10 @@ function FormularioAcesso({ params }) {
         setCarregando(false);
       }
     },
-    [cadastro, empresa, entrar, setErro, setVinculoGoogle]
+    [cadastro, empresa, entrar, navegar, setErro, setVinculoGoogle]
   );
 
-  async function enviar(evento) {
+  async function enviar(evento, perfilDemo) {
     evento.preventDefault();
     if (entradaLocal) {
       const email = String(new FormData(evento.currentTarget).get('email') ?? '').trim().toLowerCase();
@@ -134,11 +150,16 @@ function FormularioAcesso({ params }) {
     }
     if (requisicao.current) return;
     requisicao.current = true;
-    const dados = new FormData(evento.currentTarget);
-    const email = String(dados.get('email') ?? '')
-      .trim()
-      .toLowerCase();
-    const senha = String(dados.get('senha') ?? '');
+    const perfilEstande = acessoEstande && perfilDemo;
+    const dados = new FormData(
+      perfilEstande ? evento.currentTarget.form : evento.currentTarget
+    );
+    const email = perfilEstande
+      ? `${perfilEstande}@demo.iagora.example`
+      : String(dados.get('email') ?? '').trim().toLowerCase();
+    const senha = perfilEstande
+      ? import.meta.env.VITE_IAGORA_ESTANDE_SENHA
+      : String(dados.get('senha') ?? '');
     setErro('');
     setAviso('');
     setCarregando(true);
@@ -166,21 +187,33 @@ function FormularioAcesso({ params }) {
         });
         setAviso('Senha atualizada. Você já pode entrar na plataforma.');
       } else {
-        if (cadastro && !entrada) {
-          await contaApi('/user/register', {
+        if (cadastro) {
+          const conta = await contaApi('/user/register', {
             metodo: 'POST',
             dados: { email, senha, tipo: empresa ? 2 : 1 },
           });
-          setEntrada(email);
+          if (conta.sessao?.token) {
+            entrar(conta.sessao);
+            return;
+          }
+          navegar('/confirmar-email', {
+            replace: true,
+            state: { email, solicitado: conta.confirmacaoSolicitada },
+          });
+          return;
         }
         const sessao = await contaApi('/user/login', {
           metodo: 'POST',
           dados: { email, senha },
         });
-        entrar(sessao, cadastro);
+        entrar(sessao);
       }
     } catch (falha) {
-      setErro(falha.message);
+      if (falha.codigo === 'EMAIL_NAO_CONFIRMADO') {
+        navegar('/confirmar-email', { replace: true, state: { email } });
+      } else {
+        setErro(falha.message);
+      }
     } finally {
       requisicao.current = false;
       setCarregando(false);
@@ -191,8 +224,8 @@ function FormularioAcesso({ params }) {
     <div className='acesso-pagina'>
       <div className='acesso-conjunto'>
         <header className='acesso-topo'>
-          <Link to='/' aria-label='Página inicial do IAgora'>
-            <img src={logoLaranja} alt='IAgora' />
+          <Link to='/' aria-label='Página inicial do I Agora'>
+            <img src={logoLaranja} alt='I Agora' />
           </Link>
           <Link to='/' className='acesso-link acesso-voltar'>
             <House size={17} aria-hidden='true' /> Página inicial
@@ -225,11 +258,6 @@ function FormularioAcesso({ params }) {
                 ? 'Acesso local disponível sem e-mail ou senha.'
                 : descricao}
             </p>
-            {entrada && (
-              <p role='status'>
-                Conta criada. Entre com a senha para continuar.
-              </p>
-            )}
             {!aviso || recuperacao ? (
               <form
                 className='acesso-campos'
@@ -245,7 +273,6 @@ function FormularioAcesso({ params }) {
                       autoComplete='email'
                       maxLength={255}
                       required
-                      readOnly={Boolean(entrada)}
                     />
                   </label>
                 )}
@@ -290,7 +317,7 @@ function FormularioAcesso({ params }) {
                     </p>
                   </>
                 )}
-                {cadastro && !entrada && (
+                {cadastro && (
                   <label className='acesso-termos'>
                     <input type='checkbox' name='termos' required />
                     <span>
@@ -316,16 +343,33 @@ function FormularioAcesso({ params }) {
                       : 'Acessar plataforma'
                     : carregando
                       ? 'Aguarde…'
-                      : entrada
-                        ? 'Entrar'
-                        : cadastro
-                          ? 'Criar conta'
-                          : recuperacao
-                            ? 'Enviar instruções'
-                            : redefinicao
-                              ? 'Salvar nova senha'
-                              : 'Entrar'}
+                      : cadastro
+                        ? 'Criar conta'
+                        : recuperacao
+                          ? 'Enviar instruções'
+                          : redefinicao
+                            ? 'Salvar nova senha'
+                            : 'Entrar'}
                 </Botao>
+                {mostrarContasEstande && (
+                  <fieldset className='grid gap-2'>
+                    <legend className='mb-2'>Acesso rápido do estande</legend>
+                    <div className='flex flex-wrap gap-2'>
+                      {contasEstande.map(([perfil, rotulo]) => (
+                        <Botao
+                          key={perfil}
+                          variante='contorno'
+                          classe='text-sm disabled:opacity-60'
+                          type='button'
+                          onClick={evento => enviar(evento, perfil)}
+                          disabled={carregando}
+                        >
+                          {rotulo}
+                        </Botao>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
               </form>
             ) : (
               <p role='status' className='mt-4'>
@@ -347,10 +391,10 @@ function FormularioAcesso({ params }) {
                   }}
                 >
                   <p>
-                    Confirme a senha da sua conta IAgora para vincular o Google.
+                    Confirme a senha da sua conta I Agora para vincular o Google.
                   </p>
                   <label>
-                    Senha da conta IAgora
+                    Senha da conta I Agora
                     <input
                       name='vinculo-senha'
                       type='password'
@@ -393,7 +437,7 @@ function FormularioAcesso({ params }) {
                     to={rota('cadastro')}
                     className='acesso-acao-secundaria'
                   >
-                    Criar conta <ArrowRight size={16} aria-hidden='true' />
+                    Criar conta
                   </Link>
                   <Link to={rota('recuperar')}>Esqueci a senha</Link>
                 </>
@@ -407,7 +451,7 @@ function FormularioAcesso({ params }) {
           <aside
             className='acesso-vitrine'
             aria-label={
-              empresa ? 'IAgora para empresas' : 'Seu canto no IAgora'
+              empresa ? 'I Agora para empresas' : 'Seu canto no I Agora'
             }
           >
             <div className='acesso-vitrine-visual' aria-hidden='true'>

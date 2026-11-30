@@ -41,10 +41,9 @@ export function salvarInformacoes(userId, dados) {
 }
 
 export function salvarFotoPerfil(userId, foto) {
-  if (foto && (foto.length > 500 || !/^https?:\/\//i.test(foto)))
-    throw new Error(
-      'Informe um link de imagem HTTP ou HTTPS de até 500 caracteres.'
-    );
+  if (foto !== '/images/perfil-padrao.svg') {
+    throw new Error('Escolha um avatar da plataforma.');
+  }
   alterarBancoPerfil(userId, (_, perfil) => {
     perfil.foto = foto;
   });

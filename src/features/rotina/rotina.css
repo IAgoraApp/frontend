@@ -51,7 +51,8 @@
   min-height: 0;
   border: 1px solid var(--borda-suave);
   border-radius: 16px;
-  background: white;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(16 42 67 / 0.05);
   padding: clamp(8px, 1.4vw, 20px);
 }
 

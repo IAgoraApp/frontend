@@ -327,6 +327,7 @@ export default function PerfilEmpresa({
               b={b}
               userId={userId}
               visao={atual}
+              planoInicial={Number(params.get('plano'))}
               aoSalvar={notificar}
               atualizarPublicacao={concluirPagamentoPublicacao}
             />

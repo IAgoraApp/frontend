@@ -16,16 +16,17 @@ export async function carregarEmpresa(opcoes, detalhe) {
       listarApi('/empresas/minhas-publicacoes', opcoes),
       listarApi('/planos-publicacao', opcoes),
       listarApi('/chats-servico', opcoes),
-      detalhe.cobrancas ? carregarCobrancas(opcoes) : {},
+      detalhe.cobrancas ? carregarCobrancas(opcoes, true) : {},
       empresa.enderecoId
         ? opcionalApi('/empresas/meu-perfil/endereco', opcoes)
         : null,
     ]);
   const chat = chats.find(item => item.id === detalhe.chat);
+  const contratacao = pedidos.find(pedido => pedido.id === detalhe.contratacao)?.id ?? chat?.contratado_id;
   const [mensagens, propostas, avaliacoes] = await Promise.all([
     chat ? listarApi(`/chats-servico/${chat.id}/mensagens`, opcoes) : [],
-    chat?.contratado_id
-      ? listarApi(`/contratacoes/${chat.contratado_id}/propostas`, opcoes)
+    contratacao
+      ? listarApi(`/contratacoes/${contratacao}/propostas`, opcoes)
       : [],
     detalhe.servico && servicos.some(item => item.id === detalhe.servico)
       ? listarApi(`/servicos/${detalhe.servico}/avaliacoes`, opcoes)

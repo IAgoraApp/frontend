@@ -43,9 +43,9 @@ export function EtapaCadastro({
     <main className='etapa-cadastro'>
       <header className='etapa-cadastro-topo'>
         {permiteCancelar ? (
-          <img src={logo} alt='IAgora' />
+          <img src={logo} alt='I Agora' />
         ) : (
-          <Link to='/' aria-label='Página inicial do IAgora'>
+          <Link to='/' aria-label='Página inicial do I Agora'>
             <img src={logo} alt='' />
           </Link>
         )}

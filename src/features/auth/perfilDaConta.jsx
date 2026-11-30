@@ -14,6 +14,7 @@ import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
 import { rotaPerfilMoradia } from '../../app/dados/perfilNavegacao';
 import { acessoLocal } from '../../app/dados/acessoLocal';
 import { cadastrarEmpresaLocal } from '../empresa/empresaDados';
+import { validarCnpj, validarTelefoneComercial } from '../empresa/validacaoComercial';
 import { EtapaCadastro } from './components/EtapaCadastro';
 import fotoProfissional from '../empresa/assets/ServiceCover.png';
 import './auth.css';
@@ -92,10 +93,6 @@ function EditorPerfil({ sessao, empresa, cadastro, local = false }) {
   async function salvar(evento) {
     evento.preventDefault();
     if (salvando) return;
-    if (cadastro && !complemento) {
-      setComplemento(true);
-      return;
-    }
     const dados = Object.fromEntries(new FormData(evento.currentTarget));
     const nome = dados.nome.trim();
     setErro('');
@@ -104,14 +101,19 @@ function EditorPerfil({ sessao, empresa, cadastro, local = false }) {
     try {
       if (!nome) throw new Error('Informe o nome do perfil.');
       if (empresa) {
-        const cnpj = dados.cnpj.replace(/\D/g, '');
-        if (cnpj.length !== 14)
-          throw new Error('Informe um CNPJ com 14 dígitos.');
+        const cnpj = perfil.id && dados.cnpj === perfil.cnpj
+          ? perfil.cnpj : validarCnpj(dados.cnpj);
+        const telefone = perfil.id && dados.telefone === perfil.telefone
+          ? perfil.telefone : validarTelefoneComercial(dados.telefone);
+        if (cadastro && !complemento) {
+          setComplemento(true);
+          return;
+        }
         const payload = {
           nome,
           cnpj,
           categoria: dados.categoria.trim(),
-          telefone: dados.telefone.trim(),
+          telefone,
           email_comercial: dados.email_comercial.trim(),
           descricao: dados.descricao.trim() || null,
           site: dados.site.trim() || null,
@@ -220,7 +222,7 @@ function EditorPerfil({ sessao, empresa, cadastro, local = false }) {
               ? 'Acrescente detalhes de atendimento, se quiser.'
               : 'Informe os dados comerciais para montar seu perfil.'
             : 'Complete o perfil comercial para enviar sua empresa para análise.'
-          : 'Personalize como você aparece no IAgora e escolha seu momento de moradia.'}
+          : 'Personalize como você aparece no I Agora e escolha seu momento de moradia.'}
       </p>
       {carregando && <p role='status'>Carregando perfil…</p>}
       {erro && <p role='alert'>{erro}</p>}
@@ -258,7 +260,7 @@ function EditorPerfil({ sessao, empresa, cadastro, local = false }) {
                 <input
                   name='cnpj'
                   defaultValue={perfil.cnpj}
-                  inputMode='numeric'
+                  autoCapitalize='characters'
                   required
                   maxLength={18}
                 />

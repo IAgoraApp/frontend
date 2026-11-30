@@ -20,7 +20,7 @@ import { BotaoCasa, CartaoCasa, DialogoCasa } from './casaUi';
 import VisaoCasaHub from './casaHub';
 import FormularioResidencia from './residenceForm';
 import FormularioManutencao from './maintenanceForm';
-import fotoResidencia from '../assets/residencia-minha.png';
+import { imagemMinhaCasa as fotoResidencia } from '../imagemMinhaCasa';
 
 export default function SecaoCasa() {
   const [carregado] = useState(lerEstadoCasa);
@@ -528,7 +528,7 @@ export default function SecaoCasa() {
                   className='rounded-lg bg-(--azul-fundo) p-5 text-(--texto-apoio)'
                 >
                   Explore empresas de {servico.toLocaleLowerCase('pt-BR')} no
-                  marketplace Iagora ou registre o cuidado para acompanhar o que
+                  marketplace I Agora ou registre o cuidado para acompanhar o que
                   precisa resolver em casa.
                 </p>
                 <div className='mt-5 flex flex-wrap gap-3'>

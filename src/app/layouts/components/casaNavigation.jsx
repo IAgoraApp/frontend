@@ -1,9 +1,34 @@
-import { Archive, House, Sparkles, Utensils } from 'lucide-react';
+import {
+  Archive,
+  House,
+  PanelLeftOpen,
+  Sparkles,
+  Utensils,
+  X,
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { useContext, useEffect, useId, useRef } from 'react';
+import {
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
 import BotaoMenuLateral from './botaoMenuLateral';
 import useMenuLateral, { HoverMenuLateral } from './useMenuLateral';
 import '../../../shared/ui/mvp.css';
+
+const consultaMobile = '(max-width: 767px)';
+
+function observarMobile(avisar) {
+  const midia = window.matchMedia(consultaMobile);
+  midia.addEventListener('change', avisar);
+  return () => midia.removeEventListener('change', avisar);
+}
+
+const verificarMobile = () => window.matchMedia(consultaMobile).matches;
+const mobileNoServidor = () => false;
+
 const areas = [
   {
     rota: '/casa',
@@ -29,6 +54,8 @@ const areas = [
     links: [
       ['inicio', 'Catálogo de receitas'],
       ['minhas', 'Minhas receitas'],
+      ['favoritas', 'Favoritas', '/cozinha', 'casa-menu-receitas-mobile'],
+      ['plano', 'Plano de preparo', '/cozinha', 'casa-menu-receitas-mobile'],
     ],
   },
   {
@@ -41,11 +68,7 @@ const areas = [
 ];
 export default function NavegacaoCasa() {
   const { pathname, search } = useLocation();
-  const visaoAtual = new URLSearchParams(search).get('visao');
-  const visao =
-    pathname === '/cozinha' && ['plano', 'favoritas'].includes(visaoAtual)
-      ? 'minhas'
-      : visaoAtual;
+  const visao = new URLSearchParams(search).get('visao');
   return (
     <MenuLateralCasa
       titulo='Seu canto'
@@ -67,93 +90,80 @@ export function MenuLateralCasa({
   visao,
   parametros,
 }) {
-  const referencia = useRef(null);
+  const dialogo = useRef(null);
   const idMenu = useId();
+  const idTitulo = useId();
+  const { key: chaveLocalizacao } = useLocation();
+  const mobile = useSyncExternalStore(
+    observarMobile,
+    verificarMobile,
+    mobileNoServidor
+  );
   const hoverCompartilhado = useContext(HoverMenuLateral);
-  const { automatico, recolhido, setRecolhidoManual, interacoes } =
-    useMenuLateral(hoverCompartilhado);
+  const menu = useMenuLateral(hoverCompartilhado);
+  const recolhido = !mobile && menu.recolhido;
+
   useEffect(() => {
-    if (window.matchMedia('(max-width: 767px)').matches)
-      referencia.current
-        ?.querySelector(
-          recolhido
-            ? '.casa-menu-grupo[data-ativo="true"], .casa-menu-principal:not(.casa-menu-link-grupo)[aria-current="page"]'
-            : '[aria-current="page"]'
-        )
-        ?.scrollIntoView({
-          block: 'nearest',
-          inline: 'center',
-          behavior: 'instant',
-        });
-  }, [pathname, visao, recolhido]);
+    if (dialogo.current?.open) dialogo.current.close();
+  }, [chaveLocalizacao]);
 
-  return (
-    <aside
-      className='casa-menu'
-      data-menu-recolhido={recolhido}
-      {...interacoes}
-    >
-      <div className='casa-menu-topo'>
-        <p className='casa-menu-titulo menu-lateral-rotulo'>
-          <IconeTitulo size={22} aria-hidden='true' />
-          {titulo}
-        </p>
-        {!automatico && (
-          <BotaoMenuLateral
-            expandido={!recolhido}
-            aoAlternar={() => setRecolhidoManual(valor => !valor)}
-            controla={idMenu}
-          />
-        )}
-      </div>
-      <nav id={idMenu} ref={referencia} aria-label={rotulo}>
-        {secoes.map(
-          ({ rota, nome, Icone, inicial, principal, links, visaoDireta }) => {
-            const linkAtivo = ([id, , destino = rota]) =>
-              pathname === destino && (visao || inicial || null) === id;
+  const tituloMenu = (
+    <p id={idTitulo} className='casa-menu-titulo menu-lateral-rotulo'>
+      <IconeTitulo size={22} aria-hidden='true' />
+      {titulo}
+    </p>
+  );
 
-            const principalAtivo =
-              pathname === rota &&
-              (visaoDireta
-                ? visao === visaoDireta
-                : !inicial || !visao || visao === inicial);
+  const navegacao = (
+    <nav id={idMenu} aria-label={rotulo}>
+      {secoes.map(
+        ({ rota, nome, Icone, inicial, principal, links, visaoDireta }) => {
+          const linkAtivo = ([id, , destino = rota]) =>
+            pathname === destino && (visao || inicial || null) === id;
 
-            const grupoAtivo =
-              (principal && principalAtivo) || links.some(linkAtivo);
+          const principalAtivo =
+            pathname === rota &&
+            (visaoDireta
+              ? visao === visaoDireta
+              : !inicial || !visao || visao === inicial);
 
-            return (
-              <section key={nome}>
-                {(principal || !links.length) && (
-                  <Link
-                    className={`casa-menu-principal${principal ? ' casa-menu-link-grupo menu-lateral-detalhe' : ''}`}
-                    inert={principal && recolhido ? true : undefined}
-                    to={
-                      visaoDireta
-                        ? rota +
-                          '?' +
-                          new URLSearchParams({
-                            ...parametros,
-                            visao: visaoDireta,
-                          })
-                        : rota
-                    }
-                    aria-label={nome}
-                    title={recolhido ? nome : undefined}
-                    aria-current={principalAtivo ? 'page' : undefined}
-                  >
-                    <Icone size={16} aria-hidden='true' />
-                    <span className='menu-lateral-rotulo'>{nome}</span>
-                  </Link>
-                )}
-                {links.length > 0 && (
-                  <>
-                    {!principal && (
-                      <h2 className='menu-lateral-detalhe'>
-                        <Icone size={16} aria-hidden='true' />
-                        <span className='menu-lateral-rotulo'>{nome}</span>
-                      </h2>
-                    )}
-                    {automatico ? (
+          const grupoAtivo =
+            (principal && principalAtivo) || links.some(linkAtivo);
+
+          return (
+            <section key={nome}>
+              {(principal || !links.length) && (
+                <Link
+                  className={`casa-menu-principal${principal ? ' casa-menu-link-grupo menu-lateral-detalhe' : ''}`}
+                  inert={principal && recolhido ? true : undefined}
+                  to={
+                    visaoDireta
+                      ? rota +
+                        '?' +
+                        new URLSearchParams({
+                          ...parametros,
+                          visao: visaoDireta,
+                        })
+                      : rota
+                  }
+                  aria-label={nome}
+                  title={recolhido ? nome : undefined}
+                  aria-current={principalAtivo ? 'page' : undefined}
+                >
+                  <Icone size={16} aria-hidden='true' />
+                  <span className='menu-lateral-rotulo'>{nome}</span>
+                </Link>
+              )}
+              {links.length > 0 && (
+                <>
+                  {!principal && (
+                    <h2 className='menu-lateral-detalhe'>
+                      <Icone size={16} aria-hidden='true' />
+                      <span className='menu-lateral-rotulo'>{nome}</span>
+                    </h2>
+                  )}
+                  {!mobile &&
+                    (menu.automatico ? (
                       <span
                         className='casa-menu-grupo'
                         data-ativo={grupoAtivo}
@@ -171,7 +181,7 @@ export function MenuLateralCasa({
                         data-ativo={grupoAtivo}
                         onClick={evento => {
                           const grupo = evento.currentTarget.closest('section');
-                          setRecolhidoManual(false);
+                          menu.setRecolhidoManual(false);
                           requestAnimationFrame(() => {
                             const link = grupo.querySelector('a');
                             const ativo = grupo.querySelector(
@@ -183,35 +193,98 @@ export function MenuLateralCasa({
                       >
                         <Icone size={16} aria-hidden='true' />
                       </button>
-                    )}
-                    <div
-                      className='casa-menu-links menu-lateral-detalhe'
-                      inert={recolhido}
-                    >
-                      {links.map(link => {
-                        const [id, rotuloLink, destino = rota] = link;
-                        return (
-                          <Link
-                            key={rotuloLink}
-                            to={
-                              destino +
-                              '?' +
-                              new URLSearchParams({ ...parametros, visao: id })
-                            }
-                            aria-current={linkAtivo(link) ? 'page' : undefined}
-                          >
-                            {rotuloLink}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-              </section>
-            );
-          }
+                    ))}
+                  <div
+                    className='casa-menu-links menu-lateral-detalhe'
+                    inert={recolhido}
+                  >
+                    {links.map(link => {
+                      const [id, rotuloLink, destino = rota, classe] = link;
+                      return (
+                        <Link
+                          key={rotuloLink}
+                          className={classe}
+                          to={
+                            destino +
+                            '?' +
+                            new URLSearchParams({ ...parametros, visao: id })
+                          }
+                          aria-current={linkAtivo(link) ? 'page' : undefined}
+                        >
+                          {rotuloLink}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </section>
+          );
+        }
+      )}
+    </nav>
+  );
+
+  if (mobile) {
+    return (
+      <div className='casa-menu-barra'>
+        <button
+          type='button'
+          className='casa-menu-abrir'
+          aria-label={`Abrir menu: ${titulo}`}
+          aria-haspopup='dialog'
+          aria-controls={`${idMenu}-gaveta`}
+          onClick={() => dialogo.current?.showModal()}
+        >
+          <PanelLeftOpen size={19} aria-hidden='true' />
+          Menu
+        </button>
+        <dialog
+          ref={dialogo}
+          id={`${idMenu}-gaveta`}
+          className='casa-menu casa-menu-gaveta'
+          aria-labelledby={idTitulo}
+          onClick={evento => {
+            if (evento.target === evento.currentTarget)
+              dialogo.current?.close();
+          }}
+        >
+          <div className='casa-menu-gaveta-conteudo'>
+            <div className='casa-menu-topo'>
+              {tituloMenu}
+              <button
+                type='button'
+                className='menu-lateral-alternar'
+                aria-label='Fechar menu lateral'
+                onClick={() => dialogo.current?.close()}
+              >
+                <X size={20} aria-hidden='true' />
+              </button>
+            </div>
+            {navegacao}
+          </div>
+        </dialog>
+      </div>
+    );
+  }
+
+  return (
+    <aside
+      className='casa-menu'
+      data-menu-recolhido={recolhido}
+      {...menu.interacoes}
+    >
+      <div className='casa-menu-topo'>
+        {tituloMenu}
+        {!menu.automatico && (
+          <BotaoMenuLateral
+            expandido={!recolhido}
+            aoAlternar={() => menu.setRecolhidoManual(valor => !valor)}
+            controla={idMenu}
+          />
         )}
-      </nav>
+      </div>
+      {navegacao}
     </aside>
   );
 }

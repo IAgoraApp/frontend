@@ -7,6 +7,8 @@ const baseURL = (
   import.meta.env.DEV ? '/api' : import.meta.env.VITE_API_URL || '/api'
 ).replace(/\/+$/, '');
 
+export const urlMidiaApi = caminho => baseURL + caminho;
+
 const api = axios.create({
   baseURL,
   timeout: 12000,
@@ -42,15 +44,19 @@ api.interceptors.response.use(
           ? 'O servidor está indisponível. Tente novamente.'
           : 'Não foi possível concluir esta operação.');
     return Promise.reject(
-      Object.assign(new Error(mensagem, { cause: falha }), { status })
+      Object.assign(new Error(mensagem, { cause: falha }), { status, codigo: corpo?.codigo })
     );
   }
 );
 
 const rotasPublicas = new Set([
+  '/planos-assinatura',
+  '/avatares',
   '/user/login',
   '/user/login/google',
   '/user/register',
+  '/user/verify-email',
+  '/user/resend-verification',
   '/user/forgot-password',
   '/user/reset-password',
 ]);

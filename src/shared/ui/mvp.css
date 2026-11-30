@@ -415,40 +415,6 @@
     font-size: 23px;
   }
 }
-@media (max-width: 767px) {
-  .casa-menu {
-    position: static;
-    min-height: 0;
-    max-height: none;
-    padding: 8px var(--margem-pagina);
-    border-right: 0;
-    border-bottom: 1px solid var(--borda-suave);
-  }
-  .casa-menu-titulo {
-    display: none;
-  }
-  .casa-menu nav {
-    display: flex;
-    gap: 16px;
-    overflow-x: auto;
-  }
-  .casa-menu section {
-    flex: 0 0 auto;
-    margin: 0;
-  }
-  .casa-menu h2 {
-    padding: 4px 6px;
-    font-size: 12px;
-  }
-  .casa-menu section > div {
-    display: flex;
-  }
-  .casa-menu a {
-    padding: 8px;
-    font-size: 11px;
-    white-space: nowrap;
-  }
-}
 @media (max-width: 600px) {
   .mvp-pagina {
     padding-block: 20px 28px;

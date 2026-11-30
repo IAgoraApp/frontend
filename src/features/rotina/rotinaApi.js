@@ -138,17 +138,12 @@ export async function aplicarAcaoRotina(
     return;
   }
   if (acao.type !== 'add') return;
-  const padrao =
-    categorias[0] ??
-    (await salvarCategoriaRotina(null, {
-      nome: 'Rotina',
-      cor: '#12377d',
-      icone: 'list-check',
-    }));
-  for (const tarefa of acao.tasks) {
-    const categoriaId =
-      categorias.find(item => String(item.id) === tarefa.category)?.id ??
-      padrao.id;
+  const registros = acao.tasks.map(tarefa => {
+    const categoriaId = categorias.find(item => String(item.id) === tarefa.category)?.id;
+    if (!categoriaId) throw new Error('Selecione uma categoria cadastrada em Rotina.');
+    return { tarefa, categoriaId };
+  });
+  for (const { tarefa, categoriaId } of registros) {
     const prazo = `${tarefa.date}T${tarefa.time}:00`;
     const registro = await contaApi('/tarefas', {
       metodo: 'POST',

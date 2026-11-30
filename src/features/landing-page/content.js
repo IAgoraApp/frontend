@@ -94,6 +94,6 @@ export const perguntasFrequentes = [
     id: 3,
     pergunta: 'É só para quem vai morar sozinho?',
     resposta:
-      'Não apenas! O Iagora atende tanto quem está planejando dar o primeiro passo e sair da casa dos pais quanto quem já mora sozinho, divide apartamento com amigos ou simplesmente deseja organizar melhor suas tarefas e contas.',
+      'Não apenas! O I Agora atende tanto quem está planejando dar o primeiro passo e sair da casa dos pais quanto quem já mora sozinho, divide apartamento com amigos ou simplesmente deseja organizar melhor suas tarefas e contas.',
   },
 ];

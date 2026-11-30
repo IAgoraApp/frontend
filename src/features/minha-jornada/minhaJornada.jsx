@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
-  ArrowUpRight,
   ChevronRight,
   ImagePlus,
   Plus,
@@ -321,7 +320,7 @@ export default function MinhaJornada() {
                 {ativa.apoio && (
                   <Link to={ativa.apoio.rota}>
                     {ativa.apoio.rotulo}{' '}
-                    <ArrowUpRight size={16} aria-hidden='true' />
+
                   </Link>
                 )}
               </div>
@@ -431,7 +430,7 @@ export default function MinhaJornada() {
                   rel='noreferrer'
                 >
                   {tarefaAberta.referencia[0]}{' '}
-                  <ArrowUpRight size={14} aria-hidden='true' />
+
                 </a>
               </div>
             )}

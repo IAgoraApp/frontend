@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import {
   Link,
@@ -24,6 +24,7 @@ import InicioEmpresa from './components/companyHome';
 import PerfilEmpresa from './components/companyProfile';
 import SolicitacoesMarketplace from './components/solicitacoesMarketplace';
 import PublicacoesEmpresa from './components/PublicacoesEmpresa';
+import PlanosPublicacaoEmpresa from './components/PlanosPublicacaoEmpresa';
 import {
   acionarServico,
   cancelarPublicacao,
@@ -69,6 +70,7 @@ const acoes = {
 function EmpresaConteudo({ visao }) {
   const navegar = useNavigate();
   const { id } = useParams();
+  const { hash } = useLocation();
   const [params] = useSearchParams();
   const { b } = useBancoMvp();
   const servidor = useDadosServidor();
@@ -85,6 +87,11 @@ function EmpresaConteudo({ visao }) {
   const ids = new Set(servicos.map(s => s.id));
   const pedidos = b.servico_contratado.filter(p => ids.has(p.servico_id));
   const anuncio = servicos.find(s => s.id === Number(id));
+  useEffect(() => {
+    if (visao === 'detalhe' && anuncio && hash === '#publicacoes-anuncio') {
+      document.getElementById('publicacoes-anuncio')?.scrollIntoView();
+    }
+  }, [anuncio, hash, visao]);
   const rotaServico = anuncio && `/empresa/anuncios/${anuncio.id}`;
   const chat = b.chat_servico.find(
     c => c.id === Number(id) && c.empresa_id === empresa?.id
@@ -160,6 +167,14 @@ function EmpresaConteudo({ visao }) {
         </Link>
       </PaginaMvp>
     );
+
+  if (visao === 'planos') {
+    return <PlanosPublicacaoEmpresa
+      holofote={b.plano_assinatura.find(plano => plano.codigo_comercial === 'HOLOFOTE' && plano.ativo)}
+      assinatura={b.assinatura.find(item => item.user_id === userId && ['pendente', 'ativa', 'atrasada'].includes(item.status))}
+      servicos={servicos}
+    />;
+  }
 
   const precisaAnuncio = ['detalhe', 'editar', 'fotos', 'previa'].includes(
     visao
@@ -287,13 +302,16 @@ function EmpresaConteudo({ visao }) {
                 executar={executar}
                 operacoes={{
                   contratar: async (plano, renovacao) => {
+                    let publicacao;
                     if (servidor) {
-                      await contratarAnuncio(anuncio.id, plano, renovacao);
+                      publicacao = await contratarAnuncio(anuncio.id, plano, renovacao);
                       await servidor.atualizar();
                     } else contratarPublicacao(userId, anuncio.id, plano, renovacao);
                     if (!renovacao)
                       notificar(
-                        'Publicação contratada. Gere a cobrança para concluir.'
+                        publicacao?.status === 'ativa'
+                          ? 'Serviço publicado na Vitrine.'
+                          : 'Publicação contratada. Gere a cobrança para concluir.'
                       );
                   },
                   cobrar: async (publicacao, metodo) => {

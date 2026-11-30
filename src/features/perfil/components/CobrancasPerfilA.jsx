@@ -1,7 +1,11 @@
 import { useDadosServidor } from '../../../app/dados/contextoServidor';
-import { cancelarPlano, criarMetodoTeste, editarMetodo, gerarCobranca, resolverCobranca, selecionarPlano } from '../cobrancasApi';
+import { ativarPlanoEstande, cancelarPlano, criarMetodoTeste, editarMetodo, gerarCobranca, resolverCobranca, selecionarPlano } from '../cobrancasApi';
 import { useState } from 'react';
-import { Check, CreditCard } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useSessao } from '../../../app/dados/sessao';
+import { usePerfilPreparacao } from '../../../app/dados/perfilNavegacao';
+import { CreditCard } from 'lucide-react';
+import DadosPlano from './DadosPlano';
 import { dataCurta, moeda } from '../../../app/dados/bancoMvp';
 import { Botao, Titulo } from '../../../shared/ui';
 import { EditorMvp } from '../../../shared/ui/mvp';
@@ -14,6 +18,7 @@ import {
   criarCobranca,
   emAndamento,
   salvarPlano,
+  situacaoAssinatura,
 } from '../perfilCobrancas';
 
 const rotulos = {
@@ -46,15 +51,26 @@ function Situacao({ valor }) {
   );
 }
 
-export default function CobrancasPerfilA({ b, userId, visao, aoSalvar, atualizarPublicacao }) {
+export default function CobrancasPerfilA({ b, userId, visao, planoInicial, aoSalvar, atualizarPublicacao }) {
   const servidor = useDadosServidor();
+  const sessao = useSessao();
+  const preparacao = usePerfilPreparacao();
+  const ativacaoEstande = servidor && sessao?.tipo === 1
+    && import.meta.env.VITE_IAGORA_ESTANDE === 'true';
   const [ocupado, setOcupado] = useState(false);
-  const [modal, setModal] = useState(null);
   const [erro, setErro] = useState('');
   const assinaturas = b.assinatura
     .filter(a => a.user_id === userId)
     .sort((a, z) => z.inicio.localeCompare(a.inicio));
   const atual = assinaturas.find(a => emAndamento.includes(a.status));
+  const situacaoAtual = atual && situacaoAssinatura(atual);
+  const [modal, setModal] = useState(() => {
+    const plano = visao === 'assinatura' && b.plano_assinatura.find(p => p.id === planoInicial && p.ativo);
+    if (!plano) return null;
+    if (plano.id === atual?.plano_id && (!ativacaoEstande || situacaoAtual === 'ativa'))
+      return { tipo: 'planos' };
+    return { tipo: 'confirmar', registro: plano };
+  });
   const planoAtual = b.plano_assinatura.find(p => p.id === atual?.plano_id);
   const pagamentos = b.pagamento
     .filter(p => p.user_id === userId)
@@ -87,6 +103,11 @@ export default function CobrancasPerfilA({ b, userId, visao, aoSalvar, atualizar
     }
   }
 
+  const ativarNoEstande = plano => executar(
+    () => ativarPlanoEstande(plano.id),
+    'Plano de teste ativo. Você já pode usar o GORA.'
+  );
+
   return (
     <div className='grid gap-4'>
       {visao === 'assinatura' ? (
@@ -100,13 +121,14 @@ export default function CobrancasPerfilA({ b, userId, visao, aoSalvar, atualizar
                 </Titulo>
                 {atual && (
                   <div className='mt-2 flex flex-wrap items-center gap-3'>
-                    <Situacao valor={atual.status} />
-                    <strong>{moeda(planoAtual?.preco)}</strong>
+                    <Situacao valor={situacaoAtual} />
+                    <strong>{moeda(planoAtual?.preco)} por mês</strong>
                   </div>
                 )}
                 {atual?.proxima_cobranca && (
                   <p className='mt-2 text-sm text-[#d8e5ee]'>
-                    Próxima cobrança em {dataCurta(atual.proxima_cobranca)}
+                    {situacaoAtual === 'atrasada' ? 'Mensalidade vencida em' : 'Próxima mensalidade em'}{' '}
+                    {dataCurta(atual.proxima_cobranca)}
                   </p>
                 )}
               </div>
@@ -121,7 +143,15 @@ export default function CobrancasPerfilA({ b, userId, visao, aoSalvar, atualizar
             </div>
             {atual && (
               <div className='mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/25 pt-3'>
-                {pendente ? (
+                {ativacaoEstande && planoAtual && ['pendente', 'atrasada'].includes(situacaoAtual) ? (
+                  <button
+                    type='button'
+                    className='min-h-10 cursor-pointer text-sm font-bold text-[#ffcfb8] hover:underline'
+                    onClick={() => abrir('confirmar', planoAtual)}
+                  >
+                    Ativar plano de teste
+                  </button>
+                ) : pendente ? (
                   <button
                     type='button'
                     className='min-h-10 cursor-pointer text-sm font-bold text-[#ffcfb8] hover:underline'
@@ -130,15 +160,23 @@ export default function CobrancasPerfilA({ b, userId, visao, aoSalvar, atualizar
                     Ver cobrança pendente
                   </button>
                 ) : (
-                  ['pendente', 'atrasada'].includes(atual.status) && (
+                  ['pendente', 'atrasada'].includes(situacaoAtual) && (
                     <button
                       type='button'
                       className='min-h-10 cursor-pointer text-sm font-bold text-[#ffcfb8] hover:underline'
                       onClick={() => abrir('cobranca', atual)}
                     >
-                      Gerar cobrança de teste
+                      {situacaoAtual === 'atrasada' ? 'Renovar com cobrança de teste' : 'Gerar cobrança de teste'}
                     </button>
                   )
+                )}
+                {ativacaoEstande && situacaoAtual === 'ativa' && Number(planoAtual?.preco) > 0 && (
+                  <Link
+                    className='inline-flex min-h-10 items-center text-sm font-bold text-[#ffcfb8] hover:underline'
+                    to={preparacao ? '/ia-b' : '/ia'}
+                  >
+                    Abrir GORA
+                  </Link>
                 )}
                 <button
                   type='button'
@@ -296,25 +334,7 @@ export default function CobrancasPerfilA({ b, userId, visao, aoSalvar, atualizar
                     className='rounded-xl border border-(--borda-suave) p-4'
                     key={p.id}
                   >
-                    <div className='flex flex-wrap justify-between gap-2'>
-                      <h3 className='font-titulo text-lg font-bold'>
-                        {p.nome}
-                      </h3>
-                      <strong>{moeda(p.preco)}</strong>
-                    </div>
-                    {p.descricao && (
-                      <p className='mt-1 text-sm text-(--texto-apoio)'>
-                        {p.descricao}
-                      </p>
-                    )}
-                    <ul className='my-2 grid gap-1 text-sm'>
-                      {p.beneficios?.map(item => (
-                        <li key={item} className='flex items-center gap-1.5'>
-                          <Check size={15} aria-hidden='true' />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
+                    <DadosPlano plano={p} />
                     {p.id === atual?.plano_id ? (
                       <p className='text-sm font-bold text-(--verde-sucesso)'>
                         Seu plano atual
@@ -336,8 +356,11 @@ export default function CobrancasPerfilA({ b, userId, visao, aoSalvar, atualizar
           {modal.tipo === 'confirmar' && (
             <>
               <p>
-                O plano <strong>{registro.nome}</strong> fica pendente até a
-                confirmação da cobrança de teste.
+                O plano <strong>{registro.nome}</strong> custa{' '}
+                <strong>{moeda(registro.preco)} por mês</strong>.{' '}
+                {ativacaoEstande
+                  ? 'No estande, a ativação simula o pagamento e libera o GORA na hora.'
+                  : 'A assinatura fica pendente até a confirmação da cobrança de teste.'}
               </p>
               <div className='mt-4 flex flex-wrap justify-end gap-2'>
                 <Botao
@@ -349,14 +372,15 @@ export default function CobrancasPerfilA({ b, userId, visao, aoSalvar, atualizar
                 </Botao>
                 <Botao
                   type='button'
+                  disabled={ocupado}
                   onClick={() =>
-                    executar(
+                    ativacaoEstande ? ativarNoEstande(registro) : executar(
                       () => servidor ? selecionarPlano(registro.id, atual?.id) : salvarPlano(userId, registro.id),
                       'Plano selecionado. Gere uma cobrança para concluir o teste.'
                     )
                   }
                 >
-                  Confirmar plano
+                  {ativacaoEstande ? 'Ativar plano de teste' : 'Confirmar plano'}
                 </Botao>
               </div>
             </>

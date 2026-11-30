@@ -1,3 +1,5 @@
+import { GoraDica } from '../../onboarding/GoraGuia';
+import { useGora } from '../../onboarding/goraContext';
 import { useDadosServidor } from '../../../app/dados/contextoServidor';
 import { salvarCategoriaRotina } from '../rotinaApi';
 import { useAvisoPerfilA } from '../../../app/avisos/avisosPerfilA';
@@ -17,6 +19,7 @@ const campos = [
 const quantidade = total => total + (total === 1 ? ' tarefa' : ' tarefas');
 
 export default function CategoriasRotina({ categorias, tarefas, userId }) {
+  const guia = useGora();
   const servidor = useDadosServidor();
   const idTitulo = useId();
   const [modal, setModal] = useState(null);
@@ -61,7 +64,7 @@ export default function CategoriasRotina({ categorias, tarefas, userId }) {
   return (
     <>
       <CabecalhoRotina titulo='Categorias'>
-        <BotaoRotina onClick={() => abrir('nova')}>
+        <BotaoRotina onClick={() => abrir('nova')} data-gora-alvo='categoria'>
           <Plus size={17} aria-hidden='true' /> Nova categoria
         </BotaoRotina>
       </CabecalhoRotina>
@@ -115,6 +118,9 @@ export default function CategoriasRotina({ categorias, tarefas, userId }) {
             >
               {titulo}
             </h2>
+            {modo === 'nova' && <GoraDica passo={guia?.passo === 'categoria' ? 'categoria' : 'tarefa'}>
+              Dê um nome à sua primeira categoria, como Casa, e salve.
+            </GoraDica>}
             {modo === 'detalhe' && (
               <>
                 <dl className='rotina-detalhe-dados'>
@@ -188,6 +194,7 @@ export default function CategoriasRotina({ categorias, tarefas, userId }) {
                       await salvarCategoriaRotina(v.id, { nome: v.nome, cor: v.cor, icone: v.icone });
                       await servidor.atualizar();
                     } else salvarRegistro('categoria_tarefa', v);
+                    if (!categoria) guia?.concluirPasso('categoria');
                     notificar(
                       categoria ? 'Categoria atualizada.' : 'Categoria criada.'
                     );

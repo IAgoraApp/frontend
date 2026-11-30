@@ -308,7 +308,7 @@ export default function SecaoFinancas() {
       [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//Iagora//Financas//PT-BR',
+        'PRODID:-//I Agora//Financas//PT-BR',
         ...eventos,
         'END:VCALENDAR',
       ].join('\r\n'),

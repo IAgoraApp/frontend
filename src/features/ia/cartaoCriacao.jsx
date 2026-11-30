@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useRef } from 'react';
 import { contaApi } from '../../app/dados/contaApi';
 import { lerSessao } from '../../app/dados/sessao';
 import { salvarReceitaApi } from '../cozinha/cozinhaApi';
@@ -39,14 +40,16 @@ const moeda = new Intl.NumberFormat('pt-BR', {
 });
 const dataCurta = data => data.slice(0, 10).split('-').reverse().join('/');
 
-async function salvarProposta(proposta, sessao) {
+async function salvarProposta(proposta, sessao, pagina) {
   const {
     nome,
     descricao,
     preparo,
     ingredientes,
     categoriaId,
+    categoria,
     prazo,
+    frequencia = 'unica',
     tipo,
     valor,
     data,
@@ -61,22 +64,22 @@ async function salvarProposta(proposta, sessao) {
       })),
       sessao.id
     );
-    return cartoes.receita.pagina + '&receita=' + id;
+    return pagina + '&receita=' + id;
   }
   if (proposta.tipoRegistro === 'lancamento') {
     const registro = await contaApi('/assistente/lancamentos', {
       metodo: 'POST',
       token: sessao.token,
-      dados: { nome, tipo, valor, data, pago, categoriaId },
+      dados: { nome, tipo, valor, data, pago, categoriaId, categoria },
     });
-    return cartoes.lancamento.pagina + '&lancamento=' + registro.id;
+    return pagina + '&lancamento=' + registro.id;
   }
   const tarefa = await contaApi('/assistente/tarefas', {
     metodo: 'POST',
     token: sessao.token,
-    dados: { nome, descricao, categoriaId, prazo },
+    dados: { nome, descricao, categoriaId, categoria, prazo, frequencia },
   });
-  return cartoes.tarefa.pagina + '&data=' + tarefa.prazo.slice(0, 10);
+  return pagina + '&data=' + tarefa.prazo.slice(0, 10);
 }
 
 export default function CartaoCriacao({
@@ -84,15 +87,23 @@ export default function CartaoCriacao({
   registro,
   aoAtualizar,
   sessao,
+  preparacao,
+  compacto = false,
 }) {
   const { estado, erro, rota } = registro ?? {};
   const cartao = cartoes[proposta.tipoRegistro];
+  const pagina = preparacao && proposta.tipoRegistro === 'lancamento'
+    ? '/financas-b/registros?visao=lancamentos' : cartao.pagina;
+  const requisicao = useRef(false);
+  const antiga = proposta.tipoRegistro !== 'receita'
+    && (!Number.isInteger(proposta.categoriaId) || !proposta.categoria);
 
   async function salvar() {
-    if (estado || lerSessao()?.token !== sessao.token) return;
+    if (requisicao.current || estado || antiga || !sessao?.token || lerSessao()?.token !== sessao.token) return;
+    requisicao.current = true;
     aoAtualizar({ estado: 'salvando' });
     try {
-      const destino = await salvarProposta(proposta, sessao);
+      const destino = await salvarProposta(proposta, sessao, pagina);
       aoAtualizar({ estado: 'salvo', rota: destino });
     } catch (falha) {
       const incerto = !falha.status || falha.status >= 500;
@@ -102,7 +113,32 @@ export default function CartaoCriacao({
           ? 'O servidor não confirmou o resultado. Confira na página antes de tentar criar novamente.'
           : falha.message,
       });
+    } finally {
+      requisicao.current = false;
     }
+  }
+
+  if (compacto) {
+    return (
+      <div className='grid justify-items-start gap-2'>
+        {estado === 'salvo' && <p role='status'>{cartao.salvo}</p>}
+        {erro && <p role='alert'>{erro}</p>}
+        {rota || estado === 'incerto' ? (
+          <Link className='ia-ver-registro' to={rota ?? pagina}>
+            {cartao.destino}
+          </Link>
+        ) : (
+          <button
+            type='button'
+            className='ia-ver-registro'
+            disabled={estado === 'salvando'}
+            onClick={salvar}
+          >
+            {estado === 'salvando' ? 'Salvando…' : 'Salvar na Cozinha'}
+          </button>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -114,7 +150,7 @@ export default function CartaoCriacao({
       <img className='ia-cartao-imagem' src={cartao.imagem} alt='' />
       <div className='ia-cartao-corpo'>
         <strong role='status'>
-          {estado === 'salvo' ? cartao.salvo : cartao.proposta}
+          {estado === 'salvo' ? cartao.salvo : estado === 'cancelado' ? 'Proposta cancelada' : cartao.proposta}
         </strong>
         <h3>{proposta.nome}</h3>
         {typeof proposta.descricao === 'string' && <p>{proposta.descricao}</p>}
@@ -134,6 +170,11 @@ export default function CartaoCriacao({
           <p>
             {dataCurta(proposta.prazo)} às {proposta.prazo.slice(11, 16)}
             {proposta.categoria && ' · ' + proposta.categoria}
+            {' · ' + ({
+              diaria: 'Todos os dias',
+              semanal: 'Toda semana',
+              mensal: 'Todo mês',
+            }[proposta.frequencia] ?? 'Evento único')}
           </p>
         )}
         {proposta.tipoRegistro === 'lancamento' && (
@@ -143,25 +184,37 @@ export default function CartaoCriacao({
               {proposta.tipo === 'despesa' ? 'Despesa' : 'Receita'}
             </p>
             <p>
-              {dataCurta(proposta.data)} · {proposta.categoria ?? 'Outros'} ·{' '}
+              {dataCurta(proposta.data)} · {proposta.categoria ?? 'Categoria indisponível'} ·{' '}
               {proposta.pago ? 'Liquidado' : 'Pendente'}
             </p>
           </>
         )}
         {erro && <p role='alert'>{erro}</p>}
         {rota || estado === 'incerto' ? (
-          <Link className='ia-ver-registro' to={rota ?? cartao.pagina}>
+          <Link className='ia-ver-registro' to={rota ?? pagina}>
             {cartao.destino}
           </Link>
+        ) : estado === 'cancelado' ? null : antiga ? (
+          <p>Peça uma nova proposta com uma categoria disponível para salvar.</p>
         ) : (
-          <button
-            type='button'
-            className='ia-ver-registro'
-            disabled={estado === 'salvando'}
-            onClick={salvar}
-          >
-            {estado === 'salvando' ? 'Salvando…' : 'Confirmar e salvar'}
-          </button>
+          <div className='flex flex-wrap gap-2'>
+            <button
+              type='button'
+              className='ia-ver-registro'
+              disabled={estado === 'salvando'}
+              onClick={salvar}
+            >
+              {estado === 'salvando' ? 'Salvando…' : 'Confirmar e salvar'}
+            </button>
+            <button
+              type='button'
+              className='ia-ver-registro'
+              disabled={estado === 'salvando'}
+              onClick={() => !requisicao.current && aoAtualizar({ estado: 'cancelado' })}
+            >
+              Cancelar
+            </button>
+          </div>
         )}
       </div>
     </section>

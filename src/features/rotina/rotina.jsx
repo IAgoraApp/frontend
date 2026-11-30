@@ -1,3 +1,4 @@
+import { useGora } from '../onboarding/goraContext';
 import { usePerfilPreparacao } from '../../app/dados/perfilNavegacao';
 import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
 import { useLayoutEffect, useState } from 'react';
@@ -78,6 +79,7 @@ const visoesRotina = secoesRotina.flatMap(secao =>
 const tiposEspaco = ['criar', 'editar'];
 
 export default function Rotina() {
+  const guia = useGora();
   const preparacao = usePerfilPreparacao();
   const localizacao = useLocation();
   const navegar = useNavigate();
@@ -196,6 +198,7 @@ export default function Rotina() {
         type: 'add',
         tasks: [valores],
       })) return;
+      guia?.concluirPasso('tarefa');
     }
     resultado(
       tarefa ? 'Sua tarefa foi atualizada.' : 'Sua tarefa está na rotina.',
