@@ -70,6 +70,64 @@
   pointer-events: none;
 }
 
+.gora-conversa {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgb(13 29 49 / 46%);
+}
+
+.gora-balao.gora-conversa-painel {
+  position: static;
+  width: min(100%, 450px);
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.gora-respostas {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.gora-opcao,
+.gora-voltar-conversa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #dbe5ed;
+  border-radius: 10px;
+  background: #fff7f1;
+  color: #102a43;
+  font-size: .875rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gora-opcao:hover,
+.gora-voltar-conversa:hover {
+  background: #ffe8dc;
+}
+
+.gora-opcao:focus-visible,
+.gora-voltar-conversa:focus-visible {
+  outline: 3px solid #27608e;
+  outline-offset: 2px;
+}
+
+.gora-voltar-conversa {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 70;
+  box-shadow: 0 6px 22px rgb(16 42 67 / 18%);
+}
+
 .gora-spotlight {
   position: fixed;
   border-radius: 14px;
@@ -168,6 +226,7 @@
   .gora-balao[data-no-topo='sim'] {
     bottom: auto;
   }
+  .gora-voltar-conversa { bottom: 68px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

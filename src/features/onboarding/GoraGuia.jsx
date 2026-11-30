@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Check, MousePointer2 } from 'lucide-react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
@@ -15,16 +15,37 @@ const caminhosPorPasso = {
   categoria: 'tarefa',
   tarefa: 'fim',
 };
-const passos = ['menu', ...Object.keys(caminhosPorPasso), 'fim', 'concluido'];
+const assuntos = {
+  basico: {
+    escolha: 'Quero aprender por onde começar',
+    titulo: 'Vamos entender os primeiros passos',
+    fala: 'Comece pensando no lugar onde quer morar, no que precisa levar e no que vai fazer na primeira semana. Separei uma aula sobre como organizar a mudança.',
+  },
+  essenciais: {
+    escolha: 'O que preciso ter em casa?',
+    titulo: 'Comece pelo que você vai usar',
+    fala: 'Pra primeira noite, pense em dormir, cozinhar, tomar banho e limpar. Roupa de cama, uma panela, itens de higiene e material de limpeza já dão um começo. Vamos ver uma aula da casa?',
+  },
+  'sem-renda': {
+    escolha: 'Ainda não tenho renda',
+    titulo: 'Dá pra começar agora',
+    fala: 'Você já pode aprender a organizar a casa e se preparar para a mudança. Deixe o orçamento pra quando tiver valores para anotar.',
+  },
+};
+const rotaAulas = '/aprendendo';
+const rotaJornada = '/minhajornada';
+const passos = ['menu', 'conversa', ...Object.keys(assuntos), ...Object.keys(caminhosPorPasso),
+  'fim', 'fim-aula', 'concluido'];
 
-function lerProgresso(chave) {
+function lerProgresso(chave, legado, preparacao) {
   try {
     const salvo = JSON.parse(localStorage.getItem(chave));
     if (passos.includes(salvo?.passo)) return salvo.passo;
+    if (preparacao && JSON.parse(localStorage.getItem(legado))?.passo === 'concluido') return 'concluido';
   } catch {
     // O guia também funciona sem armazenamento.
   }
-  return 'menu';
+  return preparacao ? 'conversa' : 'menu';
 }
 
 function rotaObrigatoria(passo, preparacao, { pathname, search }) {
@@ -34,6 +55,8 @@ function rotaObrigatoria(passo, preparacao, { pathname, search }) {
     return pathname === inicio ? null : inicio;
   }
   if (preparacao) {
+    if (passo === 'conversa') return pathname === '/home-b' ? null : '/home-b';
+    if (assuntos[passo] || passo === 'fim-aula') return pathname === rotaAulas ? null : rotaAulas;
     return pathname === '/financas-b' && visao === 'dinheiro' ? null : rotaDinheiro;
   }
   if (passo === 'categoria') {
@@ -44,10 +67,31 @@ function rotaObrigatoria(passo, preparacao, { pathname, search }) {
   return pathname === '/rotina' && visao === 'lista' ? null : rotaTarefas;
 }
 
-function planoDoGuia(passo, preparacao, categorias, { pathname, search }) {
-  const visao = new URLSearchParams(search).get('visao');
+function planoDoGuia(passo, preparacao, categorias, aulas, { pathname, search }) {
+  const params = new URLSearchParams(search);
+  const visao = params.get('visao');
   const noDinheiro = pathname === '/financas-b' && visao === 'dinheiro';
   const naRotina = pathname === '/rotina';
+  if (assuntos[passo]) {
+    const assunto = assuntos[passo];
+    const naAula = aulas.some(aula => aula.id === Number(params.get('aula')));
+    const noQuiz = naAula && params.get('modo') === 'quiz';
+    return {
+      titulo: naAula ? 'Experimente a primeira parte' : assunto.titulo,
+      fala: noQuiz ? 'Volte ao texto para ver a primeira orientação. O quiz fica disponível para depois.'
+        : naAula ? 'Leia a primeira parte da aula e use o botão abaixo do texto para continuar.' : assunto.fala,
+      alvo: noQuiz ? null : naAula ? 'aula-passo' : aulas.length ? 'aula-inicio' : null,
+      rota: noQuiz ? rotaAulas + '?aula=' + params.get('aula') : aulas.length ? rotaAulas : rotaJornada,
+      acao: noQuiz ? 'Voltar ao texto' : aulas.length ? 'Ver aulas' : 'Ver Minha jornada',
+      encerrarAoAbrir: !aulas.length,
+    };
+  }
+  if (passo === 'fim-aula') return {
+    titulo: 'Você já deu o primeiro passo!',
+    fala: 'Pode seguir lendo no seu ritmo. Quando quiser colocar em prática, em Minha jornada tem listas de visita, mudança e primeiras compras.',
+    proximaRota: rotaJornada,
+    proximaAcao: 'Ver Minha jornada',
+  };
   if (passo === 'menu') {
     const rota = preparacao ? '/home-b' : '/home';
     const secao = preparacao ? 'Finanças' : 'Rotina';
@@ -124,7 +168,7 @@ function useAlvoVisivel(nome, ativo) {
       const identificador = alvo?.dataset.goraAlvo;
       const { innerWidth: largura, innerHeight: altura } = window;
       const caixa = !formulario && alvo?.getBoundingClientRect?.();
-      if (caixa?.height && alvo !== alvoRevelado) {
+      if (nome !== 'aula-passo' && caixa?.height && alvo !== alvoRevelado) {
         alvoRevelado = alvo;
         if (caixa.top < 0 || caixa.bottom > altura)
           alvo.scrollIntoView({ block: 'center', inline: 'nearest' });
@@ -162,7 +206,7 @@ function useAlvoVisivel(nome, ativo) {
   return ativo && medida?.nome === nome && medida.key === key ? medida : null;
 }
 
-function BalaoGora({ plano, encerrar }) {
+function BalaoGora({ plano, encerrar, conversar, semRenda }) {
   const medida = useAlvoVisivel(plano.alvo, true);
   if (medida?.formulario) return null;
   const retangulo = medida?.retangulo;
@@ -192,10 +236,15 @@ function BalaoGora({ plano, encerrar }) {
                 <Check size={18} aria-hidden='true' /> Concluir tutorial
               </button>
             : !retangulo && plano.rota && !plano.alvo
-              ? <Link className='gora-primario' to={plano.rota}>
+              ? <Link className='gora-primario' to={plano.rota} onClick={plano.encerrarAoAbrir ? encerrar : undefined}>
                   {plano.acao} <ArrowRight size={18} aria-hidden='true' />
                 </Link>
               : null}
+          {plano.proximaRota && <Link className='gora-opcao' to={plano.proximaRota} onClick={encerrar}>
+            {plano.proximaAcao}
+          </Link>}
+          {semRenda && <button className='gora-opcao' type='button' onClick={semRenda}>Ainda não tenho renda</button>}
+          {conversar && <button className='gora-opcao' type='button' onClick={conversar}>Mudar de assunto</button>}
         </div>
       </aside>
     </div>,
@@ -203,10 +252,37 @@ function BalaoGora({ plano, encerrar }) {
   );
 }
 
-export default function GoraGuia({ conta, preparacao, categorias, children }) {
+function ConversaGora({ escolher }) {
+  const primeiraResposta = useRef(null);
+  useEffect(() => primeiraResposta.current?.focus(), []);
+  return createPortal(
+    <div className='gora-camada gora-conversa'>
+      <section className='gora-balao gora-conversa-painel' aria-labelledby='gora-conversa-titulo'>
+        <div className='gora-balao-topo'><RetratoGora /><span>GORA</span></div>
+        <h2 id='gora-conversa-titulo'>Quer morar sozinho? I Agora?</h2>
+        <p>Oi, eu sou a GORA! Eu te mostro por onde começar. O que você quer resolver hoje?</p>
+        <div className='gora-respostas'>
+          {Object.entries(assuntos).map(([id, item]) => (
+            <Link key={id} ref={id === 'basico' ? primeiraResposta : null} to={rotaAulas}
+              className='gora-opcao' onClick={() => escolher(id)}>
+              {item.escolha}<ArrowRight size={16} aria-hidden='true' />
+            </Link>
+          ))}
+          <Link to={rotaDinheiro} className='gora-opcao' onClick={() => escolher('renda')}>
+            Quero planejar meus gastos<ArrowRight size={16} aria-hidden='true' />
+          </Link>
+        </div>
+      </section>
+    </div>,
+    document.body,
+  );
+}
+
+export default function GoraGuia({ conta, preparacao, categorias, aulas = [], children }) {
   const localizacao = useLocation();
-  const chave = 'iagora:guia-gora:v1:' + conta + ':' + (preparacao ? 'mudanca' : 'casa');
-  const [passo, setPasso] = useState(() => lerProgresso(chave));
+  const legado = 'iagora:guia-gora:v1:' + conta + ':' + (preparacao ? 'mudanca' : 'casa');
+  const chave = preparacao ? legado.replace(':v1:', ':v2:') : legado;
+  const [passo, setPasso] = useState(() => lerProgresso(chave, legado, preparacao));
   const naHome = localizacao.pathname === (preparacao ? '/home-b' : '/home');
   function atualizar(proximo) {
     setPasso(proximo);
@@ -228,6 +304,10 @@ export default function GoraGuia({ conta, preparacao, categorias, children }) {
     ativo,
     passo,
     areaInicial,
+    assuntoAula: assuntos[passo] ? passo : null,
+    concluirAprendizado: () => {
+      if (assuntos[passo]) atualizar('fim-aula');
+    },
     concluirPasso: concluido => {
       const proximo = caminhosPorPasso[concluido];
       if (passo === concluido && proximo) atualizar(proximo);
@@ -239,8 +319,13 @@ export default function GoraGuia({ conta, preparacao, categorias, children }) {
   return (
     <ContextoGora.Provider value={contexto}>
       {children}
-      {ativo && <BalaoGora plano={planoDoGuia(passo, preparacao, categorias, localizacao)}
-        encerrar={encerrar} />}
+      {passo === 'conversa' ? <ConversaGora escolher={atualizar} /> :
+        ativo ? <BalaoGora plano={planoDoGuia(passo, preparacao, categorias, aulas, localizacao)}
+          encerrar={encerrar}
+          conversar={preparacao ? () => atualizar('conversa') : null}
+          semRenda={preparacao && passo === 'renda' ? () => atualizar('sem-renda') : null} /> :
+        preparacao && naHome && <button type='button' className='gora-voltar-conversa'
+          onClick={() => atualizar('conversa')}>Conversar com a GORA</button>}
     </ContextoGora.Provider>
   );
 }
