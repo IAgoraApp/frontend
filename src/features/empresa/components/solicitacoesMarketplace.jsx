@@ -27,7 +27,7 @@ import {
 import { FotoServico } from '../../marketplace/catalogoMarketplaceA';
 import {
   normalizarBusca,
-  statusContratacao,
+  rotuloContratacao,
 } from '../../marketplace/marketplaceDados';
 import DialogoMarketplace from '../../marketplace/dialogoMarketplace';
 import AcordoServico from '../../marketplace/acordoServico';
@@ -52,10 +52,10 @@ const formatarData = data =>
     timeStyle: 'short',
   });
 
-function Situacao({ status }) {
+function Situacao({ pedido }) {
   return (
-    <span className='atendimento-status' data-status={status}>
-      {statusContratacao[status] ?? status}
+    <span className='atendimento-status' data-status={pedido.status}>
+      {rotuloContratacao(pedido)}
     </span>
   );
 }
@@ -302,7 +302,7 @@ export default function SolicitacoesMarketplace({
             chat &&
             [
               porId.get(pedidoAtivo?.servico_id)?.titulo,
-              pedidoAtivo && statusContratacao[pedidoAtivo.status],
+              pedidoAtivo && rotuloContratacao(pedidoAtivo),
             ]
               .filter(Boolean)
               .join(' · ')
@@ -346,7 +346,7 @@ export default function SolicitacoesMarketplace({
                   {servicoSelecionado.titulo}
                 </h2>
               </div>
-              <Situacao status={selecionado.status} />
+              <Situacao pedido={selecionado} />
             </header>
             <dl className='atendimento-fatos'>
               <div>
@@ -388,10 +388,14 @@ export default function SolicitacoesMarketplace({
                 pedido={selecionado}
                 propostas={b.propostas_marketplace}
                 userId={userId}
+                empresa
               />
             </div>
             <footer className='atendimento-pedido-acoes'>
-              {proximosStatus[selecionado.status]?.map(([status, rotulo]) => (
+              {proximosStatus[selecionado.status]?.filter(([status]) =>
+                !selecionado.pagamento_plataforma ||
+                (status !== 'aceito' && (status !== 'em_andamento' || selecionado.pago_em))
+              ).map(([status, rotulo]) => (
                 <button
                   key={status}
                   type='button'
@@ -482,7 +486,7 @@ export default function SolicitacoesMarketplace({
                           </Link>
                         </h2>
                       </div>
-                      <Situacao status={p.status} />
+                      <Situacao pedido={p} />
                     </header>
                     <dl className='atendimento-fatos'>
                       <div>

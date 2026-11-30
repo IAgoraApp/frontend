@@ -336,6 +336,11 @@ export default function CatalogoMarketplaceA({
                           <span>{nomeCategoria(s.categoria)}</span>
                           <NotaServico nota={s.nota} />
                         </div>
+                        {s.holofote && (
+                          <span className='self-start rounded-full bg-(--laranja-fundo) px-2.5 py-1 text-xs font-bold text-[#9d2c08]'>
+                            Holofote
+                          </span>
+                        )}
                         <h3>
                           {dentroDaEmpresa ? (
                             s.titulo

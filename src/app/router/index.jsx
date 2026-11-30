@@ -38,6 +38,7 @@ const rotas = createBrowserRouter([
             element: <LayoutUsuario tipoUsuario='consumidorA' />,
             children: [
               { path: '/home', element: <Inicio /> },
+              { path: '/meus-planos', element: <PaginaPlanos dentroDaConta /> },
               {
                 path: '/ia',
                 element: <Funcionalidades.InteligenciaArtificial />,
@@ -194,6 +195,10 @@ const rotas = createBrowserRouter([
               {
                 path: '/empresa/anuncios',
                 element: <Funcionalidades.Empresa visao='anuncios' />,
+              },
+              {
+                path: '/empresa/planos',
+                element: <Funcionalidades.Empresa visao='planos' />,
               },
               {
                 path: '/meus-servicos',

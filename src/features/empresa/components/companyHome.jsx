@@ -1,9 +1,10 @@
-import { BriefcaseBusiness, MessageCircle, UserRound } from 'lucide-react';
+import { BriefcaseBusiness, Megaphone, MessageCircle, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Botao, Container, Titulo } from '../../../shared/ui';
 import { hoje } from '../../../app/dados/bancoMvp';
 import CabecalhoInicio from '../../home/components/CabecalhoInicio';
 import CartaoAgenda from '../../home/components/CartaoAgenda';
+import DestaquePlano from '../../perfil/components/DestaquePlano';
 import '../../home/home.css';
 
 const atalhos = [
@@ -46,6 +47,13 @@ export default function InicioEmpresa({ empresa, servicos, pedidos }) {
           destino='/empresa/perfil'
           acao='Ver perfil'
           atalhos={atalhos}
+        />
+        <DestaquePlano
+          Icone={Megaphone}
+          titulo='Vitrine e Holofote'
+          descricao='Publique seus serviços de graça ou dê destaque à sua empresa no marketplace.'
+          destino='/empresa/planos'
+          acao='Ver planos da empresa'
         />
         <div className='inicio-paineis grid items-stretch gap-5 lg:grid-cols-2'>
           <section

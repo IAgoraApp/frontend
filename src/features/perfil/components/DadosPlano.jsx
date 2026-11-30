@@ -11,7 +11,11 @@ export default function DadosPlano({ plano }) {
         <h3 className='font-titulo text-lg font-extrabold text-(--azul-titulo)'>{plano.nome}</h3>
         <p className='text-(--azul-titulo)'>
           <strong>{moeda.format(plano.preco)}</strong>
-          {plano.periodicidade && <span className='ml-1 text-sm'>· {plano.periodicidade}</span>}
+          {plano.periodicidade && (
+            <span className='ml-1 text-sm'>
+              {plano.periodicidade === 'mês' ? 'por mês' : `· ${plano.periodicidade}`}
+            </span>
+          )}
         </p>
       </div>
       {plano.descricao && <p className='mt-2 text-sm text-(--texto-apoio)'>{plano.descricao}</p>}

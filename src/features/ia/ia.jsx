@@ -14,6 +14,7 @@ import {
   House,
   Flag,
   ListChecks,
+  Lock,
   MessageCircle,
   PanelLeft,
   Plus,
@@ -30,6 +31,7 @@ import { useBancoMvp } from '../../app/dados/bancoMvp';
 import BotaoMenuLateral from '../../app/layouts/components/botaoMenuLateral';
 import useMenuLateral from '../../app/layouts/components/useMenuLateral';
 import { useRotinaBanco } from '../rotina/hooks/useRotinaBanco';
+import { Botao, Container, Titulo } from '../../shared/ui';
 import { areasCriacao, criarRegistro } from './criarRegistros';
 import { areasPreparacao, criarRegistroPreparacao } from './criarPreparacao';
 import './ia.css';
@@ -162,15 +164,63 @@ const conversasDaSessao = { itens: [], ativa: null };
 const conversasPreparacao = { itens: [], ativa: null };
 
 export default function InteligenciaArtificial() {
-  const { pathname, state } = useLocation();
+  const { key, pathname, state } = useLocation();
   const sessao = useSessao();
+  return <AcessoIA key={key + ':' + (sessao?.token ?? '')} pathname={pathname} state={state} sessao={sessao} />;
+}
+
+function AcessoIA({ pathname, state, sessao }) {
+  const token = sessao?.token;
+  const [resultado, setResultado] = useState(token ? 'carregando' : 'bloqueado');
+  const [tentativa, setTentativa] = useState(0);
+
+  useEffect(() => {
+    if (!token) return;
+    const controle = new AbortController();
+    contaApi('/assistente/acesso', { token, signal: controle.signal })
+      .then(dados => {
+        if (!controle.signal.aborted)
+          setResultado(dados.permitido ? 'liberado' : 'bloqueado');
+      })
+      .catch(() => {
+        if (!controle.signal.aborted) setResultado('erro');
+      });
+    return () => controle.abort();
+  }, [token, tentativa]);
+
+  if (resultado === 'liberado') {
+    return <ConversaIA pathname={pathname} state={state} autenticacao={sessao} />;
+  }
+
   return (
-    <ConversaIA
-      key={pathname + ':' + (sessao?.token ?? '')}
-      pathname={pathname}
-      state={state}
-      autenticacao={sessao}
-    />
+    <Container como='main' classe='py-8 sm:py-14'>
+      <section className='mx-auto max-w-xl rounded-2xl border border-(--borda-suave) bg-(--azul-fundo) p-5 sm:p-8'>
+        <Titulo como='h1' classe='text-2xl font-extrabold sm:text-3xl'>GORA, seu assistente com IA</Titulo>
+        {resultado === 'carregando' && <p className='mt-3' role='status'>Conferindo sua assinatura…</p>}
+        {resultado === 'erro' && (
+          <>
+            <p className='mt-3' role='alert'>Não foi possível conferir sua assinatura agora.</p>
+            <Botao type='button' classe='mt-4' onClick={() => {
+              setResultado('carregando');
+              setTentativa(valor => valor + 1);
+            }}>Tentar novamente</Botao>
+          </>
+        )}
+        {resultado === 'bloqueado' && (
+          <>
+            <p className='mt-3 flex items-center gap-2 font-bold text-(--azul-titulo)'>
+              <Lock size={18} aria-hidden='true' className='shrink-0' /> Disponível no plano pago
+            </p>
+            <p className='mt-2 text-(--texto-apoio)'>
+              Use o assistente para planejar sua mudança, organizar tarefas e acompanhar os gastos da casa.
+            </p>
+            <Botao como={Link} to='/meus-planos' cor='laranja' classe='mt-5 min-h-11'>
+              Ver planos
+            </Botao>
+          </>
+        )}
+      </section>
+    </Container>
   );
 }
 
@@ -352,6 +402,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
               : resultado.texto,
           links: resultado.links,
           proposta,
+          receitaSugerida: propostaValida({ receita: resultado.receitaSugerida }),
         };
       } catch (falha) {
         if (!controle.signal.aborted) {
@@ -643,9 +694,10 @@ function ConversaIA({ pathname, state, autenticacao }) {
                     </span>
                   )}
                   <p>{mensagem.texto}</p>
-                  {mensagem.proposta && (
+                  {(mensagem.proposta || mensagem.receitaSugerida) && (
                     <CartaoCriacao
-                      proposta={mensagem.proposta}
+                      proposta={mensagem.proposta ?? mensagem.receitaSugerida}
+                      compacto={!mensagem.proposta}
                       registro={mensagem.registro}
                       sessao={autenticacao}
                       preparacao={preparacao}

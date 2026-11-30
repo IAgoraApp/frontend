@@ -85,7 +85,7 @@ async function consultar(sessao, escopo, detalhe, signal) {
   return base;
 }
 
-function Carregador({ sessao, escopo, aula, chat, servico, cobrancas, receita, children }) {
+function Carregador({ sessao, escopo, aula, chat, servico, cobrancas, receita, contratacao, children }) {
   const requisicao = useRef(null);
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState('');
@@ -99,7 +99,7 @@ function Carregador({ sessao, escopo, aula, chat, servico, cobrancas, receita, c
       const resultado = await consultar(
         { id, email, tipo, token },
         escopo,
-        { aula, chat, servico, cobrancas, receita },
+        { aula, chat, servico, cobrancas, receita, contratacao },
         controller.signal
       );
       if (!controller.signal.aborted) {
@@ -109,7 +109,7 @@ function Carregador({ sessao, escopo, aula, chat, servico, cobrancas, receita, c
     } catch (falha) {
       if (!controller.signal.aborted) setErro(falha.message);
     }
-  }, [id, email, tipo, token, escopo, aula, chat, servico, cobrancas, receita]);
+  }, [id, email, tipo, token, escopo, aula, chat, servico, cobrancas, receita, contratacao]);
 
   useEffect(() => {
     let ativo = true;
@@ -180,17 +180,20 @@ export default function DadosServidor({ sessao, children }) {
       0
   );
   const cobrancas = escopo === 'empresa' && (
+    pathname.replace(/\/$/, '') === '/empresa/planos' ||
     /^\/(?:empresa\/anuncios|meus-servicos)\/\d+\/?$/.test(pathname) ||
     ['/empresa/perfil', '/perfil-empresa'].includes(pathname.replace(/\/$/, '')) &&
       ['assinatura', 'pagamentos'].includes(params.get('visao'))
   );
+  const contratacao = pathname === '/empresa/contatos' ? Number(params.get('contratacao')) || 0 : 0;
   return (
     <Carregador
-      key={[sessao.token, escopo, aula, chat, servico, cobrancas, receita].join(':')}
+      key={[sessao.token, escopo, aula, chat, servico, cobrancas, receita, contratacao].join(':')}
       receita={receita}
       cobrancas={cobrancas}
       chat={chat}
       servico={servico}
+      contratacao={contratacao}
       aula={aula}
       sessao={sessao}
       escopo={escopo}

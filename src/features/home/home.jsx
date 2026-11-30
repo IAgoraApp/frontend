@@ -1,5 +1,6 @@
 import CabecalhoInicio from './components/CabecalhoInicio';
 import { Link } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import { Rodape } from '../../shared/index';
 import { Botao, Container, Titulo } from '../../shared/ui/index';
 import { atalhosInicio, atalhosPreparacao } from './content';
@@ -8,6 +9,7 @@ import { ResumoPlataforma } from './components/ResumoPlataforma';
 import './home.css';
 import ResumoJornada from './components/ResumoJornada';
 import { CartaoAgenda } from './components/index';
+import DestaquePlano from '../perfil/components/DestaquePlano';
 
 export default function Inicio({ preparacao = false }) {
   const { banco, tarefas, eventos } = useInicio(preparacao);
@@ -28,6 +30,16 @@ export default function Inicio({ preparacao = false }) {
           estado={{ usuarioMvp: banco.perfil?.user_id }}
           acao='Alterar ↗'
           atalhos={preparacao ? atalhosPreparacao : atalhosInicio}
+        />
+
+        <DestaquePlano
+          Icone={Sparkles}
+          titulo='GORA, seu assistente com IA'
+          descricao={preparacao
+            ? 'Planeje a mudança com a ajuda da IA no plano pago.'
+            : 'Organize sua casa, rotina e gastos com a IA no plano pago.'}
+          destino='/meus-planos'
+          acao='Ver planos'
         />
 
         <div className='inicio-paineis grid items-stretch gap-5 lg:grid-cols-2'>

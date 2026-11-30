@@ -58,7 +58,6 @@ export default function Rodape({ variante = 'padrao' }) {
         { rotulo: 'Sobre nós', rota: '/sobre-nos' },
         { rotulo: 'Ferramentas', rota: '/ferramentas' },
         { rotulo: 'Agradecimentos', rota: '/agradecimentos' },
-        { rotulo: 'Planos de assinatura', rota: '/planos' },
       ],
     },
     {

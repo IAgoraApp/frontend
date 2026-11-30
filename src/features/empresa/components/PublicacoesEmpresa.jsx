@@ -21,7 +21,7 @@ export default function PublicacoesEmpresa({
   const podePublicar = empresa.validado && servico.validado && servico.ativo;
   const aberta = publicacoes.some(p => p.status === 'pendente');
   const vigente = publicacoes.find(
-    p => p.status === 'ativa' && Date.parse(p.fim) > agora
+    p => p.status === 'ativa' && (!p.fim || Date.parse(p.fim) > agora)
   );
 
   return (
@@ -42,7 +42,7 @@ export default function PublicacoesEmpresa({
         <EditorMvp
           cabecalho={false}
           mostrarCancelar={false}
-          rotuloSalvar='Contratar publicação'
+          rotuloSalvar={planos.every(p => Number(p.preco) === 0) ? 'Publicar serviço' : 'Contratar publicação'}
           campos={[
             {
               nome: 'plano',
@@ -50,7 +50,7 @@ export default function PublicacoesEmpresa({
               numero: true,
               opcoes: planos.map(p => [
                 p.id,
-                `${p.nome} · ${p.duracao_dias} dias · ${moeda(p.preco)}`,
+                p.duracao_dias === 0 ? `${p.nome} · Grátis` : `${p.nome} · ${p.duracao_dias} dias · ${moeda(p.preco)}`,
               ]),
             },
           ]}
@@ -88,8 +88,8 @@ export default function PublicacoesEmpresa({
                 </div>
                 <p>
                   {moeda(p.valor)}
-                  {p.inicio &&
-                    ` · ${dataCurta(p.inicio)} a ${dataCurta(p.fim)}`}
+                  {p.inicio && ` · Desde ${dataCurta(p.inicio)}`}
+                  {p.fim && ` · Até ${dataCurta(p.fim)}`}
                 </p>
                 {p.status === 'pendente' &&
                   (cobranca ? (
@@ -126,6 +126,7 @@ export default function PublicacoesEmpresa({
                   {podePublicar &&
                     !aberta &&
                     plano?.ativo &&
+                    !!p.fim &&
                     (p === vigente ||
                       (!vigente && p === publicacoes[0] && expirada)) && (
                       <button
@@ -141,7 +142,7 @@ export default function PublicacoesEmpresa({
                         Renovar publicação
                       </button>
                     )}
-                  {['pendente', 'ativa'].includes(p.status) && !expirada && (
+                  {p.status === 'pendente' && (
                     <button
                       className='mvp-link'
                       type='button'

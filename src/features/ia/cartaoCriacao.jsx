@@ -88,6 +88,7 @@ export default function CartaoCriacao({
   aoAtualizar,
   sessao,
   preparacao,
+  compacto = false,
 }) {
   const { estado, erro, rota } = registro ?? {};
   const cartao = cartoes[proposta.tipoRegistro];
@@ -115,6 +116,29 @@ export default function CartaoCriacao({
     } finally {
       requisicao.current = false;
     }
+  }
+
+  if (compacto) {
+    return (
+      <div className='grid justify-items-start gap-2'>
+        {estado === 'salvo' && <p role='status'>{cartao.salvo}</p>}
+        {erro && <p role='alert'>{erro}</p>}
+        {rota || estado === 'incerto' ? (
+          <Link className='ia-ver-registro' to={rota ?? pagina}>
+            {cartao.destino}
+          </Link>
+        ) : (
+          <button
+            type='button'
+            className='ia-ver-registro'
+            disabled={estado === 'salvando'}
+            onClick={salvar}
+          >
+            {estado === 'salvando' ? 'Salvando…' : 'Salvar na Cozinha'}
+          </button>
+        )}
+      </div>
+    );
   }
 
   return (

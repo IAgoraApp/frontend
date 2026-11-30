@@ -33,7 +33,7 @@ export function servicoPublico(servico, empresa, agora = Date.now(), publicacoes
       servico.status_publicacao !== 'publicado') return false;
   if (publicacoes?.length) {
     return publicacoes.some(p => p.status === 'ativa' &&
-      Date.parse(p.inicio) <= agora && Date.parse(p.fim) > agora);
+      Date.parse(p.inicio) <= agora && (!p.fim || Date.parse(p.fim) > agora));
   }
   return (
     (!servico.publicado_em ||
@@ -50,3 +50,9 @@ export const statusContratacao = {
   cancelado: 'Encerrado',
   recusado: 'Encerrado',
 };
+
+export function rotuloContratacao(pedido) {
+  if (pedido.status === 'aceito' && pedido.pagamento_plataforma && !pedido.pago_em)
+    return 'Aguardando pagamento';
+  return statusContratacao[pedido.status] ?? pedido.status;
+}

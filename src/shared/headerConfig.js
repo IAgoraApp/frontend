@@ -3,6 +3,7 @@
   linksNavegacao: [
     { nome: 'Início', rota: '/empresa' },
     { nome: 'Meus serviços', rota: '/empresa/anuncios' },
+    { nome: 'Planos', rota: '/empresa/planos' },
     { nome: 'Atendimentos', rota: '/empresa/contatos' },
     { nome: 'Empresas e Serviços', rota: '/empresa/marketplace' },
   ],
@@ -22,6 +23,7 @@ const dadosCabecalhoConsumidorA = {
     { nome: 'Finanças', rota: '/financas' },
     { nome: 'Empresas e Serviços', rota: '/marketplace' },
     { nome: 'IA', rota: '/ia' },
+    { nome: 'Planos', rota: '/meus-planos' },
   ],
   botaoAcao: {
     rotulo: 'Meu perfil',
@@ -38,6 +40,7 @@ const dadosCabecalhoConsumidorB = {
     { nome: 'Finanças', rota: '/financas-b' },
     { nome: 'Empresas e Serviços', rota: '/marketplace' },
     { nome: 'IA', rota: '/ia-b' },
+    { nome: 'Planos', rota: '/meus-planos' },
   ],
   botaoAcao: {
     rotulo: 'Meu perfil',

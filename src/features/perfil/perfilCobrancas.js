@@ -2,6 +2,20 @@ import { alterarBancoCobrancas, inserir } from '../../app/dados/bancoMvp';
 
 export const emAndamento = ['ativa', 'pendente', 'atrasada'];
 
+export function situacaoAssinatura(assinatura) {
+  if (assinatura.status === 'ativa' && Date.parse(assinatura.proxima_cobranca) <= Date.now())
+    return 'atrasada';
+  return assinatura.status;
+}
+
+function proximaMensalidade(agora) {
+  const vencimento = new Date(agora);
+  const dia = vencimento.getDate();
+  vencimento.setMonth(vencimento.getMonth() + 2, 0);
+  vencimento.setDate(Math.min(dia, vencimento.getDate()));
+  return vencimento.toISOString();
+}
+
 function obter(b, colecao, userId, id) {
   const item = b[colecao].find(r => r.user_id === userId && r.id === id);
   if (!item) throw new Error('Registro indisponível.');
@@ -67,7 +81,7 @@ export function cancelarAssinatura(userId, id) {
 export function criarCobranca(userId, assinaturaId, metodoId) {
   alterarBancoCobrancas(b => {
     const assinatura = obter(b, 'assinatura', userId, assinaturaId);
-    if (!['pendente', 'atrasada'].includes(assinatura.status))
+    if (!['pendente', 'atrasada'].includes(situacaoAssinatura(assinatura)))
       throw new Error('A assinatura já está ativa ou encerrada.');
     if (
       b.pagamento.some(
@@ -122,6 +136,7 @@ export function atualizarCobranca(userId, id, confirmar) {
     pagamento.status = 'pago';
     pagamento.pago_em = new Date().toISOString();
     assinatura.status = 'ativa';
+    assinatura.proxima_cobranca = proximaMensalidade(pagamento.pago_em);
   });
 }
 

@@ -40,17 +40,8 @@
     display: flex;
     flex-direction: column;
   }
-  .casa-shell > .casa-menu {
-    height: auto;
-    flex-shrink: 0;
-    overflow: visible;
-  }
   .casa-shell > .casa-conteudo {
     flex: 1;
-  }
-  .casa-menu .casa-menu-principal {
-    padding: 8px 6px;
-    font-size: 12px;
   }
 }
 
@@ -215,31 +206,69 @@
 }
 
 @media (max-width: 767px) {
-  .casa-shell > .casa-menu {
+  .casa-menu-barra {
+    flex-shrink: 0;
+    padding-inline: var(--margem-pagina);
+    background: var(--azul-fundo);
+    border-bottom: 1px solid var(--borda-suave);
+  }
+
+  .casa-menu-abrir {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-inline: 8px;
+    border-radius: 8px;
+    color: var(--azul-titulo);
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .casa-menu-abrir:hover {
+    background: #e7eef4;
+  }
+
+  .casa-menu-abrir:focus-visible {
+    outline: 2px solid var(--laranja-principal);
+    outline-offset: -2px;
+  }
+
+  .casa-menu.casa-menu-gaveta {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(20rem, calc(100% - 2rem));
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    overscroll-behavior: contain;
+  }
+
+  .casa-menu-gaveta::backdrop {
+    background: rgb(10 25 44 / 48%);
+  }
+
+  .casa-menu-gaveta-conteudo {
+    min-height: 100%;
+    padding: max(12px, env(safe-area-inset-top)) var(--margem-pagina)
+      max(16px, env(safe-area-inset-bottom))
+      max(var(--margem-pagina), env(safe-area-inset-left));
+  }
+
+  .casa-menu-gaveta :is(a, .casa-menu-principal, h2) {
     display: flex;
     align-items: center;
-    min-width: 0;
-    gap: 8px;
+    min-height: 44px;
+    font-size: 0.875rem;
   }
 
-  .casa-menu-topo {
-    order: 1;
-    margin: 0 0 0 auto;
-  }
-
-  .casa-menu .casa-menu-titulo {
-    display: none;
-  }
-
-  .casa-menu nav {
-    min-width: 0;
-    gap: 8px;
-  }
-
-  .casa-menu[data-menu-recolhido='true']
-    :is(.casa-menu-principal, .casa-menu-grupo) {
-    overflow: hidden;
-    margin: 0;
+  .casa-menu-gaveta a[aria-current='page']:hover {
+    background: var(--laranja-fundo);
   }
 }
 

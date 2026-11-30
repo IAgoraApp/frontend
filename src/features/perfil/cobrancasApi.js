@@ -1,9 +1,9 @@
 import { contaApi } from '../../app/dados/contaApi';
-import { listarApi } from '../../app/dados/contratoApi';
+import { listarApi, opcionalApi } from '../../app/dados/contratoApi';
 
-export async function carregarCobrancas(opcoes) {
+export async function carregarCobrancas(opcoes, empresa = false) {
   const [planos, assinaturas, metodos, pagamentos] = await Promise.all([
-    listarApi('/planos-assinatura', opcoes),
+    listarApi('/planos-assinatura', { ...opcoes, params: { empresa } }),
     listarApi('/assinaturas/historico', opcoes),
     listarApi('/metodos-pagamento', opcoes),
     listarApi('/pagamentos', opcoes),
@@ -35,6 +35,24 @@ export const resolverCobranca = (id, confirmar) =>
   contaApi(`/pagamentos/${id}/${confirmar ? 'confirmar' : 'cancelar'}`, {
     metodo: 'POST',
   });
+
+export async function ativarPlanoEstande(planoId) {
+  let assinatura = await opcionalApi('/assinaturas/minha');
+  if (!assinatura) {
+    assinatura = await selecionarPlano(planoId);
+  } else if (assinatura.planoId !== planoId) {
+    await selecionarPlano(planoId, assinatura.id);
+  } else if (assinatura.status === 'ativa') {
+    return;
+  }
+
+  const pagamentos = await contaApi('/pagamentos');
+  const pendente = pagamentos.find(
+    pagamento => pagamento.assinaturaId === assinatura.id && pagamento.status === 'pendente'
+  );
+  const cobranca = pendente ?? await gerarCobranca(assinatura.id);
+  await resolverCobranca(cobranca.id, true);
+}
 
 export function editarMetodo(id, acao, apelido) {
   return contaApi(

@@ -14,6 +14,17 @@ import EntrarComGoogle from './components/EntrarComGoogle';
 import { regrasSenha } from './content';
 import './auth.css';
 
+const contasEstande = [
+  ['moradia', 'Preciso morar agora'],
+  ['planejamento', 'Quero me planejar'],
+  ['empresa', 'Sou profissional'],
+];
+
+const acessoEstande =
+  import.meta.env.DEV &&
+  import.meta.env.VITE_IAGORA_ESTANDE === 'true' &&
+  ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
 const textos = {
   login: [
     'Entre no I Agora',
@@ -51,6 +62,7 @@ function FormularioAcesso({ params }) {
   const cadastro = modo === 'cadastro';
   const empresa = cadastro && params.get('perfil') === 'empresa';
   const entradaLocal = acessoLocal && (cadastro || modo === 'login');
+  const mostrarContasEstande = acessoEstande && !entradaLocal && modo === 'login';
   const recuperacao = modo === 'recuperar';
   const redefinicao = modo === 'nova-senha';
   const [mostrar, setMostrar] = useState(false);
@@ -115,7 +127,7 @@ function FormularioAcesso({ params }) {
     [cadastro, empresa, entrar, navegar, setErro, setVinculoGoogle]
   );
 
-  async function enviar(evento) {
+  async function enviar(evento, perfilDemo) {
     evento.preventDefault();
     if (entradaLocal) {
       const email = String(new FormData(evento.currentTarget).get('email') ?? '').trim().toLowerCase();
@@ -138,11 +150,16 @@ function FormularioAcesso({ params }) {
     }
     if (requisicao.current) return;
     requisicao.current = true;
-    const dados = new FormData(evento.currentTarget);
-    const email = String(dados.get('email') ?? '')
-      .trim()
-      .toLowerCase();
-    const senha = String(dados.get('senha') ?? '');
+    const perfilEstande = acessoEstande && perfilDemo;
+    const dados = new FormData(
+      perfilEstande ? evento.currentTarget.form : evento.currentTarget
+    );
+    const email = perfilEstande
+      ? `${perfilEstande}@demo.iagora.example`
+      : String(dados.get('email') ?? '').trim().toLowerCase();
+    const senha = perfilEstande
+      ? import.meta.env.VITE_IAGORA_ESTANDE_SENHA
+      : String(dados.get('senha') ?? '');
     setErro('');
     setAviso('');
     setCarregando(true);
@@ -330,6 +347,25 @@ function FormularioAcesso({ params }) {
                             ? 'Salvar nova senha'
                             : 'Entrar'}
                 </Botao>
+                {mostrarContasEstande && (
+                  <fieldset className='grid gap-2'>
+                    <legend className='mb-2'>Acesso rápido do estande</legend>
+                    <div className='flex flex-wrap gap-2'>
+                      {contasEstande.map(([perfil, rotulo]) => (
+                        <Botao
+                          key={perfil}
+                          variante='contorno'
+                          classe='text-sm disabled:opacity-60'
+                          type='button'
+                          onClick={evento => enviar(evento, perfil)}
+                          disabled={carregando}
+                        >
+                          {rotulo}
+                        </Botao>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
               </form>
             ) : (
               <p role='status' className='mt-4'>
