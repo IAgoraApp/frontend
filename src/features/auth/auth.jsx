@@ -111,11 +111,7 @@ function FormularioAcesso({ params }) {
             ...(cadastro && { tipo: empresa ? 2 : 1 }),
           },
         });
-        if (sessao.token) entrar(sessao);
-        else navegar('/confirmar-email', {
-          replace: true,
-          state: { email: sessao.email, solicitado: sessao.confirmacaoSolicitada },
-        });
+        entrar(sessao);
       } catch (falha) {
         if (falha.status === 409 && !senha) setVinculoGoogle(credential);
         else setErro(falha.message);
@@ -124,7 +120,7 @@ function FormularioAcesso({ params }) {
         setCarregando(false);
       }
     },
-    [cadastro, empresa, entrar, navegar, setErro, setVinculoGoogle]
+    [cadastro, empresa, entrar, setErro, setVinculoGoogle]
   );
 
   async function enviar(evento, perfilDemo) {
@@ -192,14 +188,7 @@ function FormularioAcesso({ params }) {
             metodo: 'POST',
             dados: { email, senha, tipo: empresa ? 2 : 1 },
           });
-          if (conta.sessao?.token) {
-            entrar(conta.sessao);
-            return;
-          }
-          navegar('/confirmar-email', {
-            replace: true,
-            state: { email, solicitado: conta.confirmacaoSolicitada },
-          });
+          entrar(conta.sessao);
           return;
         }
         const sessao = await contaApi('/user/login', {
@@ -209,11 +198,7 @@ function FormularioAcesso({ params }) {
         entrar(sessao);
       }
     } catch (falha) {
-      if (falha.codigo === 'EMAIL_NAO_CONFIRMADO') {
-        navegar('/confirmar-email', { replace: true, state: { email } });
-      } else {
-        setErro(falha.message);
-      }
+      setErro(falha.message);
     } finally {
       requisicao.current = false;
       setCarregando(false);

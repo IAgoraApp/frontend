@@ -151,7 +151,7 @@ export default function PerfilA() {
                           const novoEmail = await salvarIdentidade(perfil.id, valores);
                           if (novoEmail) {
                             encerrarSessao();
-                            navegar('/confirmar-email', { replace: true, state: { email: novoEmail } });
+                            navegar('/login', { replace: true });
                             return;
                           }
                           await servidor.atualizar();
