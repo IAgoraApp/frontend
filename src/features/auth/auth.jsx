@@ -120,7 +120,7 @@ function FormularioAcesso({ params }) {
         setCarregando(false);
       }
     },
-    [cadastro, empresa, entrar, navegar, setErro, setVinculoGoogle]
+    [cadastro, empresa, entrar, setErro, setVinculoGoogle]
   );
 
   async function enviar(evento, perfilDemo) {
