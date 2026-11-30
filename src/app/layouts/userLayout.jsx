@@ -32,7 +32,7 @@ export default function LayoutUsuario({
   const caminho = pathname.toLowerCase().replace(/\/$/, '');
   const sessao = lerSessao();
   const usuarioAtivo = acessoLocal ? lerUsuarioMvpAtivo() : undefined;
-  const { perfil, categorias } = useBancoMvp(usuarioAtivo);
+  const { perfil, categorias, b } = useBancoMvp(usuarioAtivo);
   const momento = acessoLocal
     ? (usuarioAtivo ? perfil?.tipo : undefined)
     : perfil?.tipo ?? sessao?.momentoMoradia;
@@ -77,6 +77,7 @@ export default function LayoutUsuario({
               conta={sessao?.id ?? usuarioAtivo}
               preparacao={preparacao}
               categorias={Boolean(categorias?.length)}
+              aulas={b.aula}
             >
               {layout}
             </GoraGuia>}

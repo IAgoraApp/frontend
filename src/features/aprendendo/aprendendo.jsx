@@ -16,6 +16,7 @@ import { Botao, EstadoVazio } from '../../shared/ui';
 import LayoutPreparacao from '../preparacao/LayoutPreparacao';
 import { proximoId } from '../preparacao/modelo';
 import QuizAula from './QuizAula';
+import { useGora } from '../onboarding/goraContext';
 import fotoHero from '../landing-page/assets/momento-mudanca.jpg';
 import fotoFinancas from '../onboarding/assets/onboarding-quero-morar-sozinho.jpg';
 import fotoLimpeza from '../limpeza/assets/comodo-lavanderia.jpg';
@@ -106,6 +107,7 @@ function Estudo({
   quizAtivo,
   alternarModo,
 }) {
+  const guia = useGora();
   const [passo, setPasso] = useState(0);
   const [indiceQuiz, setIndiceQuiz] = useState(0);
   const blocos =
@@ -177,7 +179,7 @@ function Estudo({
           />
         </div>
       ) : (
-        <article className='aprendendo-aula'>
+        <article className='aprendendo-aula' data-gora-alvo='aula-passo'>
           <div className='aprendendo-aula-corpo' aria-live='polite'>
             {bloco ? (
               <>
@@ -210,7 +212,10 @@ function Estudo({
               </button>
             )}
             {passo + 1 < blocos.length ? (
-              <Botao type='button' onClick={() => setPasso(passo + 1)}>
+              <Botao type='button' onClick={() => {
+                setPasso(passo + 1);
+                guia?.concluirAprendizado();
+              }}>
                 Próximo passo
               </Botao>
             ) : (
@@ -218,10 +223,13 @@ function Estudo({
                 <Botao
                   type='button'
                   variante='contorno'
-                  onClick={alternarConclusao}
+                  onClick={async () => {
+                    if (concluida && guia?.assuntoAula) guia.concluirAprendizado();
+                    else if (await alternarConclusao()) guia?.concluirAprendizado();
+                  }}
                 >
                   <CircleCheck size={17} aria-hidden='true' />{' '}
-                  {concluida ? 'Reabrir aula' : 'Concluir aula'}
+                  {concluida ? guia?.assuntoAula ? 'Entendi' : 'Reabrir aula' : 'Concluir aula'}
                 </Botao>
                 {quizzes.length > 0 ? (
                   <Botao type='button' onClick={() => alternarModo(true)}>
@@ -238,6 +246,7 @@ function Estudo({
 }
 
 export default function Aprendendo() {
+  const guia = useGora();
   const { b, perfil } = useBancoMvp();
   const servidor = useDadosServidor();
   const usuario = perfil?.user_id;
@@ -262,7 +271,10 @@ export default function Aprendendo() {
       .map(item => item.aula_id)
   );
   const concluidas = aulas.filter(item => progresso.has(item.id)).length;
-  const continuar = aulas.find(item => !progresso.has(item.id)) ?? aulas[0];
+  const assunto = guia?.assuntoAula;
+  const categoriaSugerida = { basico: 'moradia', essenciais: 'culinaria', 'sem-renda': 'limpeza' }[assunto];
+  const sugerida = categoriaSugerida && aulas.find(item => item.categoria === categoriaSugerida);
+  const continuar = sugerida ?? aulas.find(item => !progresso.has(item.id)) ?? aulas[0];
   const quizzes = b.quiz.filter(item => item.aula_id === aula?.id);
   const proxima = aulas[aulas.indexOf(aula) + 1];
   const visiveis = aulas.filter(
@@ -374,10 +386,10 @@ export default function Aprendendo() {
                   e cuidar da casa.
                 </p>
                 {continuar && (
-                  <Link className='aprendendo-cta' to={'?aula=' + continuar.id}>
+                  <Link className='aprendendo-cta' data-gora-alvo='aula-inicio' to={'?aula=' + continuar.id}>
                     <BookOpen size={18} aria-hidden='true' />
                     <span>
-                      {concluidas === aulas.length
+                      {assunto ? 'Abrir aula: ' + continuar.titulo : concluidas === aulas.length
                         ? 'Rever a trilha'
                         : concluidas
                           ? 'Continuar a trilha'
