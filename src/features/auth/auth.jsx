@@ -192,6 +192,10 @@ function FormularioAcesso({ params }) {
             metodo: 'POST',
             dados: { email, senha, tipo: empresa ? 2 : 1 },
           });
+          if (conta.sessao?.token) {
+            entrar(conta.sessao);
+            return;
+          }
           navegar('/confirmar-email', {
             replace: true,
             state: { email, solicitado: conta.confirmacaoSolicitada },

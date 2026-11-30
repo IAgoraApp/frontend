@@ -1,3 +1,5 @@
+import { GoraDica } from '../../onboarding/GoraGuia';
+import { useGora } from '../../onboarding/goraContext';
 import { useState } from 'react';
 import {
   CalendarDays,
@@ -54,6 +56,7 @@ export default function MeuDinheiro({
   const [editor, setEditor] = useState(null);
   const [erro, setErro] = useState('');
   const rendaInformada = resumo.renda != null;
+  const guia = useGora();
 
   async function salvarGasto(valores) {
     const gasto = {
@@ -64,6 +67,7 @@ export default function MeuDinheiro({
     if (servidor) {
       await salvarGastoAtual(editor.id, gasto);
       await servidor.atualizar();
+      if (!editor.id) guia?.concluirPasso('gasto');
       return;
     }
     alterarDinheiro(usuario, registro => {
@@ -75,6 +79,7 @@ export default function MeuDinheiro({
         ? registro.gastos.map(item => (item.id === editor.id ? registroGasto : item))
         : [...registro.gastos, registroGasto];
     });
+    if (!editor.id) guia?.concluirPasso('gasto');
   }
 
   async function removerGasto() {
@@ -108,7 +113,7 @@ export default function MeuDinheiro({
           <strong>
             {rendaInformada ? moeda(resumo.agora) : 'Informe sua renda'}
           </strong>
-          <button type='button' onClick={editarSituacao}>
+          <button type='button' onClick={editarSituacao} data-gora-alvo='renda'>
             <Pencil size={15} aria-hidden='true' /> Editar renda
           </button>
         </div>
@@ -137,6 +142,7 @@ export default function MeuDinheiro({
             </p>
           </div>
           <BotaoCasa
+            data-gora-alvo='gasto'
             onClick={() => {
               setErro('');
               setEditor({});
@@ -206,6 +212,9 @@ export default function MeuDinheiro({
           classe='dinheiro-editor'
           aoFechar={() => setEditor(null)}
         >
+          {!editor.id && <GoraDica passo='gasto'>
+            Escreva o nome da conta e o valor mensal. Indique se vai continuar pagando depois da mudança.
+          </GoraDica>}
           <div className='dinheiro-editor-ajuda'>
             <div>
               <strong>

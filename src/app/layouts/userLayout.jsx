@@ -6,6 +6,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { lerSessao } from '../dados/contaApi';
 import ProvedorAvisosPerfilA from '../avisos/provedorAvisosPerfilA';
 import LayoutAplicacao from './appLayout';
+import GoraGuia from '../../features/onboarding/GoraGuia';
 
 const rotasCompartilhadas = /^\/(rotina|checklists|casa|limpeza|cozinha|despensa|marketplace|buscar|categoria|categorias|servicos|empresas|servicos-contratados|meus-contatos|favoritos)(\/|$)/;
 const rotasPreparacao = new Set([
@@ -31,7 +32,7 @@ export default function LayoutUsuario({
   const caminho = pathname.toLowerCase().replace(/\/$/, '');
   const sessao = lerSessao();
   const usuarioAtivo = acessoLocal ? lerUsuarioMvpAtivo() : undefined;
-  const { perfil } = useBancoMvp(usuarioAtivo);
+  const { perfil, categorias } = useBancoMvp(usuarioAtivo);
   const momento = acessoLocal
     ? (usuarioAtivo ? perfil?.tipo : undefined)
     : perfil?.tipo ?? sessao?.momentoMoradia;
@@ -72,7 +73,13 @@ export default function LayoutUsuario({
       <ProvedorAvisosPerfilA>
         {destino && destino !== caminho
           ? <Navigate to={destino + search + hash} replace />
-          : layout}
+          : <GoraGuia key={(sessao?.id ?? usuarioAtivo) + ':' + preparacao}
+              conta={sessao?.id ?? usuarioAtivo}
+              preparacao={preparacao}
+              categorias={Boolean(categorias?.length)}
+            >
+              {layout}
+            </GoraGuia>}
       </ProvedorAvisosPerfilA>
     </ContextoPreparacao.Provider>
   );

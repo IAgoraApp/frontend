@@ -1,3 +1,4 @@
+import { GoraDica } from '../../onboarding/GoraGuia';
 import { CalendarDays, ListChecks, Sparkles } from 'lucide-react';
 import { useCategoriasRotina } from '../hooks/useRotinaBanco';
 import { useState } from 'react';
@@ -121,6 +122,9 @@ export default function FormularioTarefa({
             : 'Defina o que fazer e quando quer ver a tarefa na sua agenda.'
         }
       />
+      {!tarefa && <GoraDica passo='tarefa'>
+        Dê um nome à tarefa, escolha uma categoria e informe o dia e o horário.
+      </GoraDica>}
       {!tarefa && aoAssistente && (
         <div className='rotina-form-ajuda' hidden={compacto && etapa > 0}>
           <BotaoRotina tom='secundario' onClick={aoAssistente}>

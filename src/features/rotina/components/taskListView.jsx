@@ -76,6 +76,7 @@ export default function VisaoListaTarefas({
     <div className='rotina-extrato rotina-extrato-tarefas'>
       <CabecalhoRotina titulo='Tarefas'>
         <BotaoRotina
+          data-gora-alvo='tarefa'
           onClick={() => aoCriar(hoje >= inicio && hoje <= fim ? hoje : inicio)}
           classe='rotina-extrato-nova'
         >
