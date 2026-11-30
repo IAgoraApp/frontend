@@ -16,7 +16,7 @@ export default function SecaoChamada() {
         <div className='flex min-w-0 flex-col items-start gap-[15px] lg:max-w-[720px] lg:justify-center'>
           <CabecalhoSecao
             id='titulo-anunciar'
-            sobretitulo='FAÇA PARTE DO IAGORA'
+            sobretitulo='FAÇA PARTE DO I Agora'
             inverso
             classe='gap-[15px]'
             classeSobretitulo='text-[#fdebdd]! tracking-[1px]'

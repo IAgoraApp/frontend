@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { VazioMvp } from '../../../shared/ui/mvp';
 import {
@@ -70,7 +70,7 @@ export default function ListaAnuncios({ servicos, empresa, publicacoes }) {
                     {s.nota != null && <NotaServico nota={s.nota} />}
                   </div>
                   <span className='empresa-servico-card-link'>
-                    Ver serviço <ChevronRight size={17} aria-hidden='true' />
+                    Ver serviço
                   </span>
                 </div>
               </Link>

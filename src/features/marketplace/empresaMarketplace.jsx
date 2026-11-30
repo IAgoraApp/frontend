@@ -1,7 +1,6 @@
 import ImagemMarketplace from './ImagemMarketplace';
 import { useState } from 'react';
 import {
-  ArrowUpRight,
   BadgeCheck,
   Building2,
   Clock3,
@@ -72,7 +71,7 @@ export function CartaoEmpresa({ empresa, estado, prefixo = '' }) {
         </p>
       )}
       <span className='mercado-a-perfil-acao'>
-        Ver perfil da empresa <ArrowUpRight size={17} aria-hidden='true' />
+        Ver perfil da empresa
       </span>
     </Link>
   );

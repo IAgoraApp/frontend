@@ -1,6 +1,7 @@
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { SecoesApresentacao } from './components/index';
 import { Rodape } from '../../shared/index';
+import { PlanosDisponiveis } from '../perfil/planos';
 
 export function PaginaInicial() {
   const [params] = useSearchParams();
@@ -20,6 +21,7 @@ export function PaginaInicial() {
         <SecoesApresentacao.SecaoRecursos />
         <SecoesApresentacao.SecaoMomento />
         <SecoesApresentacao.SecaoPassos />
+        <PlanosDisponiveis />
         <SecoesApresentacao.SecaoPerguntas />
         <SecoesApresentacao.SecaoEncerramento />
       </main>

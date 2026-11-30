@@ -1,6 +1,7 @@
 import { CalendarDays, ListChecks, Sparkles } from 'lucide-react';
 import { useCategoriasRotina } from '../hooks/useRotinaBanco';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { frequenciasRotina, diasSemanaRotina } from '../content';
 import { chaveData, analisarData } from '../utils/dates';
 import { validarTarefa } from '../utils/tasks';
@@ -76,7 +77,7 @@ export default function FormularioTarefa({
       ...(name === 'frequency' &&
       value === 'weekly' &&
       !anterior.weekdays.length
-        ? { weekdays: [analisarData(anterior.date || chaveData()).getDay()] }
+        ? { weekdays: [(analisarData(anterior.date) ?? analisarData(chaveData())).getDay()] }
         : {}),
       ...(name === 'frequency' && value === 'none' ? { endDate: '' } : {}),
     }));
@@ -207,6 +208,15 @@ export default function FormularioTarefa({
                 </option>
               ))}
             </SelecaoRotina>
+            {!categoriasRotina.length && (
+              <p className='text-sm'>
+                Cadastre uma categoria em{' '}
+                <Link className='font-semibold underline' to='/rotina?visao=categorias' onClick={aoCancelar}>
+                  Rotina
+                </Link>{' '}
+                antes de criar uma tarefa.
+              </p>
+            )}
           </div>
           <div
             className={classesRotina.etapaFormulario}

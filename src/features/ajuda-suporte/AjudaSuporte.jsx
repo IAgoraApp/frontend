@@ -184,7 +184,7 @@ function VisaoRespostaFaq() {
         titulo={item.pergunta}
         subtitulo='Explicação passo a passo para aproveitar melhor este recurso.'
         assinatura='livro'
-        etiquetaAssinatura='AJUDA IAGORA ↗'
+        etiquetaAssinatura='AJUDA I Agora ↗'
       />
 
       <article className='space-y-6 rounded-2xl border border-[#dbe5ed] bg-white p-6 sm:p-8'>
@@ -247,7 +247,7 @@ function VisaoContatoAjuda() {
         titulo='Vamos entender sua dúvida.'
         subtitulo='Formulário demonstrativo. Nenhuma mensagem será enviada.'
         assinatura='livro'
-        etiquetaAssinatura='SUPORTE IAGORA ↗'
+        etiquetaAssinatura='SUPORTE I Agora ↗'
       />
 
       <div className='grid items-start gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]'>
@@ -772,7 +772,7 @@ function VisaoLegal({ tipo }) {
         titulo={ehPrivacidade ? 'Política de Privacidade.' : 'Termos de Uso.'}
         subtitulo='Documento de produto pendente de revisão jurídica.'
         assinatura='livro'
-        etiquetaAssinatura='TRANSPARÊNCIA IAGORA ↗'
+        etiquetaAssinatura='TRANSPARÊNCIA I Agora ↗'
       />
 
       <article className='space-y-5 rounded-2xl border border-[#f8ccb4] bg-[#fce8dc]/60 p-6 sm:p-8'>
@@ -781,8 +781,8 @@ function VisaoLegal({ tipo }) {
         </span>
         <p className='text-base leading-relaxed text-(--azul-titulo)'>
           {ehPrivacidade
-            ? 'Esta demonstração do Iagora armazena preferências de rotina, finanças, checklists e cadastros de exemplo apenas localmente no seu navegador (localStorage), sem envio para servidores externos.'
-            : 'O conteúdo definitivo dos Termos de Uso do Iagora aguarda revisão jurídica final antes do lançamento público. Todas as ferramentas disponíveis nesta entrega funcionam exclusivamente em modo demonstrativo.'}
+            ? 'Esta demonstração do I Agora armazena preferências de rotina, finanças, checklists e cadastros de exemplo apenas localmente no seu navegador (localStorage), sem envio para servidores externos.'
+            : 'O conteúdo definitivo dos Termos de Uso do I Agora aguarda revisão jurídica final antes do lançamento público. Todas as ferramentas disponíveis nesta entrega funcionam exclusivamente em modo demonstrativo.'}
         </p>
         <div className='pt-2'>
           <Botao como={Link} to='/login?modo=cadastro' cor='laranja'>
@@ -856,7 +856,7 @@ function VisaoIndicePlataforma() {
         voltarPara='/'
         rotuloVoltar='← Voltar ao início'
         selo='00 / ÍNDICE DA PLATAFORMA'
-        titulo='Todas as rotas e experiências do Iagora.'
+        titulo='Todas as rotas e experiências do I Agora.'
         subtitulo='Acesso direto às telas públicas, jornadas do consumidor, Marketplace e painel da empresa.'
         assinatura='chave'
         etiquetaAssinatura='MAPA COMPLETO ↗'

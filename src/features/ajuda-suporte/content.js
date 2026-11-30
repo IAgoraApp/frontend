@@ -37,7 +37,7 @@ export const perguntasFrequentes = [
   {
     id: '0',
     tema: 'conta',
-    pergunta: 'Preciso de conta para conhecer o Iagora?',
+    pergunta: 'Preciso de conta para conhecer o I Agora?',
     resposta:
       'Você pode navegar livremente pelas páginas públicas, entender como a plataforma funciona e explorar as orientações para moradores e parceiros. Para personalizar lembretes, checklists e favoritos neste navegador, basta entrar ou criar sua conta demonstrativa.',
     passos: [
@@ -61,9 +61,9 @@ export const perguntasFrequentes = [
   {
     id: '2',
     tema: 'financas',
-    pergunta: 'O Iagora faz pagamentos?',
+    pergunta: 'O I Agora faz pagamentos?',
     resposta:
-      'Não. O Iagora funciona como guia de organização pessoal e vitrine de conexão entre moradores e prestadores de serviço. Valores, agendamentos e pagamentos de serviços são combinados diretamente entre você e a empresa escolhida.',
+      'Não. O I Agora funciona como guia de organização pessoal e vitrine de conexão entre moradores e prestadores de serviço. Valores, agendamentos e pagamentos de serviços são combinados diretamente entre você e a empresa escolhida.',
     passos: [
       'Use as calculadoras e metas para estimar seu orçamento.',
       'No Marketplace, envie uma solicitação de orçamento para comparar propostas.',
@@ -101,7 +101,7 @@ export const passosComoFunciona = [
     numero: '03 / Seu próximo passo',
     titulo: 'Avance no seu ritmo com lembretes reais.',
     descricao:
-      'Checklist por checklist, o Iagora transforma grandes mudanças em pequenas ações acompanháveis, mantendo seu histórico organizado em um só lugar.',
+      'Checklist por checklist, o I Agora transforma grandes mudanças em pequenas ações acompanháveis, mantendo seu histórico organizado em um só lugar.',
   },
 ];
 

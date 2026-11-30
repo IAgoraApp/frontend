@@ -1,4 +1,4 @@
-import { ArrowUpRight, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Botao, Container } from '../../../shared/index';
 import profissionalImg from '../../empresa/assets/ServiceCover.png';
@@ -19,11 +19,11 @@ export default function SecaoHeroParceiro() {
           </h1>
           <p className='max-w-[46ch] text-base leading-relaxed text-(--texto-apoio) sm:text-lg'>
             Mostre seu trabalho, indique onde atende e combine os detalhes
-            diretamente com seus clientes no IAgora.
+            diretamente com seus clientes no I Agora.
           </p>
           <Botao como={Link} to='/empresa/cadastro'>
             Cadastrar empresa{' '}
-            <ArrowUpRight className='ml-2' size={17} aria-hidden='true' />
+
           </Botao>
         </div>
         <figure

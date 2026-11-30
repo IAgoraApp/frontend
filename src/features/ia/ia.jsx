@@ -1,6 +1,8 @@
 import { contaApi } from '../../app/dados/contaApi';
 import { useSessao } from '../../app/dados/sessao';
+import { usePerfilPreparacao } from '../../app/dados/perfilNavegacao';
 import CartaoCriacao from './cartaoCriacao';
+import { normalizarData } from '../../shared/datas';
 import { acessoLocal } from '../../app/dados/acessoLocal';
 import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
 import { useEffect, useRef, useState } from 'react';
@@ -44,8 +46,13 @@ function propostaValida(resposta) {
     lancamento.valor < 1e13 &&
     typeof lancamento.data === 'string' &&
     /^\d{4}-\d{2}-\d{2}$/.test(lancamento.data) &&
-    Number.isFinite(Date.parse(lancamento.data)) &&
-    typeof lancamento.pago === 'boolean'
+    normalizarData(lancamento.data) === lancamento.data &&
+    /^\d+(?:\.\d{1,2})?$/.test(String(lancamento.valor)) &&
+    typeof lancamento.pago === 'boolean' &&
+    Number.isInteger(lancamento.categoriaId) &&
+    lancamento.categoriaId > 0 &&
+    typeof lancamento.categoria === 'string' &&
+    lancamento.categoria.trim()
   )
     return { ...lancamento, tipoRegistro: 'lancamento' };
   if (
@@ -75,9 +82,13 @@ function propostaValida(resposta) {
     tarefa.nome.length <= 150 &&
     Number.isInteger(tarefa.categoriaId) &&
     tarefa.categoriaId > 0 &&
+    typeof tarefa.categoria === 'string' &&
+    tarefa.categoria.trim() &&
+    ['unica', 'diaria', 'semanal', 'mensal'].includes(tarefa.frequencia) &&
     typeof tarefa.prazo === 'string' &&
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(tarefa.prazo) &&
-    Number.isFinite(Date.parse(tarefa.prazo))
+    normalizarData(tarefa.prazo.slice(0, 10)) === tarefa.prazo.slice(0, 10) &&
+    /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(tarefa.prazo.slice(11))
   )
     return { ...tarefa, tipoRegistro: 'tarefa' };
 
@@ -124,7 +135,7 @@ function responder(texto, preparacao) {
   if (/atividades de limpeza/.test(pergunta))
     return 'Comece com tarefas pequenas por cômodo:\n\n• Cozinha: limpe bancada e fogão após o uso.\n• Banheiro: lave pia, vaso e box semanalmente.\n• Quarto: troque a roupa de cama uma vez por semana.\n\nEm Limpeza, abra o cômodo e use Adicionar tarefa para registrar os cuidados e escolher a próxima data.';
   if (/servic|negocio|empresa|cliente|anuncio/.test(pergunta))
-    return 'Para apresentar seus serviços no IAgora:\n\n1. Complete o perfil da empresa com sua área de atuação e região atendida.\n2. Crie um anúncio com uma descrição clara do que está incluído no serviço.\n3. Adicione fotos que mostrem seu trabalho e revise os dados de contato.\n\nVocê pode acompanhar seus anúncios e os contatos pelo painel da empresa.';
+    return 'Para apresentar seus serviços no I Agora:\n\n1. Complete o perfil da empresa com sua área de atuação e região atendida.\n2. Crie um anúncio com uma descrição clara do que está incluído no serviço.\n3. Adicione fotos que mostrem seu trabalho e revise os dados de contato.\n\nVocê pode acompanhar seus anúncios e os contatos pelo painel da empresa.';
   if (/mudan|morar|alug|apartamento/.test(pergunta))
     return 'Uma mudança fica mais simples quando você separa o que precisa decidir do que precisa fazer. Comece assim:\n\n1. Liste o que importa no novo lugar: localização, espaço e acesso ao transporte.\n2. Anote os custos da mudança e as despesas que vão se repetir todo mês.\n3. Faça uma lista do essencial para os primeiros dias, antes de comprar o restante.\n4. Organize documentos, caixas e transporte em um checklist.\n\nA Minha jornada reúne as etapas da preparação para morar sozinho.';
   if (/rotina|semana|tempo|tarefa/.test(pergunta))
@@ -132,8 +143,8 @@ function responder(texto, preparacao) {
   if (/casa|limp|cozinha|comida|refeicao/.test(pergunta))
     return 'Para cuidar do seu canto sem acumular tudo para um dia:\n\n• No dia a dia, cuide da louça e das superfícies que você usou.\n• Durante a semana, distribua roupa, banheiro e limpeza do chão conforme a necessidade.\n• Antes das compras, confira o que já tem e planeje algumas refeições.\n\nNa área Casa, você encontra os espaços de Limpeza e Cozinha para organizar esses cuidados.';
   if (/financ|dinheiro|orcamento|gasto|conta/.test(pergunta))
-    return 'Posso mostrar como organizar seus registros no IAgora:\n\n1. Registre entradas e saídas na área de finanças.\n2. Separe os lançamentos por categoria.\n3. Cadastre vencimentos e acompanhe suas metas.\n\nAssim, você reúne as informações para revisar seu planejamento. Esta demonstração não analisa seus dados financeiros.';
-  return 'Esta é uma demonstração com respostas prontas sobre o IAgora. Posso orientar sobre mudança, cuidados com a casa, rotina, finanças e divulgação de serviços.\n\nExperimente perguntar “Como montar uma rotina para a semana?” ou escolha um dos assuntos sugeridos em uma nova conversa.';
+    return 'Posso mostrar como organizar seus registros no I Agora:\n\n1. Registre entradas e saídas na área de finanças.\n2. Separe os lançamentos por categoria.\n3. Cadastre vencimentos e acompanhe suas metas.\n\nAssim, você reúne as informações para revisar seu planejamento. Esta demonstração não analisa seus dados financeiros.';
+  return 'Esta é uma demonstração com respostas prontas sobre o I Agora. Posso orientar sobre mudança, cuidados com a casa, rotina, finanças e divulgação de serviços.\n\nExperimente perguntar “Como montar uma rotina para a semana?” ou escolha um dos assuntos sugeridos em uma nova conversa.';
 }
 
 const iconesCriacao = {
@@ -165,7 +176,7 @@ export default function InteligenciaArtificial() {
 
 function ConversaIA({ pathname, state, autenticacao }) {
   const rascunho = state?.rascunho;
-  const preparacao = pathname === '/ia-b';
+  const preparacao = usePerfilPreparacao();
   const aceitaCriacao =
     !autenticacao && acessoLocal && (pathname === '/ia' || preparacao);
   const areasDisponiveis = preparacao ? areasPreparacao : areasCriacao;
@@ -312,14 +323,14 @@ function ConversaIA({ pathname, state, autenticacao }) {
       const controle = new AbortController();
       requisicao.current = controle;
       setMensagemPendente(conteudo);
-      setTexto(atual => (atual.trim() === conteudo ? '' : atual));
+      setTexto(conteudo);
       setErro('');
       try {
         const resultado = await contaApi('/assistente/conversas', {
           metodo: 'POST',
           token: autenticacao.token,
           signal: controle.signal,
-          timeout: 30000,
+          timeout: 35000,
           dados: {
             preparacao,
             mensagens: [
@@ -344,8 +355,9 @@ function ConversaIA({ pathname, state, autenticacao }) {
         };
       } catch (falha) {
         if (!controle.signal.aborted) {
-          setErro(falha.message);
-          setTexto(atual => atual || conteudo);
+          setErro(!falha.status || falha.status >= 500
+            ? 'O assistente está indisponível agora. Sua mensagem foi mantida.'
+            : falha.message);
         }
         return;
       } finally {
@@ -444,7 +456,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
               <Sparkles size={22} />
             </span>
             <div>
-              <h1>IAgora IA</h1>
+              <h1>I Agora IA</h1>
               <p>Um passo de cada vez.</p>
             </div>
           </div>
@@ -566,7 +578,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
           )}
         </div>
       </aside>
-      <section className='ia-espaco' aria-label='Chat com IAgora IA'>
+      <section className='ia-espaco' aria-label='Chat com I Agora IA'>
         <header className='ia-topo'>
           <span>
             <Sparkles size={17} /> Seu assistente do dia a dia
@@ -615,7 +627,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
                   <div className='ia-autor'>
                     {mensagem.papel === 'assistente' && <Sparkles size={16} />}
                     <strong>
-                      {mensagem.papel === 'usuario' ? 'Você' : 'IAgora IA'}
+                      {mensagem.papel === 'usuario' ? 'Você' : 'I Agora IA'}
                     </strong>
                   </div>
                   {mensagem.area && (
@@ -636,6 +648,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
                       proposta={mensagem.proposta}
                       registro={mensagem.registro}
                       sessao={autenticacao}
+                      preparacao={preparacao}
                       aoAtualizar={registro =>
                         alterarConversa(
                           conversa.id,
@@ -697,7 +710,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
                   <article className='ia-mensagem ia-mensagem-assistente ia-aguardando'>
                     <div className='ia-autor'>
                       <Sparkles size={16} />
-                      <strong>IAgora IA</strong>
+                      <strong>I Agora IA</strong>
                     </div>
                     <div className='ia-indicador' role='status'>
                       <span className='ia-sr-only'>Preparando resposta</span>
@@ -714,9 +727,14 @@ function ConversaIA({ pathname, state, autenticacao }) {
         </div>
         <div className='ia-compositor'>
           {erro && (
-            <p role='alert' className='ia-erro'>
-              {erro}
-            </p>
+            <div className='ia-erro'>
+              <p role='alert'>{erro}</p>
+              {autenticacao && texto.trim() && (
+                <button type='button' className='ia-ver-registro' onClick={() => enviar()} disabled={enviando}>
+                  Tentar novamente
+                </button>
+              )}
+            </div>
           )}
           <form
             onSubmit={evento => {
@@ -738,7 +756,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
               </div>
             )}
             <label className='ia-sr-only' htmlFor='ia-mensagem'>
-              Sua mensagem para a IAgora IA
+              Sua mensagem para a I Agora IA
             </label>
             <textarea
               id='ia-mensagem'
@@ -746,6 +764,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
               rows={2}
               maxLength={2000}
               value={texto}
+              readOnly={enviando}
               placeholder={
                 pedidoPendente
                   ? 'Complete os dados do registro…'

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { removerRegistro, salvarRegistro } from '../../app/dados/bancoMvp';
+import { EntradaData } from './entradaData';
 import './mvp.css';
 
 export function PaginaMvp({
@@ -110,6 +111,15 @@ export function EditorMvp({
                 defaultValue={inicial?.[c.nome] ?? ''}
                 required={c.obrigatorio !== false}
                 maxLength={2000}
+              />
+            ) : c.tipo === 'date' ? (
+              <EntradaData
+                aria-label={c.rotulo}
+                name={c.nome}
+                min={c.min}
+                max={c.max}
+                defaultValue={inicial?.[c.nome] ?? ''}
+                required={c.obrigatorio !== false}
               />
             ) : (
               <input

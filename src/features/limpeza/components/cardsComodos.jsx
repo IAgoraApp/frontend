@@ -1,4 +1,4 @@
-import { ArrowUpRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { dataCurta } from '../../../app/dados/bancoMvp';
 import { ordenarLimpezas } from '../utils/agendaLimpeza';
 
@@ -33,7 +33,7 @@ export default function CardsComodos({
             <span className='limpeza-comodo-corpo'>
               <span className='limpeza-comodo-nome'>
                 <strong>{comodo.nome}</strong>
-                <ArrowUpRight size={18} aria-hidden='true' />
+
               </span>
               <span>
                 {atividades.length}{' '}

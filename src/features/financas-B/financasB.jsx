@@ -73,6 +73,7 @@ const secoes = [
     links: [],
   },
   { rota, nome: 'Metas', Icone: Flag, visaoDireta: 'metas', links: [] },
+  { rota: '/financas-b/registros', nome: 'Lançamentos', Icone: List, visaoDireta: 'lancamentos', links: [] },
 ];
 
 export default function Planejamento() {

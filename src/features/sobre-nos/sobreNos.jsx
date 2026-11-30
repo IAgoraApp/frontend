@@ -42,7 +42,7 @@ export function SobreNos() {
                 A vida no seu canto começa aqui
               </h1>
               <p className='max-w-[46ch] text-base leading-relaxed text-(--texto-apoio) sm:text-lg'>
-                Criamos o IAgora para ajudar você a sair de casa com um plano e
+                Criamos o I Agora para ajudar você a sair de casa com um plano e
                 cuidar da rotina com mais autonomia.
               </p>
               <Botao como={Link} to='/login'>
@@ -69,7 +69,7 @@ export function SobreNos() {
               data-entrada=''
               className='mb-5 text-3xl font-extrabold tracking-tight sm:text-4xl'
             >
-              Por que o IAgora existe
+              Por que o I Agora existe
             </h2>
             <div className='grid gap-4 md:grid-cols-2'>
               {propositos.map(({ titulo, descricao, foto }) => (
@@ -103,7 +103,7 @@ export function SobreNos() {
               data-entrada=''
               className='mb-4 text-3xl font-extrabold tracking-tight sm:text-4xl'
             >
-              O que guia nossas escolhas
+              Nossos valores
             </h2>
             <ul className='grid gap-px overflow-hidden rounded-xl border border-(--borda-suave) bg-(--borda-suave) md:grid-cols-3'>
               {valoresEquipe.map(({ titulo, descricao, icone }) => (
@@ -137,7 +137,7 @@ export function SobreNos() {
               data-entrada=''
               className='mb-4 text-3xl font-extrabold tracking-tight sm:text-4xl'
             >
-              Quem faz o IAgora
+              Quem faz o I Agora
             </h2>
             <div className='grid items-stretch gap-3 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]'>
               <div
@@ -146,13 +146,13 @@ export function SobreNos() {
               >
                 <img
                   src={fotoEquipeCompleta}
-                  alt='Equipe do IAgora reunida'
+                  alt='Equipe do I Agora reunida'
                   loading='lazy'
                   className='absolute inset-0 size-full object-cover object-[center_30%]'
                 />
               </div>
               <ul className='grid gap-2 sm:grid-cols-2'>
-                {membrosEquipe.map(({ id, nome, cargo, foto, github }) => (
+                {membrosEquipe.map(({ id, nome, cargo, descricao, foto, github }) => (
                   <li key={id} data-entrada='' className='min-w-0'>
                     <a
                       href={github}
@@ -174,6 +174,7 @@ export function SobreNos() {
                         <p className='text-xs leading-relaxed text-(--texto-apoio)'>
                           {cargo}
                         </p>
+                        <p className='mt-1 text-xs leading-relaxed text-(--texto-apoio)'>{descricao}</p>
                       </div>
                       <ArrowUpRight
                         size={15}

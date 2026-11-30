@@ -1,7 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   BookOpen,
   CircleCheck,
   ChevronLeft,
@@ -212,7 +211,7 @@ function Estudo({
             )}
             {passo + 1 < blocos.length ? (
               <Botao type='button' onClick={() => setPasso(passo + 1)}>
-                Próximo passo <ChevronRight size={17} aria-hidden='true' />
+                Próximo passo
               </Botao>
             ) : (
               <>
@@ -340,7 +339,7 @@ export default function Aprendendo() {
               </Link>
               {proxima && (
                 <Link className='aprendendo-voltar' to={'?aula=' + proxima.id}>
-                  Próxima aula <ArrowRight size={16} aria-hidden='true' />
+                  Próxima aula
                 </Link>
               )}
             </nav>
@@ -468,7 +467,7 @@ export default function Aprendendo() {
                             ) : (
                               'Aula'
                             )}
-                            <ArrowRight size={16} aria-hidden='true' />
+
                           </span>
                         </div>
                       </Link>

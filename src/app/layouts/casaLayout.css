@@ -242,3 +242,9 @@
     margin: 0;
   }
 }
+
+@media (min-width: 768px) {
+  .casa-menu-links .casa-menu-receitas-mobile {
+    display: none;
+  }
+}

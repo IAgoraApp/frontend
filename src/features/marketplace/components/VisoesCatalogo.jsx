@@ -172,7 +172,7 @@ export function VisaoPrincipalMercado({
             <SeloEditorial
               texto={
                 dentroDaEmpresa
-                  ? 'VITRINE DA EMPRESA NO IAGORA'
+                  ? 'VITRINE DA EMPRESA NO I Agora'
                   : 'EMPRESAS QUE CUIDAM DO SEU CANTO'
               }
             />
@@ -184,7 +184,7 @@ export function VisaoPrincipalMercado({
             </h1>
             <p className='max-w-[560px] text-base leading-relaxed text-(--texto-apoio) sm:text-lg'>
               {dentroDaEmpresa
-                ? 'Veja como os moradores descobrem prestadores no Iagora e destaque seus serviços ao lado de empresas da região.'
+                ? 'Veja como os moradores descobrem prestadores no I Agora e destaque seus serviços ao lado de empresas da região.'
                 : 'Encontre prestadoras de serviços confiáveis, compare avaliações reais e combine o atendimento direto com quem resolve.'}
             </p>
 
@@ -452,7 +452,7 @@ export function VisaoPrincipalMercado({
                   como='h2'
                   classe='mt-1.5 text-2xl font-extrabold sm:text-3xl'
                 >
-                  Profissionais bem avaliados no Iagora.
+                  Profissionais bem avaliados no I Agora.
                 </Titulo>
               </div>
               <div className='flex flex-wrap gap-3'>

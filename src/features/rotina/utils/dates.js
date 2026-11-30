@@ -1,6 +1,9 @@
+import { hojeEmSaoPaulo } from '../../../shared/datas.js';
+
 const padraoData = /^\d{4}-\d{2}-\d{2}$/;
 
-export function chaveData(data = new Date()) {
+export function chaveData(data) {
+  if (!data) return hojeEmSaoPaulo();
   return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`;
 }
 

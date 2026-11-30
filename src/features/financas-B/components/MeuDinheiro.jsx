@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ArrowRight,
   CalendarDays,
   ChartNoAxesCombined,
   Pencil,
@@ -125,7 +124,7 @@ export default function MeuDinheiro({
             <span>Preencha os gastos em Meu plano para comparar.</span>
           )}
           <Link to={rotaPlano}>
-            Abrir Meu plano <ArrowRight size={15} aria-hidden='true' />
+            Abrir Meu plano
           </Link>
         </div>
       </section>

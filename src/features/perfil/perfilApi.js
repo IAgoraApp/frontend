@@ -1,6 +1,6 @@
 import { contaApi } from '../../app/dados/contaApi';
 import { listarApi } from '../../app/dados/contratoApi';
-import { lerSessao, salvarSessao } from '../../app/dados/sessao';
+import { lerSessao } from '../../app/dados/sessao';
 
 export async function carregarPerfil(id, perfil, opcoes) {
   const [casa, endereco] = await Promise.all([
@@ -15,7 +15,7 @@ export async function salvarIdentidade(id, { nome, email }) {
   const atualizada = await contaApi(`/perfis/${id}/identidade`, {
     metodo: 'PATCH', dados: { nome, email },
   });
-  if (sessao && lerSessao()?.token === sessao.token) salvarSessao({ ...sessao, email: atualizada.email });
+  return sessao && sessao.email !== atualizada.email ? atualizada.email : null;
 }
 
 export function salvarPerfilPessoal(id, dados) {

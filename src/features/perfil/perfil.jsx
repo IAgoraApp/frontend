@@ -170,22 +170,16 @@ export function Perfil({ preparacao = false }) {
               aoAbrirMomento={() => abrirVisao('momento')}
             />
           )}
-          {visao === 'foto' && (preparacao ? (
-            <EditorMvp titulo='Foto de perfil' inicial={{ foto: banco.perfil.foto }}
-              campos={[{ nome: 'foto', rotulo: 'Link da foto', tipo: 'url', obrigatorio: false, limite: 500 }]}
-              onSave={({ foto }) => {
-                salvarFotoPerfil(USUARIO_B, foto);
-                setEstado(atual => ({ ...atual, perfil: { ...atual.perfil, fotoUrl: foto } }));
-              }}
-              onClose={() => abrirVisao('')}
-            />
-          ) : (
+          {visao === 'foto' && (
             <VisaoFotoPerfil
-              perfil={estado.perfil}
-              aoSalvar={atualizarPerfil}
+              perfil={preparacao ? { ...estado.perfil, fotoUrl: banco.perfil.foto } : estado.perfil}
+              aoSalvar={valores => {
+                if (preparacao) salvarFotoPerfil(USUARIO_B, valores.fotoUrl);
+                atualizarPerfil(valores);
+              }}
               aoVoltar={() => abrirVisao('')}
             />
-          ))}
+          )}
           {visao === 'seguranca' && (preparacao ? (
             <div className='grid gap-4'>
               <h1 className='font-titulo text-3xl font-extrabold'>Senha e acesso</h1>
@@ -332,7 +326,7 @@ export function Perfil({ preparacao = false }) {
                 Tudo no seu jeito.
               </h2>
               <p className='mt-2 text-base text-(--texto-apoio)'>
-                Atualize os dados que aparecem na sua conta Iagora.
+                Atualize os dados que aparecem na sua conta I Agora.
               </p>
 
               <div className='mt-7 grid gap-5 sm:grid-cols-2'>
@@ -417,7 +411,7 @@ export function Perfil({ preparacao = false }) {
               Em que momento você tá?
             </h2>
             <p className='mt-2 text-sm text-[#dce8f2] sm:text-base'>
-              Você pode mudar essa escolha depois. O Iagora acompanha seu ritmo.
+              Você pode mudar essa escolha depois. O I Agora acompanha seu ritmo.
             </p>
 
             <div className='mt-8 grid gap-8 md:grid-cols-2 lg:gap-12'>
@@ -468,7 +462,7 @@ export function Perfil({ preparacao = false }) {
                     Senha e acesso
                   </h3>
                   <p className='mt-1 text-sm text-(--texto-apoio)'>
-                    Gerencie como você entra no Iagora.
+                    Gerencie como você entra no I Agora.
                   </p>
                 </div>
                 <button

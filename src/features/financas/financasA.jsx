@@ -2,7 +2,6 @@ import { useFinancas } from './useFinancas';
 import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
 import { useState } from 'react';
 import {
-  ArrowRight,
   ChartPie,
   ChevronLeft,
   ChevronRight,
@@ -450,7 +449,10 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
           titulo='Finanças'
           IconeTitulo={Wallet}
           rotulo='Navegação de finanças'
-          secoes={rota === '/financas' ? secoesFinancas : secoesFinancas.filter(secao => secao.rota === '/financas').map(secao => ({ ...secao, rota }))}
+          secoes={rota === '/financas' ? secoesFinancas : [
+            ...secoesFinancas.filter(secao => secao.rota === '/financas').map(secao => ({ ...secao, rota })),
+            { rota: '/financas-b', nome: 'Planejamento da mudança', Icone: Wallet, visaoDireta: 'plano', links: [] },
+          ]}
           pathname={rota}
           visao={visao}
         />
@@ -605,7 +607,7 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
                             className='inline-flex min-h-10 items-center gap-1 text-sm font-bold text-[#a52f08] hover:underline'
                           >
                             Ver todos{' '}
-                            <ArrowRight size={15} aria-hidden='true' />
+
                           </Link>
                         )
                       }
@@ -654,7 +656,7 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
                         className='inline-flex min-h-10 items-center gap-1 text-sm font-bold text-[#a52f08] hover:underline'
                       >
                         Minhas contas{' '}
-                        <ArrowRight size={15} aria-hidden='true' />
+
                       </Link>
                     }
                   >

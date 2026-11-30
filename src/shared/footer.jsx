@@ -15,7 +15,7 @@ export default function Rodape({ variante = 'padrao' }) {
         className='border-t border-(--borda-suave) bg-white text-(--texto-apoio)'
       >
         <Container classe='flex flex-wrap items-center justify-between gap-x-4 gap-y-0 py-1.5'>
-          <p className='py-1.5 text-sm'>© IAgora</p>
+          <p className='py-1.5 text-sm'>© I Agora</p>
           <nav className='flex flex-wrap gap-x-4' aria-label='Links do rodapé'>
             <Link
               to='/ajuda'
@@ -37,7 +37,7 @@ export default function Rodape({ variante = 'padrao' }) {
 
   const grupos = [
     {
-      titulo: 'Conheça o Iagora',
+      titulo: 'Conheça o I Agora',
       links: [
         {
           rotulo: 'Funcionalidades',
@@ -55,7 +55,10 @@ export default function Rodape({ variante = 'padrao' }) {
               ? '#como-funciona'
               : '/como-funciona',
         },
-        { rotulo: 'Sobre nós', rota: '/sobrenos' },
+        { rotulo: 'Sobre nós', rota: '/sobre-nos' },
+        { rotulo: 'Ferramentas', rota: '/ferramentas' },
+        { rotulo: 'Agradecimentos', rota: '/agradecimentos' },
+        { rotulo: 'Planos de assinatura', rota: '/planos' },
       ],
     },
     {
@@ -96,12 +99,12 @@ export default function Rodape({ variante = 'padrao' }) {
           <div>
             <Link
               to='/'
-              aria-label='Página inicial Iagora'
+              aria-label='Página inicial I Agora'
               className='inline-block rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--laranja-principal)'
             >
               <img
                 src={logoMarca}
-                alt='IAgora'
+                alt='I Agora'
                 width='126'
                 height='46'
                 className='h-[46px] w-[126px] rounded-xl object-cover'
@@ -147,22 +150,27 @@ export default function Rodape({ variante = 'padrao' }) {
               <h2 className='font-corpo! text-[15px] leading-[22px] font-bold text-(--azul-titulo)'>
                 Vamos conversar
               </h2>
-              <a
-                href='mailto:Iagora@hotmail.com'
-                className='max-w-full text-sm leading-8 wrap-anywhere hover:text-(--azul-titulo) hover:underline'
-              >
-                Iagora@hotmail.com
-              </a>
-              <p className='text-sm leading-[22px]'>
-                Instagram · GitHub · LinkedIn
-              </p>
+              <ul className='grid gap-2'>
+                {[
+                  ['iagoracasa@gmail.com', 'mailto:iagoracasa@gmail.com'],
+                  ['Instagram', 'https://www.instagram.com/iagora.casa/'],
+                  ['GitHub', 'https://github.com/IAgoraApp'],
+                  ['LinkedIn', 'https://www.linkedin.com/company/i-agora/?viewAsMember=true'],
+                ].map(([rotulo, href]) => (
+                  <li key={rotulo}>
+                    <a href={href} className='text-sm leading-8 wrap-anywhere hover:text-(--azul-titulo) hover:underline'>
+                      {rotulo}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
 
         <div className='mt-12 border-t border-[#d8e1e8] pt-6'>
           <p className='text-sm leading-[22px]'>
-            © Iagora · Todos os direitos reservados.
+            © I Agora · Todos os direitos reservados.
           </p>
         </div>
       </Container>

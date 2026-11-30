@@ -312,7 +312,7 @@ export default function SolicitacoesMarketplace({
               <div className='atendimento-chat-pedido'>
                 <span>Contratação #{pedidoAtivo.id}</span>
                 <Link to={rotaPedido(pedidoAtivo.id)}>
-                  Ver contratação <ChevronRight size={16} aria-hidden='true' />
+                  Ver contratação
                 </Link>
               </div>
             )

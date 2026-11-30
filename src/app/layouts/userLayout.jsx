@@ -9,7 +9,7 @@ import LayoutAplicacao from './appLayout';
 
 const rotasCompartilhadas = /^\/(rotina|checklists|casa|limpeza|cozinha|despensa|marketplace|buscar|categoria|categorias|servicos|empresas|servicos-contratados|meus-contatos|favoritos)(\/|$)/;
 const rotasPreparacao = new Set([
-  '/home-b', '/minhajornada', '/financas-b', '/planejamento',
+  '/home-b', '/minhajornada', '/financas-b', '/financas-b/registros', '/planejamento',
   '/aprendendo', '/encontrar-casa', '/perfil-b', '/ia-b',
 ]);
 

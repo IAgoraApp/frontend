@@ -1,11 +1,10 @@
-import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { hoje, moeda } from '../../../app/dados/bancoMvp';
 import { listar } from '../../preparacao/modelo';
 import { resumirOrcamento } from '../../financas-B/dinheiroDados';
 import { Titulo } from '../../../shared/ui/index';
 
-import fotoCasa from '../../casa/assets/residencia-minha.png';
+import { imagemMinhaCasa as fotoCasa } from '../../casa/imagemMinhaCasa';
 import fotoLimpeza from '../../casa/assets/casa-organizada-notebook.jpg';
 import fotoCozinha from '../../casa/assets/cozinha-comida-boa.jpg';
 import fotoServicos from '../../casa/assets/servicos-davi-igor.jpg';
@@ -163,7 +162,7 @@ export function ResumoPlataforma({ banco, preparacao = false }) {
                 : '/financas'
             }
           >
-            Ver minhas finanças <ChevronRight size={18} aria-hidden='true' />
+            Ver minhas finanças
           </Link>
         </div>
         <img src={arteFinancas} alt='' loading='lazy' />
@@ -186,7 +185,7 @@ export function ResumoPlataforma({ banco, preparacao = false }) {
                     <strong>{nome}</strong>
                     <span>{resumo}</span>
                   </span>
-                  <ChevronRight size={20} aria-hidden='true' />
+
                 </span>
               </Link>
             </li>
@@ -203,7 +202,7 @@ export function ResumoPlataforma({ banco, preparacao = false }) {
             <img src={fotoServicos} alt='' loading='lazy' />
             <div className='inicio-servico-conteudo'>
               <Titulo como='h3' id='inicio-marketplace-titulo'>
-                Marketplace
+                Contratar serviços
               </Titulo>
               <p>
                 Encontre profissionais, confira avaliações e escolha quem chamar
@@ -224,7 +223,7 @@ export function ResumoPlataforma({ banco, preparacao = false }) {
                 </li>
               </ul>
               <Link className='inicio-resumo-link' to='/marketplace'>
-                Explorar serviços <ChevronRight size={18} aria-hidden='true' />
+                Explorar serviços
               </Link>
             </div>
           </section>
@@ -246,7 +245,7 @@ export function ResumoPlataforma({ banco, preparacao = false }) {
               </p>
               <Link className='inicio-resumo-link' to='/ia'>
                 Conversar com a IA
-                <ChevronRight size={18} aria-hidden='true' />
+
               </Link>
             </div>
           </section>

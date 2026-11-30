@@ -2,7 +2,6 @@ import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
 import { useState } from 'react';
 import {
   Archive,
-  ArrowUpRight,
   CalendarDays,
   DoorOpen,
   Pencil,
@@ -145,7 +144,7 @@ export default function CasaA() {
           >
             <span className='casa-painel-titulo'>
               <DoorOpen size={19} aria-hidden='true' /> Seus cômodos{' '}
-              <ArrowUpRight size={16} aria-hidden='true' />
+
             </span>
             <span className='casa-painel-previa'>
               {comodos
@@ -163,7 +162,7 @@ export default function CasaA() {
           >
             <span className='casa-painel-titulo'>
               <CalendarDays size={19} aria-hidden='true' /> Próximos cuidados{' '}
-              <ArrowUpRight size={16} aria-hidden='true' />
+
             </span>
             <span className='casa-painel-previa'>
               {cuidados.map(l => l.nome).join(', ') ||

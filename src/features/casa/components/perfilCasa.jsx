@@ -1,5 +1,5 @@
 import { House, MapPin } from 'lucide-react';
-import fotoCasa from '../assets/residencia-minha.png';
+import { imagemMinhaCasa as fotoCasa } from '../imagemMinhaCasa';
 
 export default function PerfilCasa({
   casa,

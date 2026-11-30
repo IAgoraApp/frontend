@@ -27,8 +27,10 @@ const areas = [
     Icone: Utensils,
     inicial: 'inicio',
     links: [
-      ['inicio', 'Catálogo de receitas'],
-      ['minhas', 'Minhas receitas'],
+      ['inicio', 'Catálogo de receitas', '/cozinha', undefined, 'Catálogo'],
+      ['minhas', 'Minhas receitas', '/cozinha', undefined, 'Minhas'],
+      ['favoritas', 'Favoritas', '/cozinha', 'casa-menu-receitas-mobile'],
+      ['plano', 'Plano de preparo', '/cozinha', 'casa-menu-receitas-mobile', 'Preparo'],
     ],
   },
   {
@@ -41,11 +43,7 @@ const areas = [
 ];
 export default function NavegacaoCasa() {
   const { pathname, search } = useLocation();
-  const visaoAtual = new URLSearchParams(search).get('visao');
-  const visao =
-    pathname === '/cozinha' && ['plano', 'favoritas'].includes(visaoAtual)
-      ? 'minhas'
-      : visaoAtual;
+  const visao = new URLSearchParams(search).get('visao');
   return (
     <MenuLateralCasa
       titulo='Seu canto'
@@ -73,18 +71,15 @@ export function MenuLateralCasa({
   const { automatico, recolhido, setRecolhidoManual, interacoes } =
     useMenuLateral(hoverCompartilhado);
   useEffect(() => {
-    if (window.matchMedia('(max-width: 767px)').matches)
-      referencia.current
-        ?.querySelector(
-          recolhido
-            ? '.casa-menu-grupo[data-ativo="true"], .casa-menu-principal:not(.casa-menu-link-grupo)[aria-current="page"]'
-            : '[aria-current="page"]'
-        )
-        ?.scrollIntoView({
-          block: 'nearest',
-          inline: 'center',
-          behavior: 'instant',
-        });
+    if (!window.matchMedia('(max-width: 767px)').matches) return;
+    const ativo = referencia.current?.querySelector(
+      recolhido
+        ? '.casa-menu-grupo[data-ativo="true"], .casa-menu-principal:not(.casa-menu-link-grupo)[aria-current="page"]'
+        : '[aria-current="page"]'
+    );
+    const alvo = pathname === '/cozinha' && !recolhido && visao !== 'compras'
+      ? ativo?.closest('section') : ativo;
+    alvo?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
   }, [pathname, visao, recolhido]);
 
   return (
@@ -189,18 +184,25 @@ export function MenuLateralCasa({
                       inert={recolhido}
                     >
                       {links.map(link => {
-                        const [id, rotuloLink, destino = rota] = link;
+                        const [id, rotuloLink, destino = rota, classe, rotuloCompacto] = link;
                         return (
                           <Link
                             key={rotuloLink}
+                            className={classe}
                             to={
                               destino +
                               '?' +
                               new URLSearchParams({ ...parametros, visao: id })
                             }
                             aria-current={linkAtivo(link) ? 'page' : undefined}
+                            aria-label={rotuloCompacto ? rotuloLink : undefined}
                           >
-                            {rotuloLink}
+                            {rotuloCompacto ? (
+                              <>
+                                <span className='md:hidden'>{rotuloCompacto}</span>
+                                <span className='hidden md:inline'>{rotuloLink}</span>
+                              </>
+                            ) : rotuloLink}
                           </Link>
                         );
                       })}

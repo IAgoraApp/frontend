@@ -9,6 +9,9 @@ import DespensaA from '../../features/cozinha/despensaA';
 import Rotina from '../../features/rotina/rotina';
 import FinancasA from '../../features/financas/financasA';
 import PerfilDaConta from '../../features/auth/perfilDaConta';
+import ConfirmarEmail from '../../features/auth/confirmarEmail';
+import { PaginaPlanos } from '../../features/perfil/planos';
+import { Agradecimentos, Ferramentas } from '../../features/sobre-nos/paginasInstitucionais';
 import {
   createBrowserRouter,
   Navigate,
@@ -145,6 +148,10 @@ const rotas = createBrowserRouter([
               {
                 path: '/financas-b',
                 element: <Funcionalidades.Planejamento />,
+              },
+              {
+                path: '/financas-b/registros',
+                element: <FinancasA rota='/financas-b/registros' />,
               },
               {
                 path: '/planejamento',
@@ -288,6 +295,7 @@ const rotas = createBrowserRouter([
         element: <RotaPublica />,
         children: [
           { path: '/login', element: <Funcionalidades.Autenticacao /> },
+          { path: '/confirmar-email', element: <ConfirmarEmail /> },
           {
             path: '/cadastro/dados-da-empresa',
             element: <PerfilDaConta empresa cadastro />,
@@ -301,6 +309,9 @@ const rotas = createBrowserRouter([
             element: <LayoutPublico />,
             children: [
               { path: '/', element: <Funcionalidades.PaginaInicial /> },
+              { path: '/planos', element: <PaginaPlanos /> },
+              { path: '/ferramentas', element: <Ferramentas /> },
+              { path: '/agradecimentos', element: <Agradecimentos /> },
               { path: '/sobrenos', element: <Funcionalidades.SobreNos /> },
               { path: '/sobre-nos', element: <Funcionalidades.SobreNos /> },
               {

@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  ArrowUpRight,
   Pencil,
   Plus,
   ShoppingBasket,
@@ -355,7 +354,7 @@ export default function ComprasA({ banco, casaId }) {
                             className='compras-cartao-abrir'
                             aria-hidden='true'
                           >
-                            <ArrowUpRight size={18} />
+
                           </span>
                         </div>
                         {linhas.length ? (

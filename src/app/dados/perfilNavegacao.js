@@ -20,6 +20,8 @@ export function definirUsuarioMvpAtivo(usuario) {
   }
 }
 
+export const rotaPainelMoradia = tipo => tipo === 2 ? '/home-b' : '/home';
+
 export const rotaPerfilMoradia = tipo => tipo === 2 ? '/perfil-b' : '/perfil';
 
 export const ContextoPreparacao = createContext(false);

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EntradaData } from '../../shared/ui/entradaData';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Botao, EstadoVazio, ModalConfirmacao, Titulo } from '../../shared/ui';
 import {
@@ -43,6 +44,8 @@ function Campo({ def, valor }) {
         </select>
       ) : tipo === 'textarea' ? (
         <textarea {...props} rows={2} />
+      ) : tipo === 'date' ? (
+        <EntradaData {...props} />
       ) : (
         <input
           {...props}

@@ -173,13 +173,13 @@ export default function Cabecalho({
         <Link
           className='min-w-0 @min-[72rem]/cabecalho:shrink-0'
           to={rotaLogo}
-          aria-label='Página inicial Iagora'
+          aria-label='Página inicial I Agora'
           onClick={fecharMenu}
         >
           <img
             className='block h-[42px] w-[126px] object-contain sm:h-[46px]'
             src={logoLaranja}
-            alt='IAgora'
+            alt='I Agora'
           />
         </Link>
 

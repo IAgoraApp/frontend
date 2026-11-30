@@ -4,7 +4,6 @@ import ImagemMarketplace from './ImagemMarketplace';
 import { usePerfilPreparacao } from '../../app/dados/perfilNavegacao';
 import { useState } from 'react';
 import {
-  ArrowUpRight,
   Building2,
   Heart,
   MapPin,
@@ -112,6 +111,7 @@ export default function CatalogoMarketplaceA({
   const categoria = params.get('categoria') ?? slug ?? '';
   const busca = params.get('busca') || '';
   const regiao = params.get('regiao') || '';
+  const vitrineMvp = pathname === '/marketplace' && !busca && !categoria && !regiao && !params.has('todos');
   const porEmpresa = new Map(empresas.map(e => [e.id, e]));
   const base = servicos.filter(
     s =>
@@ -141,6 +141,8 @@ export default function CatalogoMarketplaceA({
       ).includes(normalizarBusca(busca))
     );
   });
+
+  const exibidos = vitrineMvp ? resultados.slice(0, 3) : resultados;
 
   async function alternarFavorito(id) {
     if (alterando) return;
@@ -293,11 +295,11 @@ export default function CatalogoMarketplaceA({
           >
             <div className='mercado-a-resultados-topo'>
               <h2 id='servicos-disponiveis'>
-                {ehEmpresa ? 'Serviços da empresa' : 'Serviços disponíveis'}
+                {ehEmpresa ? 'Serviços da empresa' : vitrineMvp ? 'Contratar serviços' : 'Serviços disponíveis'}
               </h2>
               <span role='status'>
-                {resultados.length}{' '}
-                {resultados.length === 1 ? 'serviço' : 'serviços'}
+                {exibidos.length}{resultados.length > exibidos.length && ' de ' + resultados.length}{' '}
+                {exibidos.length === 1 ? 'serviço' : 'serviços'}
               </span>
             </div>
             {(erro || erroChat) && (
@@ -307,7 +309,7 @@ export default function CatalogoMarketplaceA({
             )}
             {resultados.length ? (
               <ul className='mercado-a-grade'>
-                {resultados.map(s => {
+                {exibidos.map(s => {
                   const perfil = porEmpresa.get(s.empresa_id);
                   const salvo = favoritos.has(s.id);
                   return (
@@ -395,7 +397,7 @@ export default function CatalogoMarketplaceA({
                               className='mercado-a-cartao-acao'
                               aria-hidden='true'
                             >
-                              Ver serviço <ArrowUpRight size={15} />
+                              Ver serviço
                             </span>
                           )}
                         </div>
@@ -412,6 +414,11 @@ export default function CatalogoMarketplaceA({
                     : 'Nenhum serviço disponível para esta seleção.'}
                 </VazioMvp>
               </div>
+            )}
+            {vitrineMvp && resultados.length > exibidos.length && (
+              <Link className='mvp-link mt-4 inline-flex min-h-11 items-center' to='/marketplace?todos=1'>
+                Ver todos os serviços
+              </Link>
             )}
           </section>
         </div>

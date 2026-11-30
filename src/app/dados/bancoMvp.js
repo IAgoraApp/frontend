@@ -1,3 +1,4 @@
+import { hojeEmSaoPaulo } from '../../shared/datas';
 import { useSyncExternalStore } from 'react';
 import { lerUsuarioMvpAtivo, usePerfilPreparacao } from './perfilNavegacao';
 import { acessoLocal } from './acessoLocal';
@@ -222,10 +223,7 @@ if (acessoLocal) {
 const ouvintes = new Set();
 export const USUARIO_A = 1;
 export const USUARIO_B = demonstracao?.perfil.find(perfil => perfil.tipo === 2)?.user_id ?? 2;
-export const hoje = () => {
-  const data = new Date();
-  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`;
-};
+export const hoje = hojeEmSaoPaulo;
 export const moeda = valor =>
   Number(valor || 0).toLocaleString('pt-BR', {
     style: 'currency',

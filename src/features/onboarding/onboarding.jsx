@@ -1,3 +1,4 @@
+import { rotaPainelMoradia } from '../../app/dados/perfilNavegacao';
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -25,7 +26,7 @@ export function Integracao({ cadastro = false }) {
     return <Navigate to='/login' replace />;
 
   if (cadastro && sessao && !sessao.cadastroPendente)
-    return <Navigate to='/perfil' replace />;
+    return <Navigate to={rotaPainelMoradia(sessao.momentoMoradia)} replace />;
 
   async function escolherMomento(opcao) {
     if (salvando) return;

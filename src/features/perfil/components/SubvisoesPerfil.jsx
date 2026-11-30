@@ -1,6 +1,7 @@
+import SeletorAvatar from './SeletorAvatar';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Check, Upload } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   Botao,
   CabecalhoSubpagina,
@@ -9,7 +10,6 @@ import {
   SeloEditorial,
 } from '../../../shared/index';
 import {
-  extrairIniciais,
   opcoesNotificacoesPerfil,
   opcoesPrivacidadePerfil,
   secoesControleConta,
@@ -219,145 +219,17 @@ export function VisaoInformacoesPessoais({
 }
 
 export function VisaoFotoPerfil({ perfil, aoSalvar, aoVoltar }) {
-  const [fotoUrl, setFotoUrl] = useState(perfil.fotoUrl || '');
-  const [nomeArquivo, setNomeArquivo] = useState(
-    perfil.fotoNome || 'foto-perfil.jpg'
-  );
-  const [aviso, setAviso] = useState('');
-
-  const iniciais = extrairIniciais(perfil.nomeCompleto || perfil.nome);
-
-  const lidarArquivo = evento => {
-    const arquivo = evento.target.files?.[0];
-    if (!arquivo) return;
-    setNomeArquivo(arquivo.name);
-    const leitor = new FileReader();
-    leitor.onload = () => {
-      if (typeof leitor.result === 'string') {
-        setFotoUrl(leitor.result);
-        setAviso('Prévia atualizada. Clique em salvar para aplicar.');
-      }
-    };
-    leitor.readAsDataURL(arquivo);
-  };
-
-  const lidarSalvar = evento => {
-    evento.preventDefault();
-    aoSalvar({
-      fotoUrl,
-      fotoNome: nomeArquivo,
-    });
-    setAviso('Foto de perfil atualizada.');
-  };
-
   return (
-    <div className='space-y-8'>
-      <CabecalhoSubpagina
-        aoVoltar={aoVoltar}
-        selo='SUA CONTA'
-        titulo='Foto de perfil.'
-        subtitulo='Revise seus dados e preferências.'
-        assinatura={null}
+    <div className='space-y-6'>
+      <CabecalhoSubpagina aoVoltar={aoVoltar} titulo='Escolher avatar' />
+      <SeletorAvatar
+        foto={perfil.fotoUrl}
+        servidor={false}
+        aoSalvar={async foto => {
+          aoSalvar({ fotoUrl: foto });
+          aoVoltar();
+        }}
       />
-
-      <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
-        <form
-          onSubmit={lidarSalvar}
-          className='space-y-6 rounded-2xl bg-(--azul-fundo) p-6 sm:p-8'
-        >
-          <div className='flex flex-wrap items-center gap-6'>
-            <div className='flex size-48 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#102a43] sm:size-60'>
-              {fotoUrl ? (
-                <img
-                  src={fotoUrl}
-                  alt='Prévia da foto de perfil'
-                  className='size-full object-cover'
-                />
-              ) : (
-                <span className='font-titulo text-6xl font-extrabold text-white'>
-                  {iniciais}
-                </span>
-              )}
-            </div>
-
-            {fotoUrl && (
-              <Botao
-                type='button'
-                variante='secundario'
-                onClick={() => {
-                  setFotoUrl('');
-                  setNomeArquivo('');
-                  setAviso('Foto removida da prévia.');
-                }}
-                classe='min-h-[44px]!'
-              >
-                Usar minhas iniciais
-              </Botao>
-            )}
-          </div>
-
-          <div className='space-y-2'>
-            <label
-              htmlFor='entrada-foto-perfil'
-              className='text-sm font-bold text-(--azul-titulo)'
-            >
-              Selecionar imagem
-            </label>
-            <div className='flex flex-wrap items-center gap-3 rounded-lg border border-(--borda-suave) bg-white px-4 py-3'>
-              <span className='min-w-0 flex-1 truncate text-base text-(--texto-apoio)'>
-                {nomeArquivo || 'foto-perfil.jpg'}
-              </span>
-              <label
-                htmlFor='entrada-foto-perfil'
-                className='inline-flex cursor-pointer items-center gap-2 rounded-full bg-(--azul-fundo) px-4 py-2 text-sm font-bold text-(--azul-titulo) transition-colors hover:bg-(--pessego-suave)'
-              >
-                <Upload size={16} aria-hidden='true' />
-                Escolher arquivo
-              </label>
-              <input
-                id='entrada-foto-perfil'
-                type='file'
-                accept='image/*'
-                onChange={lidarArquivo}
-                className='sr-only'
-              />
-            </div>
-          </div>
-
-          {aviso && (
-            <p className='text-sm font-semibold text-(--laranja-principal)'>
-              {aviso}
-            </p>
-          )}
-
-          <div className='flex flex-wrap gap-3'>
-            <Botao type='submit' cor='laranja' classe='px-8!'>
-              Salvar alterações
-            </Botao>
-            <Botao
-              type='button'
-              variante='secundario'
-              onClick={aoVoltar}
-              classe='px-8!'
-            >
-              Cancelar
-            </Botao>
-          </div>
-        </form>
-
-        <aside className='rounded-2xl border border-(--borda-suave) bg-white p-6'>
-          <p className='text-xs font-bold tracking-[0.06em] text-(--azul-titulo) uppercase'>
-            SUA CONTA, DO SEU JEITO
-          </p>
-          <h2 className='font-titulo mt-4 text-2xl font-extrabold text-(--azul-titulo)'>
-            Sua presença, sem complicação.
-          </h2>
-          <p className='mt-3 text-base leading-relaxed text-(--texto-apoio)'>
-            Uma foto que te represente ou suas iniciais: seu perfil já ganha a
-            sua cara.
-          </p>
-        </aside>
-      </div>
     </div>
   );
 }
@@ -468,7 +340,7 @@ export function VisaoSegurancaPerfil({ aoVoltar }) {
               SUA CONTA, DO SEU JEITO
             </p>
             <h2 className='font-titulo mt-4 text-2xl font-extrabold text-(--azul-titulo)'>
-              Uma senha só para o Iagora.
+              Uma senha só para o I Agora.
             </h2>
 
             <ul className='mt-5 space-y-4'>
@@ -916,7 +788,7 @@ export function VisaoDocumentosPerfil({
 }) {
   return (
     <div className='mx-auto max-w-[720px] rounded-2xl border border-(--borda-suave) bg-white p-6 shadow-xs sm:p-8'>
-      <SeloEditorial texto='IAGORA · UM PASSO DE CADA VEZ' />
+      <SeloEditorial texto='I Agora · UM PASSO DE CADA VEZ' />
       <h1 className='font-titulo mt-4 text-3xl font-extrabold text-(--azul-titulo) sm:text-4xl'>
         Seus dados, suas escolhas.
       </h1>
@@ -1074,7 +946,7 @@ export function CartaoMomento({
           </h3>
           {selecionado && (
             <span className='inline-flex items-center gap-1 rounded-full bg-(--laranja-principal) px-3 py-1 text-xs font-bold text-white'>
-              Atual <ArrowUpRight size={13} aria-hidden='true' />
+              Atual
             </span>
           )}
         </div>

@@ -1,7 +1,8 @@
 import { useDadosServidor } from '../../../app/dados/contextoServidor';
 import { cancelarPlano, criarMetodoTeste, editarMetodo, gerarCobranca, resolverCobranca, selecionarPlano } from '../cobrancasApi';
 import { useState } from 'react';
-import { Check, CreditCard } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
+import DadosPlano from './DadosPlano';
 import { dataCurta, moeda } from '../../../app/dados/bancoMvp';
 import { Botao, Titulo } from '../../../shared/ui';
 import { EditorMvp } from '../../../shared/ui/mvp';
@@ -46,15 +47,19 @@ function Situacao({ valor }) {
   );
 }
 
-export default function CobrancasPerfilA({ b, userId, visao, aoSalvar, atualizarPublicacao }) {
+export default function CobrancasPerfilA({ b, userId, visao, planoInicial, aoSalvar, atualizarPublicacao }) {
   const servidor = useDadosServidor();
   const [ocupado, setOcupado] = useState(false);
-  const [modal, setModal] = useState(null);
   const [erro, setErro] = useState('');
   const assinaturas = b.assinatura
     .filter(a => a.user_id === userId)
     .sort((a, z) => z.inicio.localeCompare(a.inicio));
   const atual = assinaturas.find(a => emAndamento.includes(a.status));
+  const [modal, setModal] = useState(() => {
+    const plano = visao === 'assinatura' && b.plano_assinatura.find(p => p.id === planoInicial && p.ativo);
+    if (!plano) return null;
+    return plano.id === atual?.plano_id ? { tipo: 'planos' } : { tipo: 'confirmar', registro: plano };
+  });
   const planoAtual = b.plano_assinatura.find(p => p.id === atual?.plano_id);
   const pagamentos = b.pagamento
     .filter(p => p.user_id === userId)
@@ -296,25 +301,7 @@ export default function CobrancasPerfilA({ b, userId, visao, aoSalvar, atualizar
                     className='rounded-xl border border-(--borda-suave) p-4'
                     key={p.id}
                   >
-                    <div className='flex flex-wrap justify-between gap-2'>
-                      <h3 className='font-titulo text-lg font-bold'>
-                        {p.nome}
-                      </h3>
-                      <strong>{moeda(p.preco)}</strong>
-                    </div>
-                    {p.descricao && (
-                      <p className='mt-1 text-sm text-(--texto-apoio)'>
-                        {p.descricao}
-                      </p>
-                    )}
-                    <ul className='my-2 grid gap-1 text-sm'>
-                      {p.beneficios?.map(item => (
-                        <li key={item} className='flex items-center gap-1.5'>
-                          <Check size={15} aria-hidden='true' />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
+                    <DadosPlano plano={p} />
                     {p.id === atual?.plano_id ? (
                       <p className='text-sm font-bold text-(--verde-sucesso)'>
                         Seu plano atual

@@ -19,6 +19,7 @@ import { Botao, Container, Titulo } from '../../shared/ui';
 import { EditorMvp } from '../../shared/ui/mvp';
 import { DialogoCasa } from '../casa/components/casaUi';
 import CobrancasPerfilA from './components/CobrancasPerfilA';
+import SeletorAvatar from './components/SeletorAvatar';
 import MomentoPerfilA from './components/MomentoPerfilA';
 import { IdentidadePerfil, NavegacaoPerfil } from './components/EstruturaPerfil';
 import './perfilA.css';
@@ -105,9 +106,9 @@ export default function PerfilA() {
           <IdentidadePerfil
             nome={perfil.nome}
             email={usuario.email}
-            foto={perfil.foto === '/images/perfil-padrao.svg' ? null : perfil.foto}
+            foto={perfil.foto}
             situacao={situacao}
-            aoAlterarFoto={() => abrirModal('foto')}
+            aoAlterarAvatar={() => abrirModal('foto')}
           />
           {servidor && <Botao type='button' variante='contorno' classe='mb-4' onClick={() => {
             encerrarSessao();
@@ -147,7 +148,12 @@ export default function PerfilA() {
                       mostrarCancelar={false}
                       onSave={async valores => {
                         if (servidor) {
-                          await salvarIdentidade(perfil.id, valores);
+                          const novoEmail = await salvarIdentidade(perfil.id, valores);
+                          if (novoEmail) {
+                            encerrarSessao();
+                            navegar('/confirmar-email', { replace: true, state: { email: novoEmail } });
+                            return;
+                          }
                           await servidor.atualizar();
                         } else salvarInformacoes(perfil.user_id, valores);
                         notificar('Informações pessoais atualizadas.');
@@ -236,6 +242,7 @@ export default function PerfilA() {
                 b={b}
                 userId={perfil.user_id}
                 visao={visao}
+                planoInicial={Number(params.get('plano'))}
                 aoSalvar={notificar}
               />
             )}
@@ -245,7 +252,7 @@ export default function PerfilA() {
           <DialogoCasa
             titulo={
               modal === 'foto'
-                ? 'Alterar foto'
+                ? 'Escolher avatar'
                 : modal === 'remover'
                   ? 'Remover endereço?'
                   : endereco
@@ -284,66 +291,43 @@ export default function PerfilA() {
                   </Botao>
                 </div>
               </>
+
+            ) : modal === 'foto' ? (
+              <SeletorAvatar
+                foto={perfil.foto}
+                servidor={Boolean(servidor)}
+                aoSalvar={async foto => {
+                  if (servidor) {
+                    await salvarPerfilPessoal(perfil.id, { foto });
+                    await servidor.atualizar();
+                  } else salvarFotoPerfil(perfil.user_id, foto);
+                  notificar('Avatar atualizado.');
+                  setModal('');
+                }}
+              />
             ) : (
               <div className='perfil-editor'>
-                {modal === 'foto' && (
-                  <p className='mb-4 text-sm text-(--texto-apoio)'>
-                    Cole o link direto da imagem. Deixe em branco para usar suas
-                    iniciais.
-                  </p>
-                )}
                 <EditorMvp
-                  key={modal}
                   cabecalho={false}
-                  titulo={modal === 'foto' ? 'Alterar foto' : 'Editar endereço'}
-                  inicial={
-                    modal === 'foto'
-                      ? {
-                          foto: /^https?:\/\//i.test(perfil.foto ?? '')
-                            ? perfil.foto
-                            : '',
-                        }
-                      : (endereco ?? { pais: 'Brasil' })
-                  }
-                  campos={
-                    modal === 'foto'
-                      ? [
-                          {
-                            nome: 'foto',
-                            rotulo: 'Link da foto',
-                            tipo: 'url',
-                            obrigatorio: false,
-                            limite: 500,
-                          },
-                        ]
-                      : camposEnderecoPerfil
-                  }
-                  acaoSecundaria={
-                    modal === 'endereco' &&
-                    endereco && (
-                      <button
-                        type='button'
-                        className='mr-auto text-(--vermelho-alerta)'
-                        onClick={() => abrirModal('remover')}
-                      >
-                        Remover endereço
-                      </button>
-                    )
-                  }
+                  titulo='Editar endereço'
+                  inicial={endereco ?? { pais: 'Brasil' }}
+                  campos={camposEnderecoPerfil}
+                  acaoSecundaria={endereco && (
+                    <button
+                      type='button'
+                      className='mr-auto text-(--vermelho-alerta)'
+                      onClick={() => abrirModal('remover')}
+                    >
+                      Remover endereço
+                    </button>
+                  )}
                   rotuloSalvar='Salvar alterações'
                   onSave={async valores => {
                     if (servidor) {
-                      if (modal === 'foto') await salvarPerfilPessoal(perfil.id, { foto: valores.foto ?? '' });
-                      else await vincularEndereco(perfil.id, valores);
+                      await vincularEndereco(perfil.id, valores);
                       await servidor.atualizar();
-                    } else if (modal === 'foto')
-                      salvarFotoPerfil(perfil.user_id, valores.foto);
-                    else salvarEnderecoPerfil(perfil.user_id, valores);
-                    notificar(
-                      modal === 'foto'
-                        ? 'Foto do perfil atualizada.'
-                        : 'Endereço do perfil atualizado.'
-                    );
+                    } else salvarEnderecoPerfil(perfil.user_id, valores);
+                    notificar('Endereço do perfil atualizado.');
                   }}
                   onClose={() => setModal('')}
                 />
