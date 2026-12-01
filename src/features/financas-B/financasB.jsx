@@ -359,7 +359,9 @@ export default function Planejamento() {
           ) : !plano && !(visao === 'custos' && imovel) ? (
             <CartaoCasa titulo='Monte o orçamento do imóvel'>
               <p className='text-sm text-(--texto-apoio)'>
-                Salve os primeiros gastos em Meu plano para continuar.
+                Primeiro, cadastre um imóvel em Meu plano e estime os gastos
+                mensais. Depois, volte aqui para anotar custos da mudança,
+                como caução e frete.
               </p>
               <Link
                 className='moradia-link mt-2 inline-block'

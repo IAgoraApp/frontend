@@ -84,7 +84,7 @@ export default function Rotina() {
   const localizacao = useLocation();
   const navegar = useNavigate();
   const { estado, ocorrencias, despachar } = useRotinaBanco();
-  const [parametrosBusca] = useSearchParams();
+  const [parametrosBusca, setParametrosBusca] = useSearchParams();
   const visaoSolicitada = parametrosBusca.get('visao');
   const visao =
     visaoSolicitada === 'tarefas'
@@ -200,9 +200,14 @@ export default function Rotina() {
       })) return;
       guia?.concluirPasso('tarefa');
     }
+    const dataTarefa = analisarData(valores.date);
+    if (dataTarefa) setMes(dataTarefa);
+    const parametrosAtualizados = new URLSearchParams(parametrosBusca);
+    parametrosAtualizados.set('data', valores.date);
+    setParametrosBusca(parametrosAtualizados, { replace: true });
     resultado(
       tarefa ? 'Sua tarefa foi atualizada.' : 'Sua tarefa está na rotina.',
-      'Confira a nova organização na lista ou no calendário.'
+      'A agenda foi posicionada na data da tarefa.'
     );
   }
 

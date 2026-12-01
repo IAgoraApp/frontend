@@ -21,7 +21,7 @@ export function validarTarefa(tarefa, categorias = categoriasRotina) {
   }
   if (!analisarData(tarefa.date)) erros.date = 'Informe uma data válida.';
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(tarefa.time ?? '')) {
-    erros.time = 'Informe um horário válido.';
+    erros.time = 'Use o horário no formato HH:MM, como 18:00.';
   }
   if (!frequenciasRotina.some(item => item.id === tarefa.frequency)) {
     erros.frequency = 'Selecione uma frequência.';

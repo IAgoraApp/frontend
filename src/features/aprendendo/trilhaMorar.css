@@ -178,6 +178,35 @@
   color: white;
 }
 
+.trilha-morar-conclusao {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border-inline-start: 4px solid var(--laranja, #bd310c);
+  border-radius: 8px;
+  background: var(--azul-fundo);
+}
+
+.trilha-morar-conclusao img {
+  flex: none;
+  object-fit: contain;
+}
+
+.trilha-morar-conclusao p {
+  margin-block: 0.25rem 0.45rem;
+}
+
+.trilha-morar-conclusao a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 @media (max-width: 700px) {
   .trilha-morar-conteudo {
     grid-template-columns: minmax(0, 1fr);

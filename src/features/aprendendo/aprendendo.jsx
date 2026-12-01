@@ -17,7 +17,7 @@ import LayoutPreparacao from '../preparacao/LayoutPreparacao';
 import { proximoId } from '../preparacao/modelo';
 import QuizAula from './QuizAula';
 import TrilhaMorar from './TrilhaMorar';
-import { aulasDaEtapa, trilhaMorar } from './capitulosMorar';
+import { aulasDaEtapa, etapasPorAssunto, trilhaMorar } from './capitulosMorar';
 import { useGora } from '../onboarding/goraContext';
 import fotoHero from '../landing-page/assets/momento-mudanca.jpg';
 import fotoFinancas from '../onboarding/assets/onboarding-quero-morar-sozinho.jpg';
@@ -291,14 +291,18 @@ export default function Aprendendo() {
   );
   const concluidas = aulas.filter(item => progresso.has(item.id)).length;
   const assunto = guia?.assuntoAula;
-  const etapaSugerida = trilhaMorar.find(item => item.id === (assunto === 'essenciais' ? 'cozinha' : 'primeiro-passo'));
+  const etapaSugerida = trilhaMorar.find(item =>
+    item.id === (etapasPorAssunto[assunto] ?? 'primeiro-passo')
+  );
   const [sugerida] = aulasDaEtapa(etapaSugerida, aulas);
-  const continuar = sugerida ?? aulas.find(item => !progresso.has(item.id)) ?? aulas[0];
+  const continuar = assunto === 'basico'
+    ? sugerida
+    : assunto ? null : aulas.find(item => !progresso.has(item.id)) ?? aulas[0];
   const quizzes = b.quiz.filter(item => item.aula_id === aula?.id);
   const aulasDoCapitulo = etapaSolicitada ? aulasDaEtapa(etapaSolicitada, aulas) : aulas;
   const indiceAula = aulasDoCapitulo.indexOf(aula);
   const proxima = indiceAula >= 0 ? aulasDoCapitulo[indiceAula + 1] : undefined;
-  const consultaEtapa = etapaSolicitada ? 'etapa=' + etapaSolicitada.id : '';
+  const consultaEtapa = 'etapa=' + etapa.id;
   const linkTrilha = '/aprendendo?etapa=' + etapa.id + '#trilha-morar-etapa-titulo';
   const visiveis = aulas.filter(
     item =>
@@ -412,9 +416,17 @@ export default function Aprendendo() {
                   e cuidar da casa.
                 </p>
                 {assunto && continuar ? (
-                  <Link className='aprendendo-cta' data-gora-alvo='aula-inicio' to={'?aula=' + continuar.id}>
+                  <Link className='aprendendo-cta' data-gora-alvo='aula-inicio'
+                    to={'?etapa=' + etapaSugerida.id + '&aula=' + continuar.id}>
                     <BookOpen size={18} aria-hidden='true' />
                     <span>Abrir aula: {continuar.titulo}</span>
+                  </Link>
+                ) : assunto ? (
+                  <Link className='aprendendo-cta' data-gora-alvo='aula-inicio'
+                    to={'?etapa=' + etapaSugerida.id + '#trilha-morar-etapa-titulo'}
+                    onClick={() => guia?.concluirAprendizado()}>
+                    <BookOpen size={18} aria-hidden='true' />
+                    <span>Ver passo a passo: {etapaSugerida.titulo}</span>
                   </Link>
                 ) : (
                   <Link className='aprendendo-cta' to={linkTrilha}>

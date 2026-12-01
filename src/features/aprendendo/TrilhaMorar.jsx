@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowRight, BookOpen, Check } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import retratoGora from '../rotina/assets/robot.png';
+import { useGora } from '../onboarding/goraContext';
 import { aulasDaEtapa, trilhaMorar } from './capitulosMorar';
 import './trilhaMorar.css';
 
@@ -15,6 +16,7 @@ export default function TrilhaMorar({
   temResidencia,
 }) {
   const { hash, key } = useLocation();
+  const guia = useGora();
   const titulo = useRef(null);
   const indice = trilhaMorar.indexOf(etapa);
   const anterior = trilhaMorar[indice - 1];
@@ -59,7 +61,7 @@ export default function TrilhaMorar({
           aria-labelledby='trilha-morar-etapa-titulo'
           key={etapa.id}
         >
-          <h3 id={idTituloEtapa} ref={titulo} tabIndex={-1}>
+          <h3 id={idTituloEtapa} ref={titulo} tabIndex={-1} data-gora-alvo='trilha-morar-etapa-titulo'>
             {etapa.titulo}
           </h3>
           <div className='trilha-morar-gora'>
@@ -91,8 +93,8 @@ export default function TrilhaMorar({
                 </ul>
               ) : (
                 <p>
-                  As aulas desta etapa ainda não estão disponíveis. Você já pode
-                  começar pela prática abaixo.
+                  Ainda não há uma aula cadastrada para esta etapa. A GORA
+                  separou o passo a passo abaixo para você começar na prática.
                 </p>
               )}
             </div>
@@ -106,7 +108,13 @@ export default function TrilhaMorar({
                   {rota && (
                     <Link
                       to={rota}
-                      state={{ praticaMorar: { etapa: etapa.id, fala: texto } }}
+                      state={{ praticaMorar: {
+                        etapa: etapa.id,
+                        fala: texto,
+                        voltarRota: rota,
+                        voltarAcao: acao?.replace(/^(Abrir|Ver)\s+/, ''),
+                      } }}
+                      onClick={() => guia?.concluirPratica()}
                     >
                       {acao} <ArrowRight size={16} aria-hidden='true' />
                     </Link>
@@ -128,6 +136,19 @@ export default function TrilhaMorar({
               <Link className='trilha-morar-proxima' to={linkEtapa(proxima)}>
                 Próxima etapa <ArrowRight size={16} aria-hidden='true' />
               </Link>
+            )}
+            {!proxima && (
+              <div className='trilha-morar-conclusao'>
+                <img src={retratoGora} alt='' width='40' height='40' />
+                <div>
+                  <h4>Você já sabe por onde seguir</h4>
+                  <p>
+                    Volte a qualquer etapa quando precisar. Para organizar o que
+                    ainda falta, use sua lista em Minha jornada.
+                  </p>
+                  <Link to='/minhajornada'>Abrir Minha jornada</Link>
+                </div>
+              </div>
             )}
           </nav>
         </section>

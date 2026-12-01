@@ -33,6 +33,7 @@ export default function LayoutUsuario({
   const sessao = lerSessao();
   const usuarioAtivo = acessoLocal ? lerUsuarioMvpAtivo() : undefined;
   const { perfil, categorias, b } = useBancoMvp(usuarioAtivo);
+  const contaGora = sessao?.id ?? usuarioAtivo ?? perfil?.user_id;
   const momento = acessoLocal
     ? (usuarioAtivo ? perfil?.tipo : undefined)
     : perfil?.tipo ?? sessao?.momentoMoradia;
@@ -74,8 +75,8 @@ export default function LayoutUsuario({
       <ProvedorAvisosPerfilA>
         {destino && destino !== caminho
           ? <Navigate to={destino + search + hash} replace />
-          : <GoraGuia key={(sessao?.id ?? usuarioAtivo) + ':' + preparacao}
-              conta={sessao?.id ?? usuarioAtivo}
+          : <GoraGuia key={contaGora + ':' + preparacao}
+              conta={contaGora}
               preparacao={preparacao}
               categorias={Boolean(categorias?.length)}
               aulas={b.aula}

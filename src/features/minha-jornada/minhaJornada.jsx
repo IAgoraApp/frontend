@@ -73,6 +73,10 @@ export default function MinhaJornada() {
         await servidor.atualizar();
       } else atualizarGuia(usuario, etapa, acao, dados);
       setErro('');
+      if (acao === 'adicionar-item' && etapa?.id)
+        window.dispatchEvent(new CustomEvent('iagora:jornada-item-adicionado', {
+          detail: { etapaId: etapa.id },
+        }));
     } finally {
       setSalvando(false);
     }
@@ -381,6 +385,7 @@ export default function MinhaJornada() {
                     className='jornada-checklist-adicionar'
                     type='button'
                     aria-haspopup='dialog'
+                    data-gora-alvo='jornada-adicionar-item'
                     onClick={() => setEditor('item')}
                   >
                     <Plus size={17} aria-hidden='true' /> Adicionar item
