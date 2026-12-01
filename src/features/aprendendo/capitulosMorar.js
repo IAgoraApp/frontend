@@ -1,3 +1,9 @@
+export const etapasPorAssunto = {
+  basico: 'primeiro-passo',
+  essenciais: 'essenciais',
+  'sem-renda': 'dinheiro',
+};
+
 export const trilhaMorar = [
   {
     id: 'primeiro-passo',
@@ -6,8 +12,8 @@ export const trilhaMorar = [
     aulas: ['Planejando a mudança para morar sozinho'],
     pratica: [
       [
-        'Em Minha jornada, abra uma etapa para ver o checklist. Se estiver vazio, escolha Adicionar etapa e dê um nome, como Preparação.',
-        '/minhajornada',
+        'Na etapa Organize a mudança, toque em Adicionar item e anote algo que já pode resolver, como separar documentos.',
+        '/minhajornada?etapa=mudanca',
         'Abrir Minha jornada',
       ],
       [
@@ -28,7 +34,9 @@ export const trilhaMorar = [
     ],
     pratica: [
       [
-        'Mesmo sem renda, faça duas listas: o que se paga todo mês e o que se paga na mudança. Tente colocar três exemplos na primeira e dois na segunda.',
+        'Ainda não tem renda? Não invente valores. Em Faça as contas, toque em Adicionar item e anote um próximo passo possível, como organizar documentos ou pesquisar oportunidades. Volte a este orçamento quando tiver números reais.',
+        '/minhajornada?etapa=orcamento',
+        'Anotar um próximo passo',
       ],
       [
         'Se você já recebe algum valor, use Editar renda e Adicionar gasto para ver quanto sobra em um mês normal.',
@@ -36,7 +44,7 @@ export const trilhaMorar = [
         'Abrir Meu dinheiro',
       ],
       [
-        'Quando tiver um imóvel em vista, compare aluguel e demais gastos mensais no Meu plano.',
+        'Quando tiver um imóvel em vista, cadastre-o em Meu plano. É ali que você estima os gastos mensais; Custos previstos depende desse imóvel.',
         '/financas-b?visao=plano',
         'Abrir Meu plano',
       ],
@@ -86,8 +94,8 @@ export const trilhaMorar = [
     aulas: [],
     pratica: [
       [
-        'Abra uma etapa da mudança e use Adicionar item para montar a lista da primeira noite. Comece por roupa de cama, higiene, uma panela, prato e limpeza básica.',
-        '/minhajornada',
+        'Em Organize a mudança, toque em Adicionar item para montar a lista da primeira noite. Comece por roupa de cama, higiene, uma panela, prato e limpeza básica.',
+        '/minhajornada?etapa=mudanca',
         'Abrir Minha jornada',
       ],
       [

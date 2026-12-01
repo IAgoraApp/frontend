@@ -193,8 +193,13 @@
 }
 
 .gora-balao[data-no-topo='sim'] {
-  top: max(16px, env(safe-area-inset-top));
+  top: max(5.5rem, calc(env(safe-area-inset-top) + 5rem));
   bottom: auto;
+}
+
+.gora-balao {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
 }
 
 .gora-balao-topo,
@@ -208,6 +213,26 @@
   margin-bottom: 9px;
   font-size: .875rem;
   font-weight: 700;
+}
+
+.gora-conversa-fechar {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: auto;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--azul-titulo, #102a43);
+  cursor: pointer;
+}
+
+.gora-conversa-fechar:hover {
+  background: var(--azul-fundo);
+}
+
+.gora-conversa-fechar:focus-visible {
+  outline: 3px solid #27608e;
+  outline-offset: 2px;
 }
 
 .gora-balao .gora-acoes:not(:empty) {

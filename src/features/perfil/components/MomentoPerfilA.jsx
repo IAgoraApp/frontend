@@ -77,7 +77,8 @@ export default function MomentoPerfilA({ perfil }) {
             Seu momento de moradia
           </Titulo>
           <p>
-            Escolha a opção que combina com o que você quer organizar no I Agora.
+            Escolha o que combina com você hoje. Isso ajusta as orientações da
+            GORA e os atalhos da tela inicial; você pode mudar depois.
           </p>
         </header>
         <fieldset className='perfil-momento-opcoes'>

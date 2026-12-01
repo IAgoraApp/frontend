@@ -25,6 +25,29 @@ import NavegacaoMarketplace from './navegacaoMarketplace';
 import VoltarMarketplace from './voltarMarketplace';
 
 const chaveFavoritos = 'iagora:marketplace-a:favoritos:v1';
+const buscasRelacionadas = [
+  {
+    entrada: ['vazamento', 'vazando', 'cano', 'encanador', 'torneira'],
+    termos: ['reparo de torneira', 'manutencao', 'hidraulico', 'encanamento'],
+    sugestoes: ['reparo de torneira', 'manutenção hidráulica'],
+  },
+  {
+    entrada: ['faxina', 'diarista'],
+    termos: ['limpeza residencial', 'limpeza'],
+    sugestoes: ['limpeza residencial'],
+  },
+];
+
+function correspondenciasBusca(consulta) {
+  const normalizada = normalizarBusca(consulta);
+  const grupos = buscasRelacionadas.filter(grupo =>
+    grupo.entrada.some(termo => normalizada.includes(termo))
+  );
+  return {
+    termos: [...new Set(grupos.flatMap(grupo => grupo.termos))],
+    sugestoes: [...new Set(grupos.flatMap(grupo => grupo.sugestoes))],
+  };
+}
 
 export function FotoServico({ servico, destaque = false }) {
   const primeiro = Array.isArray(servico.fotos) ? servico.fotos[0] : undefined;
@@ -110,6 +133,8 @@ export default function CatalogoMarketplaceA({
       : '/marketplace';
   const categoria = params.get('categoria') ?? slug ?? '';
   const busca = params.get('busca') || '';
+  const relacionados = correspondenciasBusca(busca);
+  const termosBusca = [normalizarBusca(busca), ...relacionados.termos].filter(Boolean);
   const regiao = params.get('regiao') || '';
   const vitrineMvp = pathname === '/marketplace' && !busca && !categoria && !regiao && !params.has('todos');
   const porEmpresa = new Map(empresas.map(e => [e.id, e]));
@@ -134,11 +159,11 @@ export default function CatalogoMarketplaceA({
         perfil?.local_atendimento?.some(local =>
           normalizarBusca(local).includes(normalizarBusca(regiao))
         )) &&
-      normalizarBusca(
+      (!termosBusca.length || termosBusca.some(termo => normalizarBusca(
         [s.titulo, s.descricao, perfil?.nome, nomeCategoria(s.categoria)].join(
           ' '
         )
-      ).includes(normalizarBusca(busca))
+      ).includes(termo)))
     );
   });
 
@@ -282,6 +307,11 @@ export default function CatalogoMarketplaceA({
                   Buscar
                 </button>
               </form>
+              {relacionados.sugestoes.length > 0 && (
+                <p className='text-sm text-(--texto-apoio)' role='status'>
+                  Também vou procurar por {relacionados.sugestoes.join(' e ')}.
+                </p>
+              )}
               {(busca || regiao || categoria) && (
                 <Link className='mvp-link mercado-a-limpar' to={rotaCatalogo}>
                   Limpar filtros
@@ -416,8 +446,13 @@ export default function CatalogoMarketplaceA({
                 <VazioMvp>
                   {ehFavoritos && !favoritos.size
                     ? 'Use o coração de um serviço para salvá-lo aqui.'
-                    : 'Nenhum serviço disponível para esta seleção.'}
+                    : 'Nenhum anúncio ativo corresponde a esta busca. Tente outra palavra ou região.'}
                 </VazioMvp>
+                {!ehFavoritos && (busca || regiao || categoria) && (
+                  <Link className='mvp-link mt-3 inline-flex min-h-11 items-center' to={rotaCatalogo}>
+                    Limpar filtros e ver todos os serviços
+                  </Link>
+                )}
               </div>
             )}
             {vitrineMvp && resultados.length > exibidos.length && (
