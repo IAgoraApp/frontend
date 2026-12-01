@@ -9,6 +9,7 @@ export default function LayoutAplicacao({
   classe = '',
   propriedadesCabecalho,
   referencia,
+  orientacao,
 }) {
   const hoverMenu = useState(false);
   const [sobreMenu, setSobreMenu] = hoverMenu;
@@ -37,6 +38,7 @@ export default function LayoutAplicacao({
       onPointerLeave={() => setSobreMenu(false)}
     >
       <Cabecalho {...propriedadesCabecalho} variante={varianteCabecalho} />
+      {orientacao}
       <HoverMenuLateral.Provider value={hoverMenu}>
         {children ?? <Outlet />}
       </HoverMenuLateral.Provider>
