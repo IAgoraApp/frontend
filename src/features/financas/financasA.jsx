@@ -15,6 +15,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { dataCurta, hoje, moeda, useBancoMvp } from '../../app/dados/bancoMvp';
 import LayoutCasa from '../../app/layouts/casaLayout';
 import { MenuLateralCasa } from '../../app/layouts/components/casaNavigation';
+import MenuFinancasMudanca from '../financas-B/MenuFinancasMudanca';
 import { Container, Titulo } from '../../shared/ui';
 import { EditorMvp } from '../../shared/ui/mvp';
 import { calcularTotais, formatarMoeda } from './content';
@@ -337,6 +338,13 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
   const { atualizarFinancas } = useFinancas();
   const { b, perfil, transacoes } = useBancoMvp(usuario);
   const [params, setParams] = useSearchParams();
+  const emPreparacao = rota !== '/financas';
+  const contextoImovel = emPreparacao
+    ? Object.fromEntries(
+        ['plano', 'imovel'].filter(chave => params.has(chave)).map(chave => [chave, params.get(chave)])
+      )
+    : {};
+  const consulta = valores => '?' + new URLSearchParams({ ...contextoImovel, ...valores });
   const chaveContaAtiva = 'iagora:financas:conta-ativa:' + perfil.user_id;
   const [contaAtivaId, setContaAtivaId] = useState(() => {
     try {
@@ -426,7 +434,7 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
   function fecharRegistro() {
     if (!criarRegistro && !params.has('lancamento') && !params.has('conta'))
       return;
-    setParams({ visao }, { replace: true });
+    setParams({ ...contextoImovel, visao }, { replace: true });
   }
 
   const lancamentosFiltrados = registros.filter(
@@ -444,19 +452,22 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
   return (
     <LayoutCasa
       secao={visao}
-      navegacao={
+      navegacao={!emPreparacao ? (
         <MenuLateralCasa
           titulo='Finanças'
           IconeTitulo={Wallet}
           rotulo='Navegação de finanças'
-          secoes={rota === '/financas' ? secoesFinancas : [
-            ...secoesFinancas.filter(secao => secao.rota === '/financas').map(secao => ({ ...secao, rota })),
-            { rota: '/financas-b', nome: 'Planejamento da mudança', Icone: Wallet, visaoDireta: 'plano', links: [] },
-          ]}
+          secoes={secoesFinancas}
           pathname={rota}
           visao={visao}
         />
-      }
+      ) : (
+        <MenuFinancasMudanca
+          pathname={rota}
+          visao={visao}
+          parametros={contextoImovel}
+        />
+      )}
     >
       <main
         lang='pt-BR'
@@ -478,13 +489,13 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
                 como='h1'
                 classe='text-3xl leading-tight font-bold tracking-[-0.02em] sm:text-4xl'
               >
-                {titulo}
+                {emPreparacao && visao === 'metas' ? 'Metas de economia' : titulo}
               </Titulo>
               <div className='flex flex-wrap items-center gap-2'>
                 {['geral', 'lancamentos', 'orcamentos'].includes(visao) &&
                   mesCampo(mes, setMes)}
                 <Link
-                  to={`?visao=${visaoAcao}&novo=${tipoNovo}`}
+                  to={consulta({ visao: visaoAcao, novo: tipoNovo })}
                   className='inline-flex min-h-11 items-center gap-2 rounded-full bg-(--laranja-principal) px-4 py-2 text-sm font-bold text-white hover:bg-[#c43300]'
                 >
                   <Plus size={17} aria-hidden='true' /> {rotuloNovo}
@@ -603,7 +614,7 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
                           </button>
                         ) : (
                           <Link
-                            to='?visao=lancamentos'
+                            to={consulta({ visao: 'lancamentos' })}
                             className='inline-flex min-h-10 items-center gap-1 text-sm font-bold text-[#a52f08] hover:underline'
                           >
                             Ver todos{' '}
@@ -638,6 +649,7 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
                           categorias={categoriasGrafico}
                           aoAbrir={item =>
                             setParams({
+                              ...contextoImovel,
                               visao: 'lancamentos',
                               lancamento: item.id,
                             })
@@ -652,7 +664,7 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
                     classe='[&>div:first-child]:mb-2'
                     acao={
                       <Link
-                        to='?visao=contas'
+                        to={consulta({ visao: 'contas' })}
                         className='inline-flex min-h-10 items-center gap-1 text-sm font-bold text-[#a52f08] hover:underline'
                       >
                         Minhas contas{' '}
@@ -665,7 +677,7 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
                         {contas.map(conta => (
                           <li key={conta.id}>
                             <Link
-                              to={'?visao=contas&conta=' + conta.id}
+                              to={consulta({ visao: 'contas', conta: conta.id })}
                               className='flex h-full items-center gap-3 rounded-xl bg-(--azul-fundo) px-3 py-2.5 hover:bg-[#e8eff5]'
                             >
                               <span className='grid size-9 shrink-0 place-items-center rounded-full bg-white'>

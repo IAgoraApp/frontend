@@ -121,12 +121,12 @@ export default function MeuDinheiro({
           <img className='dinheiro-balanco-arte' src={arteReserva} alt='' />
           <p>Saldo após a mudança</p>
           <strong>
-            {rendaInformada && resumo.temPlano
+            {rendaInformada && resumo.temEstimativaMensal
               ? moeda(resumo.depois)
               : 'A estimar'}
           </strong>
-          {!resumo.temPlano && (
-            <span>Preencha os gastos em Meu plano para comparar.</span>
+          {!resumo.temEstimativaMensal && (
+            <span>Estime os gastos mensais da nova casa em Meu plano para comparar.</span>
           )}
           <Link to={rotaPlano}>
             Abrir Meu plano

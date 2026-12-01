@@ -8,6 +8,7 @@ import retratoGora from '../rotina/assets/robot.png';
 import './goraGuia.css';
 
 const rotaDinheiro = '/financas-b?visao=dinheiro';
+const rotaPlano = '/financas-b?visao=plano';
 const rotaTarefas = '/rotina?visao=lista';
 const rotaCategorias = '/rotina?visao=categorias';
 const caminhosPorPasso = {
@@ -83,7 +84,7 @@ function rotaObrigatoria(passo, preparacao, { pathname, search, state }) {
         ? null
         : rotaAulas + '?etapa=' + etapa + '#trilha-morar-etapa-titulo';
     }
-    return pathname === '/financas-b' && visao === 'dinheiro' ? null : rotaDinheiro;
+    return null;
   }
   if (passo === 'categoria') {
     return pathname === '/rotina' && visao === 'categorias' ? null : rotaCategorias;
@@ -147,7 +148,7 @@ function planoDoGuia(passo, preparacao, categorias, aulas, { pathname, search })
   if (passo === 'gasto') return {
     numero: 2,
     titulo: 'Anote sua primeira despesa',
-    fala: 'Use Adicionar gasto. Pode ser uma conta que você já paga, como a internet.',
+    fala: 'Você já paga alguma conta, como internet? Use Adicionar gasto para anotar quanto paga por mês.',
     alvo: noDinheiro ? 'gasto' : null,
     rota: rotaDinheiro,
     acao: 'Abrir Meu dinheiro',
@@ -171,10 +172,10 @@ function planoDoGuia(passo, preparacao, categorias, aulas, { pathname, search })
   return {
     titulo: preparacao ? 'Seu primeiro balanço está pronto!' : 'Sua primeira tarefa está na lista!',
     fala: preparacao
-      ? 'Veja quanto sobra em Saldo hoje. Na trilha, eu te mostro como usar esse valor para se preparar para a mudança.'
+      ? 'Veja quanto sobra em Saldo hoje. Em Meu plano, você pode estimar aluguel, luz e outras contas da casa.'
       : 'Abra a lista sempre que quiser ver o que falta fazer. Você também encontra suas tarefas na agenda.',
-    proximaRota: preparacao ? rotaTrilha : undefined,
-    proximaAcao: preparacao ? 'Continuar na trilha' : undefined,
+    proximaRota: preparacao ? rotaPlano + (params.get('imovel') ? '&imovel=' + encodeURIComponent(params.get('imovel')) : '') : undefined,
+    proximaAcao: preparacao ? 'Estimar gastos da nova casa' : undefined,
   };
 }
 
@@ -240,7 +241,7 @@ function useAlvoVisivel(nome, ativo) {
   return ativo && medida?.nome === nome && medida?.key === key ? medida : null;
 }
 
-function BalaoGora({ plano, encerrar, conversar, semRenda }) {
+function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos }) {
   const medida = useAlvoVisivel(plano.alvo, true);
   if (medida?.formulario) return null;
   const retangulo = medida?.retangulo;
@@ -279,6 +280,7 @@ function BalaoGora({ plano, encerrar, conversar, semRenda }) {
                 </Link>
               : null}
           {semRenda && <button className='gora-opcao' type='button' onClick={semRenda}>Ainda não tenho renda</button>}
+          {semGastos && <button className='gora-opcao' type='button' onClick={semGastos}>Ainda não tenho gastos</button>}
           {conversar && <button className='gora-opcao' type='button' onClick={conversar}>Mudar de assunto</button>}
         </div>
       </aside>
@@ -290,7 +292,7 @@ function BalaoGora({ plano, encerrar, conversar, semRenda }) {
 function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
   const [recolhido, setRecolhido] = useState(false);
   const [concluida, setConcluida] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const etapaChecklist = etapa === 'dinheiro' ? 'orcamento'
     : ['primeiro-passo', 'essenciais'].includes(etapa) ? 'mudanca' : null;
   useEffect(() => {
@@ -301,9 +303,10 @@ function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
     window.addEventListener('iagora:jornada-item-adicionado', concluirPratica);
     return () => window.removeEventListener('iagora:jornada-item-adicionado', concluirPratica);
   }, [etapaChecklist]);
-  const alvoAdicionar = pathname === '/minhajornada' && voltarRota?.includes('?etapa=')
+  const noDestino = voltarRota === pathname + search;
+  const alvoAdicionar = pathname === '/minhajornada' && noDestino && etapaChecklist
     ? 'jornada-adicionar-item' : null;
-  const medida = useAlvoVisivel(alvoAdicionar, Boolean(alvoAdicionar) && !concluida);
+  const medida = useAlvoVisivel(alvoAdicionar, Boolean(alvoAdicionar) && !concluida && !recolhido);
   const retangulo = medida?.retangulo;
   const [esquerda, topo, direita, fundo] = retangulo ?? [];
   const conteudoDica = <div className='gora-pratica-dica' id='gora-pratica-fala' hidden={recolhido}>
@@ -319,7 +322,7 @@ function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
     <Link className='gora-primario' to={rotaAulas + '?etapa=' + etapa + '#trilha-morar-etapa-titulo'}>
       Voltar à trilha
     </Link>
-    {voltarRota && !concluida && <Link className='gora-opcao' to={voltarRota}>
+    {voltarRota && !noDestino && !concluida && <Link className='gora-opcao' to={voltarRota}>
       Continuar em {voltarAcao || 'Minha jornada'}
     </Link>}
     <button type='button' className='gora-opcao' aria-controls='gora-pratica-fala'
@@ -327,21 +330,23 @@ function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
       {recolhido ? 'Mostrar dica da GORA' : 'Recolher dica'}
     </button>
   </div>;
-  return (
-    <>
-      {retangulo && !medida?.formulario && <div className='gora-camada' aria-hidden='true'>
-        <div className='gora-spotlight'
+  if (retangulo && !medida?.formulario) {
+    return createPortal(
+      <div className='gora-camada'>
+        <div className='gora-spotlight' aria-hidden='true'
           style={{ left: esquerda, top: topo, width: direita - esquerda, height: fundo - topo }}>
           <span className='gora-seta'><MousePointer2 size={20} fill='currentColor' /></span>
         </div>
-      </div>}
-      {retangulo && !medida?.formulario
-        ? <aside className='gora-balao' data-no-topo={fundo > medida.altura * 0.57 ? 'sim' : undefined}
-            aria-label='Orientação da GORA'>{conteudoDica}{acoes}</aside>
-        : <aside className='gora-pratica' aria-label='Prática com a GORA'>
-            {conteudoDica}{acoes}
-          </aside>}
-    </>
+        <aside className='gora-balao' data-no-topo={fundo > medida.altura * 0.57 ? 'sim' : undefined}
+          aria-label='Orientação da GORA'>{conteudoDica}{acoes}</aside>
+      </div>,
+      document.body,
+    );
+  }
+  return (
+    <aside className='gora-pratica' aria-label='Prática com a GORA'>
+      {conteudoDica}{acoes}
+    </aside>
   );
 }
 
@@ -425,6 +430,9 @@ export default function GoraGuia({ conta, preparacao, categorias, aulas = [], ch
   }
   const inicialDoPerfil = preparacao ? 'renda' : categorias ? 'tarefa' : 'categoria';
   const ativo = passo !== 'concluido';
+  const passoFinanceiro = preparacao && ['renda', 'gasto', 'fim'].includes(passo);
+  const noDinheiro = pathname === '/financas-b' &&
+    new URLSearchParams(localizacao.search).get('visao') === 'dinheiro';
   const encerrar = () => atualizar('concluido');
   const areaInicial = ativo && passo === 'menu' && naHome ? {
     item: preparacao ? '/financas-b' : '/rotina',
@@ -464,11 +472,13 @@ export default function GoraGuia({ conta, preparacao, categorias, aulas = [], ch
       {passo === 'conversa' || passo === 'ajuda'
         ? <ConversaGora escolher={atualizar} fechar={encerrar} preparacao={preparacao}
             categorias={categorias} podeFechar={passo === 'ajuda'} /> :
-        emPratica ? null :
+        emPratica ? null : passoFinanceiro && !noDinheiro
+          ? <Link className='gora-voltar-conversa' to={rotaDinheiro}>Continuar com a GORA</Link> :
         ativo ? <BalaoGora plano={planoDoGuia(passo, preparacao, categorias, aulas, localizacao)}
           encerrar={encerrar}
           conversar={preparacao ? () => atualizar('conversa') : null}
-          semRenda={preparacao && passo === 'renda' ? () => atualizar('sem-renda') : null} /> :
+          semRenda={preparacao && passo === 'renda' ? () => atualizar('sem-renda') : null}
+          semGastos={preparacao && passo === 'gasto' ? () => atualizar('fim') : null} /> :
         <button type='button' className='gora-voltar-conversa'
           aria-label='Abrir ajuda da GORA' onClick={() => atualizar('ajuda')}>
           Conversar com a GORA
