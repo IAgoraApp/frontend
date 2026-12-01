@@ -1,6 +1,7 @@
 import { acessoLocal } from '../../app/dados/acessoLocal';
 import { dataCurta, hoje, moeda } from '../../app/dados/bancoMvp';
 import { salvarImovel } from '../encontrar-casa/imovelDados';
+import { linkOrcamento, rotaImoveis } from '../preparacao/rotasMudanca';
 import {
   alterarDinheiro,
   categoriasGasto,
@@ -124,7 +125,7 @@ function imoveis(texto, _, usuario) {
   });
   return {
     texto: 'Imóvel “' + titulo + '” cadastrado.',
-    rota: '/encontrar-casa?imovel=' + id,
+    rota: rotaImoveis + '?imovel=' + id,
   };
 }
 
@@ -213,7 +214,7 @@ function metas(texto, _, usuario) {
         ? ' para ' + dataCurta(data)
         : ' com ' + moeda(aporte) + ' por mês') +
       '.',
-    rota: '/financas-b?visao=metas&meta=' + id,
+    rota: linkOrcamento('metas') + '&meta=' + id,
   };
 }
 

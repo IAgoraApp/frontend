@@ -19,6 +19,7 @@ import {
 import CartoesEtapas from './CartoesEtapas';
 import { DialogoCasa } from '../casa/components/casaUi';
 import LayoutPreparacao from '../preparacao/LayoutPreparacao';
+import { rotaImoveis } from '../preparacao/rotasMudanca';
 import { EditorMvp } from '../../shared/ui/mvp';
 import { atualizarGuia } from './jornadaDados';
 import { modelo } from '../preparacao/modelo';
@@ -137,7 +138,7 @@ export default function MinhaJornada() {
     <LayoutPreparacao
       titulo='Minha jornada'
       acao={
-        ativa && (
+        ativa ? (
           <button
             className='jornada-guia-voltar'
             type='button'
@@ -145,13 +146,17 @@ export default function MinhaJornada() {
           >
             <ArrowLeft size={17} aria-hidden='true' /> Voltar às etapas
           </button>
+        ) : (
+          <Link className='moradia-link inline-flex min-h-11 items-center gap-2' to={rotaImoveis}>
+            Imóveis desejados <ChevronRight size={17} aria-hidden='true' />
+          </Link>
         )
       }
       chaveSecao={ativa?.id ?? 'guia-mudanca'}
       descricao={
         ativa
           ? undefined
-          : 'Da escolha do imóvel aos primeiros dias na casa, siga os checklists no seu ritmo.'
+          : 'Siga os checklists no seu ritmo. Quando tiver um imóvel em vista, você pode salvar a opção e estimar os custos aqui na jornada.'
       }
     >
       <div

@@ -180,9 +180,9 @@ export const catalogoIndicePlataforma = [
     itens: [
       { nome: 'Início Consumidor B', rota: '/home-b' },
       { nome: 'Minha jornada', rota: '/minhajornada' },
-      { nome: 'Planejamento financeiro', rota: '/planejamento' },
+      { nome: 'Orçamento do imóvel', rota: '/minhajornada/orcamento' },
       { nome: 'Aprendendo a morar', rota: '/aprendendo' },
-      { nome: 'Encontrar casa', rota: '/encontrar-casa' },
+      { nome: 'Imóveis desejados', rota: '/minhajornada/imoveis' },
       { nome: 'Perfil Consumidor B', rota: '/perfil-b' },
     ],
   },

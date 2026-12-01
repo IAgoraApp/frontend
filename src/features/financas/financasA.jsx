@@ -465,7 +465,6 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
         <MenuFinancasMudanca
           pathname={rota}
           visao={visao}
-          parametros={contextoImovel}
         />
       )}
     >

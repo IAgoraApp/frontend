@@ -1,7 +1,5 @@
 import { Link } from 'react-router-dom';
 import { hoje, moeda } from '../../../app/dados/bancoMvp';
-import { listar } from '../../preparacao/modelo';
-import { resumirOrcamento } from '../../financas-B/dinheiroDados';
 import { Titulo } from '../../../shared/ui/index';
 
 import { imagemMinhaCasa as fotoCasa } from '../../casa/imagemMinhaCasa';
@@ -37,28 +35,12 @@ export function ResumoPlataforma({ banco, preparacao = false }) {
     .filter(conta => conta.vencimento)
     .sort((a, b) => a.vencimento.localeCompare(b.vencimento))[0];
   const usuario = perfil?.user_id;
-  const imovel = preparacao
-    ? listar(b, 'casa_desejada', usuario)[0]
-    : undefined;
-  const resumo = preparacao ? resumirOrcamento(b, usuario, imovel) : undefined;
-  const totalDoUsuario = colecao =>
-    b[colecao].filter(item => item.user_id === usuario).length;
   const casaCards = preparacao
     ? [
         [
-          fotoCasa,
-          'Imóveis desejados',
-          quantidade(
-            totalDoUsuario('casa_desejada'),
-            'imóvel cadastrado',
-            'imóveis cadastrados'
-          ),
-          '/encontrar-casa',
-        ],
-        [
           fotoLimpeza,
           'Minha jornada',
-          'Etapas e checklists da mudança',
+          'Checklists, imóveis e custos da mudança',
           '/minhajornada',
         ],
         [
@@ -124,16 +106,8 @@ export function ResumoPlataforma({ banco, preparacao = false }) {
           </Titulo>
           {preparacao ? (
             <>
-              <p className='inicio-financas-valor'>
-                {resumo.temCustoInicial
-                  ? moeda(resumo.custosIniciais)
-                  : 'Custos da mudança'}
-              </p>
-              <p>
-                {resumo.temCustoInicial
-                  ? 'Gastos iniciais registrados no seu plano'
-                  : 'Cadastre os gastos iniciais para estimar quanto precisa guardar.'}
-              </p>
+              <p className='inicio-financas-valor'>Entradas e saídas</p>
+              <p>Veja o resumo do mês e acompanhe seus lançamentos.</p>
             </>
           ) : (
             <>
@@ -155,12 +129,7 @@ export function ResumoPlataforma({ banco, preparacao = false }) {
           )}
           <Link
             className='inicio-resumo-link'
-            to={
-              preparacao
-                ? '/financas-b?visao=custos' +
-                  (imovel ? '&imovel=' + imovel.id : '')
-                : '/financas'
-            }
+            to={preparacao ? '/financas-b' : '/financas'}
           >
             Ver minhas finanças
           </Link>

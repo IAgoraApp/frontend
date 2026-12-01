@@ -1,7 +1,7 @@
 import { useDadosServidor } from '../../app/dados/contextoServidor';
 import { salvarCusto, salvarPlano, salvarSituacaoFinanceira } from './planejamentoApi';
 import { useState } from 'react';
-import { Pencil, Plus } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
 import { useBancoMvp } from '../../app/dados/bancoMvp';
@@ -12,7 +12,8 @@ import { BotaoCasa, CartaoCasa, DialogoCasa } from '../casa/components/casaUi';
 import { listar, modelo } from '../preparacao/modelo';
 import MeuPlano from './components/MeuPlano';
 import MenuFinancasMudanca from './MenuFinancasMudanca';
-import EditorImovel from '../encontrar-casa/EditorImovel';
+import MenuPreparacao from '../preparacao/MenuPreparacao';
+import { linkOrcamento, rotaImoveis } from '../preparacao/rotasMudanca';
 import MeuDinheiro from './components/MeuDinheiro';
 import CustosIniciais from './components/CustosIniciais';
 import MetasMudanca from './components/MetasMudanca';
@@ -36,7 +37,6 @@ import {
 } from './moradiaDados';
 import './financasB.css';
 
-const rota = '/financas-b';
 const camposSituacaoFinanceira = [
   {
     nome: 'renda',
@@ -58,73 +58,41 @@ const camposSituacaoFinanceira = [
   },
 ];
 
-export default function Planejamento() {
+const secoesOrcamento = [
+  ['plano', 'Gastos mensais'],
+  ['custos', 'Custos da mudança'],
+  ['metas', 'Metas da mudança'],
+];
+
+export default function Planejamento({ naJornada = false }) {
   const servidor = useDadosServidor();
   const { b, perfil } = useBancoMvp();
   const usuario = perfil?.user_id;
   const [params, setParams] = useSearchParams();
   const [editor, setEditor] = useState(null);
-  const [adicionandoImovel, setAdicionandoImovel] = useState(false);
   const [editarSituacao, setEditarSituacao] = useState(false);
   const [excluir, setExcluir] = useState(false);
   const [erro, setErro] = useState('');
   const notificar = useAvisoPerfilA();
-  const planos = listar(b, 'plano_moradia', usuario);
   const idPlano = Number(
     params.get('plano') ??
       (params.get('entidade') === 'plano_moradia' ? params.get('id') : null)
   );
-  const visao = ['custos', 'dinheiro', 'metas'].includes(params.get('visao'))
-    ? params.get('visao')
-    : 'plano';
-  const imoveis = listar(b, 'casa_desejada', usuario);
-  const planoReferencia =
-    planos.find(item => item.id === idPlano) ??
-    (visao === 'custos' && !params.has('imovel')
-      ? (planos.find(item => item.status === 'ativo') ?? planos[0])
-      : undefined);
-  const imovel =
-    imoveis.find(item => item.id === Number(params.get('imovel'))) ??
-    imoveis.find(
-      item =>
-        planoDoImovel(b, usuario, item.id)?.id === planoReferencia?.id &&
-        planoReferencia != null
-    ) ??
-    imoveis[0];
-  const visaoDinheiro = visao === 'dinheiro' || visao === 'metas';
-  const usaImovel = visao === 'plano' || visaoDinheiro || params.has('imovel');
-  const referenciaDoImovel = planoDeReferencia(b, usuario, imovel);
-  const planoSelecionado = planos.find(
-    item =>
-      item.id === idPlano &&
-      !imoveis.some(
-        opcao =>
-          opcao.id !== imovel?.id &&
-          planoDoImovel(b, usuario, opcao.id)?.id === item.id
-      )
-  );
-  const plano = usaImovel
-    ? visaoDinheiro || visao === 'custos'
-      ? (planoSelecionado ?? referenciaDoImovel)
-      : referenciaDoImovel
-    : (planos.find(item => item.id === idPlano) ??
-      planos.find(item => item.status === 'ativo') ??
-      planos[0]);
+  const visaoSolicitada = params.get('visao');
+  const visao = naJornada ? (['custos', 'metas'].includes(visaoSolicitada)
+    ? visaoSolicitada : 'plano') : 'dinheiro';
+  const imoveis = naJornada ? listar(b, 'casa_desejada', usuario) : [];
+  const imovel = params.has('imovel')
+    ? imoveis.find(item => item.id === Number(params.get('imovel')))
+    : imoveis.find(item => planoDoImovel(b, usuario, item.id)?.id === idPlano) ?? imoveis[0];
+  const plano = imovel ? planoDeReferencia(b, usuario, imovel) : null;
   const custos = plano ? listar(b, 'custo_moradia', usuario, plano.id) : [];
   const dadosDinheiro = lerMeuDinheiro(b, usuario);
-  const planoMudanca = plano ?? planoSelecionado ?? referenciaDoImovel;
-  const resumoDinheiro = resumirOrcamento(b, usuario, imovel, planoMudanca);
+  const resumoDinheiro = resumirOrcamento(b, usuario, imovel, plano ?? null);
   const { renda, reserva } = resumoDinheiro;
   const dataMudanca = lerPrevisaoMudanca(b, usuario);
-  const rotaMeuPlano = rota + (imovel ? '?imovel=' + imovel.id : '');
-  const rotaCustosMeta =
-    rota +
-    '?' +
-    new URLSearchParams({
-      visao: 'custos',
-      ...(planoMudanca && { plano: planoMudanca.id }),
-      ...(imovel && plano === planoMudanca && { imovel: imovel.id }),
-    });
+  const rotaMeuPlano = linkOrcamento('plano', imovel?.id);
+  const rotaCustosMeta = linkOrcamento('custos', imovel?.id);
   const guia = useGora();
 
   async function salvarSituacao(valores) {
@@ -150,64 +118,33 @@ export default function Planejamento() {
     if (valorRenda !== null) guia?.concluirPasso('renda');
   }
 
-  function abrirEditor(
-    entidade,
-    registro,
-    pai,
-    tipo,
-    imovelId,
-    categoria,
-    grupo
-  ) {
-    setEditor({ entidade, registro, pai, tipo, imovelId, categoria, grupo });
+  function abrirEditor(grupo, registro = null) {
+    setEditor({ registro, grupo });
     setExcluir(false);
     setErro('');
   }
 
   async function salvar(valores) {
-    const { entidade, registro, pai, imovelId } = editor;
-    let id;
+    const { registro } = editor;
+    const imovelId = imovel.id;
     if (servidor) {
-      if (entidade === 'plano_moradia') {
-        id = await salvarPlano(registro?.id, valores, imovelId, registro?.status);
-      } else {
-        const idPlano = pai ?? await salvarPlano(null, {
-          nome: imovel.titulo, renda_mensal: 0, reserva_atual: 0,
-        }, imovelId);
-        await salvarCusto(idPlano, registro?.id, valores);
-      }
+      const idPlano = plano?.id ?? await salvarPlano(null, {
+        nome: imovel.titulo, renda_mensal: 0, reserva_atual: 0,
+      }, imovelId);
+      await salvarCusto(idPlano, registro?.id, valores);
       await servidor.atualizar();
-    } else id = editarMoradia(
+    } else editarMoradia(
       usuario,
-      entidade,
-      pai,
+      'custo_moradia',
+      plano?.id,
       registro,
       valores,
-      imovelId
+      plano ? undefined : imovelId
     );
-    if (entidade === 'plano_moradia') {
-      setParams(
-        id
-          ? { plano: id, visao, ...(imovelId && { imovel: imovelId }) }
-          : { visao: 'plano', ...(imovelId && { imovel: imovelId }) }
-      );
-    } else if (entidade === 'custo_moradia' && imovelId && !pai) {
-      setParams({ visao: 'custos', imovel: imovelId });
-    }
     notificar(valores ? 'Alterações salvas.' : 'Registro excluído.');
   }
 
-  const config = editor && modelo[editor.entidade];
-  const adicionarInicial = grupo =>
-    abrirEditor(
-      'custo_moradia',
-      null,
-      plano?.id,
-      'inicial',
-      plano ? undefined : imovel?.id,
-      grupo.categoria,
-      grupo
-    );
+  const config = modelo.custo_moradia;
 
   const imovelDoPlano = plano
     ? b.vinculos_planos_imoveis?.find(
@@ -221,18 +158,7 @@ export default function Planejamento() {
   return (
     <LayoutCasa
       secao={visao === 'metas' ? visao + (params.get('meta') ?? '') : visao}
-      navegacao={
-        <MenuFinancasMudanca
-          visao={visao}
-          parametros={{
-            ...((plano ?? planoMudanca) && {
-              plano: (plano ?? planoMudanca).id,
-            }),
-            ...((usaImovel || planoReferencia) &&
-              imovel && { imovel: imovel.id }),
-          }}
-        />
-      }
+      navegacao={naJornada ? <MenuPreparacao /> : <MenuFinancasMudanca visao={visao} />}
     >
       <main
         data-visao={visao}
@@ -246,9 +172,9 @@ export default function Planejamento() {
                 classe='text-3xl leading-tight font-bold tracking-[-0.02em] sm:text-4xl'
               >
                 {{
-                  plano: 'Meu plano',
+                  plano: 'Orçamento do imóvel',
                   dinheiro: 'Meu dinheiro',
-                  custos: 'Custos previstos',
+                  custos: 'Custos da mudança',
                   metas: 'Metas da mudança',
                 }[visao] ?? 'Planejamento de moradia'}
               </Titulo>
@@ -257,14 +183,14 @@ export default function Planejamento() {
                   plano:
                     'Organize quanto você pretende gastar por mês em cada imóvel.',
                   dinheiro:
-                    'Acompanhe seus gastos de hoje e veja como a mudança afeta seu saldo.',
+                    'Anote sua renda e os gastos que você já paga todo mês.',
                   custos: 'Organize os gastos de entrada para cada imóvel.',
                   metas:
                     'Escolha um valor ou use a estimativa da mudança para planejar quanto guardar.',
                 }[visao] ?? 'Estime o custo de viver por conta própria.'}
               </p>
             </div>
-            {visaoDinheiro && imoveis.length > 1 && (
+            {naJornada && visao === 'metas' && imoveis.length > 1 && (
               <label className='dinheiro-imovel'>
                 Imóvel de referência
                 <select
@@ -285,22 +211,27 @@ export default function Planejamento() {
                 </select>
               </label>
             )}
-            {visao !== 'plano' && !usaImovel && (
-              <BotaoCasa
-                type='button'
-                onClick={() => abrirEditor('plano_moradia')}
-              >
-                <Plus size={17} /> Novo plano
-              </BotaoCasa>
-            )}
           </header>
+          {naJornada && (
+            <nav className='flex flex-wrap items-center gap-2' aria-label='Orçamento da mudança'>
+              <Link className='moradia-link px-2 py-2' to={imovel ? rotaImoveis + '?imovel=' + imovel.id : rotaImoveis}>
+                Voltar aos imóveis
+              </Link>
+              {secoesOrcamento.map(([id, rotulo]) => (
+                <Link key={id} aria-current={visao === id ? 'page' : undefined}
+                  className='rounded-full border border-(--borda-suave) bg-white px-4 py-2 text-sm font-bold aria-[current=page]:border-(--azul-titulo) aria-[current=page]:bg-(--azul-titulo) aria-[current=page]:text-white'
+                  to={linkOrcamento(id, imovel?.id)}>
+                  {rotulo}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           {visao === 'dinheiro' ? (
             <MeuDinheiro
               usuario={usuario}
               dados={dadosDinheiro}
               resumo={resumoDinheiro}
-              rotaPlano={rotaMeuPlano}
               editarSituacao={() => setEditarSituacao(true)}
             />
           ) : visao === 'metas' ? (
@@ -324,56 +255,28 @@ export default function Planejamento() {
               custos={custos}
               plano={plano}
               selecionar={opcao => setParams({ imovel: opcao.id })}
-              adicionarImovel={() => setAdicionandoImovel(true)}
-              rotaDinheiro={
-                rota +
-                '?visao=dinheiro' +
-                (imovel ? '&imovel=' + imovel.id : '')
-              }
+              rotaDinheiro='/financas-b?visao=dinheiro'
             />
-          ) : !plano && !(visao === 'custos' && imovel) ? (
-            <CartaoCasa titulo='Monte o orçamento do imóvel'>
+          ) : !imovel ? (
+            <CartaoCasa titulo='Escolha um imóvel para estimar os custos'>
               <p className='text-sm text-(--texto-apoio)'>
-                Primeiro, cadastre um imóvel em Meu plano e estime os gastos
-                mensais. Depois, volte aqui para anotar custos da mudança,
-                como caução e frete.
+                Em Minha jornada, adicione um imóvel que você está considerando.
+                Depois volte aqui para estimar gastos como caução e frete.
               </p>
               <Link
                 className='moradia-link mt-2 inline-block'
-                to={rota + (imovel ? '?imovel=' + imovel.id : '')}
+                to={rotaImoveis}
               >
-                Abrir Meu plano
+                Abrir imóveis desejados
               </Link>
             </CartaoCasa>
           ) : (
             <>
               {plano && (
                 <div className='moradia-seletor'>
-                  <label>
-                    <span>Plano de moradia</span>
-                    <select
-                      value={plano.id}
-                      onChange={evento =>
-                        setParams({
-                          visao,
-                          plano: evento.target.value,
-                          ...(usaImovel &&
-                            imovel &&
-                            evento.target.value === String(plano.id) && {
-                              imovel: imovel.id,
-                            }),
-                        })
-                      }
-                    >
-                      {planos.map(item => (
-                        <option key={item.id} value={item.id}>
-                          {item.nome}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <strong>{imovel.titulo}</strong>
                   <BotaoCasa secundario como={Link} to={rotaMeuPlano}>
-                    <Pencil size={15} aria-hidden='true' /> Editar plano
+                    <Pencil size={15} aria-hidden='true' /> Editar gastos mensais
                   </BotaoCasa>
                 </div>
               )}
@@ -385,34 +288,14 @@ export default function Planejamento() {
                   banco={b}
                   usuario={usuario}
                   escopo={escopoCustos}
-                  adicionar={adicionarInicial}
-                  editar={(item, grupo) =>
-                    abrirEditor(
-                      'custo_moradia',
-                      item,
-                      plano.id,
-                      'inicial',
-                      undefined,
-                      item.categoria,
-                      grupo
-                    )
-                  }
+                  adicionar={abrirEditor}
+                  editar={(item, grupo) => abrirEditor(grupo, item)}
                 />
               )}
             </>
           )}
         </Container>
 
-        {adicionandoImovel && (
-          <EditorImovel
-            usuario={usuario}
-            aoFechar={() => setAdicionandoImovel(false)}
-            aoSalvar={id => {
-              setParams({ imovel: id });
-              notificar('Imóvel adicionado.');
-            }}
-          />
-        )}
         {editarSituacao && (
           <DialogoCasa
             titulo='Renda, reserva e mudança'
@@ -422,7 +305,7 @@ export default function Planejamento() {
               Preencha sua renda mensal. Você pode deixar a reserva e a data em branco por enquanto.
             </GoraDica>
             <p className='mb-4 text-sm text-(--texto-apoio)'>
-              Estes dados são usados em Meu dinheiro, Meu plano e Metas.
+              A renda e a reserva também entram nas contas da sua mudança.
             </p>
             <EditorMvp
               cabecalho={false}
@@ -439,13 +322,12 @@ export default function Planejamento() {
             titulo={
               excluir
                 ? 'Excluir ' + config.singular + '?'
-                : (editor.registro ? 'Editar ' : 'Adicionar ') +
-                  (editor.grupo ? 'gasto inicial' : config.singular)
+                : (editor.registro ? 'Editar' : 'Adicionar') + ' gasto inicial'
             }
-            classe={editor.grupo ? 'custos-entrada-modal' : ''}
+            classe='custos-entrada-modal'
             aoFechar={() => setEditor(null)}
           >
-            {editor.grupo && !excluir && (
+            {!excluir && (
               <div className='custos-entrada-banner'>
                 <img src={editor.grupo.foto} alt='' />
                 <div>
@@ -457,9 +339,7 @@ export default function Planejamento() {
             {excluir ? (
               <>
                 <p className='text-sm text-(--texto-apoio)'>
-                  {config.filhos?.length
-                    ? 'O plano e os custos vinculados serão excluídos.'
-                    : 'O gasto será removido dos valores previstos.'}
+                  O gasto será removido dos valores previstos.
                 </p>
                 {erro && (
                   <p
@@ -495,61 +375,19 @@ export default function Planejamento() {
             ) : (
               <EditorMvp
                 cabecalho={false}
-                inicial={
-                  editor.registro ??
-                  (editor.entidade === 'plano_moradia'
-                    ? {
-                        nome: editor.imovelId ? imovel?.titulo : '',
-                        renda_mensal: 0,
-                        reserva_atual: 0,
-                      }
-                    : {
-                        tipo: editor.tipo,
-                        categoria: editor.categoria,
-                        valor: 0,
-                      })
-                }
-                campos={[
-                  ...config.campos
-                    .filter(
-                      campo =>
-                        !editor.grupo || ['nome', 'valor'].includes(campo.nome)
-                    )
-                    .map(campo => ({
-                      ...campo,
-                      limite: campo.maxLength,
-                      obrigatorio: !campo.opcional,
-                      opcoes: campo.opcoes && Object.entries(campo.opcoes),
-                    })),
-                  ...(editor.entidade === 'plano_moradia' && editor.registro
-                    ? [
-                        {
-                          nome: 'status',
-                          rotulo: 'Situação',
-                          opcoes: Object.entries(config.status),
-                        },
-                      ]
-                    : []),
-                ]}
+                inicial={editor.registro ?? { valor: 0 }}
+                campos={config.campos
+                  .filter(campo => ['nome', 'valor'].includes(campo.nome))
+                  .map(campo => ({ ...campo, limite: campo.maxLength, obrigatorio: !campo.opcional }))}
                 onSave={valores =>
-                  salvar(
-                    editor.grupo
-                      ? {
-                          ...valores,
-                          tipo: 'inicial',
-                          categoria: editor.categoria,
-                        }
-                      : valores
-                  )
+                  salvar({
+                    ...valores,
+                    tipo: 'inicial',
+                    categoria: editor.registro?.categoria ?? editor.grupo.categoria,
+                  })
                 }
                 onClose={() => setEditor(null)}
-                rotuloSalvar={
-                  editor.grupo
-                    ? editor.registro
-                      ? 'Salvar alterações'
-                      : 'Salvar gasto'
-                    : 'Salvar'
-                }
+                rotuloSalvar={editor.registro ? 'Salvar alterações' : 'Salvar gasto'}
                 acaoSecundaria={
                   editor.registro && (
                     <button

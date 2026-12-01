@@ -724,7 +724,7 @@ export function VisaoMoradiaPerfil({
 
           <Botao
             como={Link}
-            to={ehPreparacao ? '/encontrar-casa' : '/casa?visao=residencia'}
+            to={ehPreparacao ? '/minhajornada/imoveis' : '/casa?visao=residencia'}
             variante='secundario'
             classe='px-7!'
           >
@@ -769,7 +769,7 @@ export function VisaoMoradiaPerfil({
           </div>
           <Botao
             como={Link}
-            to={ehPreparacao ? '/encontrar-casa' : '/casa'}
+            to={ehPreparacao ? '/minhajornada/imoveis' : '/casa'}
             variante='secundario'
             classe='mt-6 w-full!'
           >

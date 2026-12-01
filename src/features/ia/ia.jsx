@@ -894,7 +894,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
                 Minha jornada
               </Link>
               <Link className='underline' to='/financas-b'>
-                Planejamento financeiro
+                Finanças
               </Link>
             </nav>
           )}

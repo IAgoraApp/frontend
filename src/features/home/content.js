@@ -101,7 +101,6 @@ export function obterEventosAgendaMes(referenciaMes) {
 
 export const atalhosPreparacao = [
   { rotulo: 'Minha jornada', rota: '/minhajornada', icone: iconeJornada },
-  { rotulo: 'Imóveis desejados', rota: '/encontrar-casa', icone: iconeCasa },
   { rotulo: 'Finanças', rota: '/financas-b', icone: iconeFinancas },
   { rotulo: 'Aprendendo a morar', rota: '/aprendendo', icone: iconeAulas },
 ];

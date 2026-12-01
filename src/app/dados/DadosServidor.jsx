@@ -70,6 +70,8 @@ async function consultar(sessao, escopo, detalhe, signal) {
   if (escopo === 'cobrancas')
     return { ...base, ...(await carregarCobrancas(opcoes)) };
   if (escopo === 'perfil' && perfil) return { ...base, ...await carregarPerfil(sessao.id, perfil, opcoes) };
+  if (escopo === 'dinheiro-atual')
+    return { ...base, ...(await carregarDinheiro(sessao.id, opcoes)) };
   if (escopo === 'financas')
     return { ...base, ...(await carregarFinancas(sessao.id, opcoes)) };
   if (escopo === 'rotina')
@@ -137,8 +139,15 @@ function escopoDaPagina(pathname, tipo, params) {
   if (rotasMarketplace.test(pathname)) return 'marketplace';
   if (tipo === 2) return 'empresa';
   if (pathname === '/financas-b/registros') return 'financas';
+  if (pathname === '/financas-b') {
+    const visao = params.get('visao');
+    if (visao === 'dinheiro') return 'dinheiro-atual';
+    return ['plano', 'custos', 'metas'].includes(visao) ||
+      ['imovel', 'plano', 'entidade'].some(chave => params.has(chave)) ? 'redirecionar' : 'financas';
+  }
+  if (pathname === '/planejamento' || pathname === '/encontrar-casa') return 'redirecionar';
   if (
-    /^\/(financas-b|planejamento|encontrar-casa|minhajornada)(\/|$)/.test(
+    /^\/minhajornada(\/|$)/.test(
       pathname
     )
   )

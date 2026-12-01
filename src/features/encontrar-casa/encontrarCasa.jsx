@@ -25,6 +25,7 @@ import { EditorMvp, ResumoMvp } from '../../shared/ui/mvp';
 import { BotaoCasa, DialogoCasa } from '../casa/components/casaUi';
 import PerfilCasa from '../casa/components/perfilCasa';
 import LayoutPreparacao, { painel } from '../preparacao/LayoutPreparacao';
+import { linkOrcamento } from '../preparacao/rotasMudanca';
 import { listar } from '../preparacao/modelo';
 import { tipoValorImovel } from '../preparacao/valorImovel';
 import {
@@ -72,7 +73,7 @@ export default function EncontrarCasa() {
   )?.[1];
   const endereco = b.endereco.find(item => item.id === imovel?.endereco_id);
   const dataPrevista = lerPrevisaoMudanca(b, usuario);
-  const rotaPlano = imovel ? '/financas-b?imovel=' + imovel.id : '/financas-b';
+  const rotaPlano = linkOrcamento('plano', imovel?.id);
   const resumo = resumirOrcamento(b, usuario, imovel);
 
   function selecionarImovel(indiceDestino) {
@@ -276,7 +277,7 @@ export default function EncontrarCasa() {
           <div className='casa-paineis'>
             <Link className='casa-painel-atalho' to={rotaPlano}>
               <span className='casa-painel-titulo'>
-                <Wallet size={19} aria-hidden='true' /> Gerenciar financeiro
+                <Wallet size={19} aria-hidden='true' /> Calcular custos deste imóvel
                 <ArrowUpRight size={16} aria-hidden='true' />
               </span>
               <span className='casa-painel-previa'>

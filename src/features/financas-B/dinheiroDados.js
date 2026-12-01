@@ -6,7 +6,7 @@ import { tipoValorImovel } from '../preparacao/valorImovel';
 export const destinosGasto = [
   ['continua', 'Continua após a mudança'],
   ['termina', 'Termina após a mudança'],
-  ['transferido', 'Já previsto em Meu plano'],
+  ['transferido', 'Já previsto no orçamento do imóvel'],
 ];
 export const categoriasGasto = [
   ['moradia', 'Moradia'],
@@ -129,7 +129,6 @@ export function resumirOrcamento(
     ? { margem: centavos(gastosFuturos) * mesesMeta, inicial }
     : entradaMudanca(custosPrevistos, planejamentoMensal + gastosMantidos);
   return {
-    temEstimativaMensal,
     temCustoMensal,
     temCustoInicial,
     custosIniciais: inicial / 100,

@@ -8,7 +8,6 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { moeda } from '../../../app/dados/bancoMvp';
 import { EditorMvp } from '../../../shared/ui/mvp';
 import { BotaoCasa, DialogoCasa } from '../../casa/components/casaUi';
@@ -48,7 +47,6 @@ export default function MeuDinheiro({
   usuario,
   dados,
   resumo,
-  rotaPlano,
   editarSituacao,
 }) {
   const servidor = useDadosServidor();
@@ -119,18 +117,10 @@ export default function MeuDinheiro({
         </div>
         <div>
           <img className='dinheiro-balanco-arte' src={arteReserva} alt='' />
-          <p>Saldo após a mudança</p>
+          <p>Gastos mensais anotados</p>
           <strong>
-            {rendaInformada && resumo.temEstimativaMensal
-              ? moeda(resumo.depois)
-              : 'A estimar'}
+            {dados.gastos.length ? moeda(resumo.gastosAtuais) : 'Nenhum gasto anotado'}
           </strong>
-          {!resumo.temEstimativaMensal && (
-            <span>Estime os gastos mensais da nova casa em Meu plano para comparar.</span>
-          )}
-          <Link to={rotaPlano}>
-            Abrir Meu plano
-          </Link>
         </div>
       </section>
       <section className='dinheiro-painel' aria-labelledby='dinheiro-gastos'>
@@ -225,7 +215,7 @@ export default function MeuDinheiro({
             <img src={arteOrcamento} alt='' />
           </div>
           <p className='dinheiro-editor-dica'>
-            Se a despesa já está em Meu plano, selecione essa opção em
+            Se a despesa já está no orçamento do imóvel, selecione essa opção em
             <strong> Depois da mudança</strong> para evitar contar duas vezes.
           </p>
           <EditorMvp
