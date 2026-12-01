@@ -61,10 +61,11 @@ export default function LayoutUsuario({
     if (caminho === '/financas' || caminho === '/financas-b')
       destino = preparacao ? '/financas-b' : '/financas';
   }
-  const layout = (
+  const layout = orientacao => (
     <LayoutAplicacao
       {...propriedades}
       varianteCabecalho='usuario'
+      orientacao={orientacao}
       propriedadesCabecalho={{ ...propriedadesCabecalho, tipoUsuario: preparacao ? 'consumidorB' : tipoUsuario }}
     />
   );

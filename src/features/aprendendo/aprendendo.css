@@ -259,7 +259,7 @@
   color: var(--vermelho-alerta);
 }
 
-.casa-shell > .casa-conteudo:has(.aprendendo-tela) {
+.casa-shell > .casa-conteudo:has(.aprendendo-estudo) {
   overflow: clip;
   scrollbar-gutter: auto;
 }

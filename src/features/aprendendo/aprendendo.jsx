@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -16,6 +16,8 @@ import { Botao, EstadoVazio } from '../../shared/ui';
 import LayoutPreparacao from '../preparacao/LayoutPreparacao';
 import { proximoId } from '../preparacao/modelo';
 import QuizAula from './QuizAula';
+import TrilhaMorar from './TrilhaMorar';
+import { aulasDaEtapa, trilhaMorar } from './capitulosMorar';
 import { useGora } from '../onboarding/goraContext';
 import fotoHero from '../landing-page/assets/momento-mudanca.jpg';
 import fotoFinancas from '../onboarding/assets/onboarding-quero-morar-sozinho.jpg';
@@ -93,6 +95,14 @@ function observarLargura(notificar) {
 }
 function tamanhoTrilha() {
   return window.matchMedia(larguraTrilha).matches ? 2 : 3;
+}
+
+function lerEtapa(chave) {
+  try {
+    return trilhaMorar.find(item => item.id === localStorage.getItem(chave));
+  } catch {
+    return undefined;
+  }
 }
 
 function Estudo({
@@ -212,10 +222,7 @@ function Estudo({
               </button>
             )}
             {passo + 1 < blocos.length ? (
-              <Botao type='button' onClick={() => {
-                setPasso(passo + 1);
-                guia?.concluirAprendizado();
-              }}>
+              <Botao type='button' onClick={() => setPasso(passo + 1)}>
                 Próximo passo
               </Botao>
             ) : (
@@ -247,10 +254,22 @@ function Estudo({
 
 export default function Aprendendo() {
   const guia = useGora();
-  const { b, perfil } = useBancoMvp();
+  const { b, casa, perfil } = useBancoMvp();
   const servidor = useDadosServidor();
   const usuario = perfil?.user_id;
   const [params, setParams] = useSearchParams();
+  const etapaSolicitada = trilhaMorar.find(item => item.id === params.get('etapa'));
+  const chaveTrilha = usuario ? 'iagora:trilha-morar:' + usuario : null;
+  const etapaSalva = chaveTrilha ? lerEtapa(chaveTrilha) : undefined;
+  const etapa = etapaSolicitada ?? etapaSalva ?? trilhaMorar[0];
+  useEffect(() => {
+    if (!chaveTrilha || !etapaSolicitada) return;
+    try {
+      localStorage.setItem(chaveTrilha, etapaSolicitada.id);
+    } catch {
+      // A etapa selecionada continua disponível na URL.
+    }
+  }, [chaveTrilha, etapaSolicitada]);
   const [inicio, setInicio] = useState(0);
   const quantidade = useSyncExternalStore(
     observarLargura,
@@ -272,11 +291,15 @@ export default function Aprendendo() {
   );
   const concluidas = aulas.filter(item => progresso.has(item.id)).length;
   const assunto = guia?.assuntoAula;
-  const categoriaSugerida = { basico: 'moradia', essenciais: 'culinaria', 'sem-renda': 'limpeza' }[assunto];
-  const sugerida = categoriaSugerida && aulas.find(item => item.categoria === categoriaSugerida);
+  const etapaSugerida = trilhaMorar.find(item => item.id === (assunto === 'essenciais' ? 'cozinha' : 'primeiro-passo'));
+  const [sugerida] = aulasDaEtapa(etapaSugerida, aulas);
   const continuar = sugerida ?? aulas.find(item => !progresso.has(item.id)) ?? aulas[0];
   const quizzes = b.quiz.filter(item => item.aula_id === aula?.id);
-  const proxima = aulas[aulas.indexOf(aula) + 1];
+  const aulasDoCapitulo = etapaSolicitada ? aulasDaEtapa(etapaSolicitada, aulas) : aulas;
+  const indiceAula = aulasDoCapitulo.indexOf(aula);
+  const proxima = indiceAula >= 0 ? aulasDoCapitulo[indiceAula + 1] : undefined;
+  const consultaEtapa = etapaSolicitada ? 'etapa=' + etapaSolicitada.id : '';
+  const linkTrilha = '/aprendendo?etapa=' + etapa.id + '#trilha-morar-etapa-titulo';
   const visiveis = aulas.filter(
     item =>
       filtro === 'todas' || progresso.has(item.id) === (filtro === 'concluidas')
@@ -346,11 +369,11 @@ export default function Aprendendo() {
               className='aprendendo-navegacao-aula'
               aria-label='Navegação da aula'
             >
-              <Link className='aprendendo-voltar' to='/aprendendo'>
+              <Link className='aprendendo-voltar' to={linkTrilha}>
                 <ArrowLeft size={17} aria-hidden='true' /> Voltar para a trilha
               </Link>
               {proxima && (
-                <Link className='aprendendo-voltar' to={'?aula=' + proxima.id}>
+                <Link className='aprendendo-voltar' to={'?aula=' + proxima.id + (consultaEtapa ? '&' + consultaEtapa : '')}>
                   Próxima aula
                 </Link>
               )}
@@ -365,7 +388,10 @@ export default function Aprendendo() {
               concluida={progresso.has(aula.id)}
               alternarConclusao={() => salvarConclusao(!progresso.has(aula.id))}
               concluirPeloQuiz={async () => {
-                if (await salvarConclusao(true)) setParams({});
+                if (await salvarConclusao(true)) {
+                  guia?.concluirAprendizado();
+                  setParams(consultaEtapa);
+                }
               }}
               quizAtivo={params.get('modo') === 'quiz'}
               alternarModo={alternarModo}
@@ -385,16 +411,15 @@ export default function Aprendendo() {
                   Aulas práticas para organizar seu dinheiro, escolher seu canto
                   e cuidar da casa.
                 </p>
-                {continuar && (
+                {assunto && continuar ? (
                   <Link className='aprendendo-cta' data-gora-alvo='aula-inicio' to={'?aula=' + continuar.id}>
                     <BookOpen size={18} aria-hidden='true' />
-                    <span>
-                      {assunto ? 'Abrir aula: ' + continuar.titulo : concluidas === aulas.length
-                        ? 'Rever a trilha'
-                        : concluidas
-                          ? 'Continuar a trilha'
-                          : 'Começar a trilha'}
-                    </span>
+                    <span>Abrir aula: {continuar.titulo}</span>
+                  </Link>
+                ) : (
+                  <Link className='aprendendo-cta' to={linkTrilha}>
+                    <BookOpen size={18} aria-hidden='true' />
+                    <span>{etapaSalva ? 'Retomar a trilha' : 'Começar a trilha'}</span>
                   </Link>
                 )}
                 {aulas.length > 0 && (
@@ -405,16 +430,17 @@ export default function Aprendendo() {
                     <progress
                       max={aulas.length}
                       value={concluidas}
-                      aria-label='Progresso na trilha'
+                      aria-label='Progresso das aulas'
                     />
                   </div>
                 )}
               </div>
               <img src={fotoHero} alt='' />
             </section>
+            <TrilhaMorar aulas={aulas} progresso={progresso} etapa={etapa} temResidencia={Boolean(casa)} />
             <section aria-labelledby='aprendendo-trilha-titulo'>
               <div className='aprendendo-cabecalho-trilha'>
-                <h2 id='aprendendo-trilha-titulo'>Sua trilha</h2>
+                <h2 id='aprendendo-trilha-titulo'>Biblioteca de aulas</h2>
                 <label>
                   <span className='sr-only'>Filtrar aulas por progresso</span>
                   <select
