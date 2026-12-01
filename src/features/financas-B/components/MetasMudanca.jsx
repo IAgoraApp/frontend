@@ -226,7 +226,7 @@ export default function MetasMudanca({
                   )}
                 </>
               ) : (
-                <span>Valor a definir em Meu plano</span>
+                <span>Valor a definir no orçamento do imóvel</span>
               )}
 
             </div>
@@ -400,8 +400,8 @@ function EditorMeta({
               ? 'Valor definido ao salvar a meta: ' + moeda(alvo) + '.'
               : alvo > 0
                 ? 'Meta estimada de ' + moeda(alvo) + '.'
-                : 'Cadastre os custos previstos em Meu plano.'}{' '}
-            {!estimativaSalva && <Link to={rotaPlano}>Abrir Meu plano</Link>}
+                : 'Cadastre os gastos previstos no orçamento do imóvel.'}{' '}
+            {!estimativaSalva && <Link to={rotaPlano}>Abrir orçamento do imóvel</Link>}
           </p>
         )}
         <fieldset className='meta-modos'>

@@ -2,6 +2,7 @@ import fotoPlanejamento from '../onboarding/assets/onboarding-quero-morar-sozinh
 import fotoImovel from '../encontrar-casa/assets/apartamento-vila-mariana.jpg';
 import fotoMudanca from '../landing-page/assets/momento-mudanca.jpg';
 import fotoCasa from '../casa/assets/cozinha-comida-boa.jpg';
+import { rotaImoveis } from '../preparacao/rotasMudanca';
 
 export const nomeGuia = 'Guia da primeira mudança';
 export const descricaoGuia =
@@ -28,7 +29,7 @@ export const etapasGuia = [
         'Reserve dinheiro para frete, garantia da locação e itens básicos da casa.',
       ],
     ],
-    apoio: { rota: '/planejamento', rotulo: 'Abrir planejamento' },
+    apoio: { rota: '/financas-b?visao=dinheiro', rotulo: 'Anotar renda e gastos atuais' },
   },
   {
     id: 'imovel',
@@ -50,7 +51,7 @@ export const etapasGuia = [
         'Confira o que está incluso, as datas e as condições de entrega. Guarde os registros da vistoria.',
       ],
     ],
-    apoio: { rota: '/encontrar-casa', rotulo: 'Ver imóveis desejados' },
+    apoio: { rota: rotaImoveis, rotulo: 'Ver imóveis desejados' },
   },
   {
     id: 'mudanca',

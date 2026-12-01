@@ -4,13 +4,14 @@ import { ArrowRight, Check, MousePointer2, X } from 'lucide-react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { ContextoGora, useGora } from './goraContext';
 import { etapasPorAssunto, trilhaMorar, aulasDaEtapa } from '../aprendendo/capitulosMorar';
+import { rotaImoveis } from '../preparacao/rotasMudanca';
 import retratoGora from '../rotina/assets/robot.png';
 import './goraGuia.css';
 
 const rotaDinheiro = '/financas-b?visao=dinheiro';
-const rotaPlano = '/financas-b?visao=plano';
 const rotaTarefas = '/rotina?visao=lista';
 const rotaCategorias = '/rotina?visao=categorias';
+const foraDoTutorial = /^\/(financas-b|minhajornada)(\/|$)/;
 const caminhosPorPasso = {
   renda: 'gasto',
   gasto: 'fim',
@@ -71,13 +72,14 @@ function salvarPratica(chave, pratica) {
 function rotaObrigatoria(passo, preparacao, { pathname, search, state }) {
   if (passo === 'ajuda') return null;
   if (passo === 'concluido' || state?.praticaMorar) return null;
+  if (preparacao && foraDoTutorial.test(pathname)) return null;
   const visao = new URLSearchParams(search).get('visao');
   if (passo === 'menu') {
     const inicio = preparacao ? '/home-b' : '/home';
     return pathname === inicio ? null : inicio;
   }
   if (preparacao) {
-    if (passo === 'conversa') return pathname === '/home-b' ? null : '/home-b';
+    if (passo === 'conversa') return null;
     if (assuntos[passo] || passo === 'fim-aula') {
       const etapa = etapasPorAssunto[passo] ?? 'primeiro-passo';
       return pathname === rotaAulas && new URLSearchParams(search).get('etapa') === etapa
@@ -172,10 +174,10 @@ function planoDoGuia(passo, preparacao, categorias, aulas, { pathname, search })
   return {
     titulo: preparacao ? 'Seu primeiro balanço está pronto!' : 'Sua primeira tarefa está na lista!',
     fala: preparacao
-      ? 'Veja quanto sobra em Saldo hoje. Em Meu plano, você pode estimar aluguel, luz e outras contas da casa.'
+      ? 'Veja quanto sobra em Saldo hoje. Se tiver um imóvel em vista, abra Minha jornada para estimar aluguel, luz e outras contas da casa.'
       : 'Abra a lista sempre que quiser ver o que falta fazer. Você também encontra suas tarefas na agenda.',
-    proximaRota: preparacao ? rotaPlano + (params.get('imovel') ? '&imovel=' + encodeURIComponent(params.get('imovel')) : '') : undefined,
-    proximaAcao: preparacao ? 'Estimar gastos da nova casa' : undefined,
+    proximaRota: preparacao ? rotaImoveis : undefined,
+    proximaAcao: preparacao ? 'Abrir imóveis na Minha jornada' : undefined,
   };
 }
 
@@ -436,7 +438,7 @@ export default function GoraGuia({ conta, preparacao, categorias, aulas = [], ch
   const encerrar = () => atualizar('concluido');
   const areaInicial = ativo && passo === 'menu' && naHome ? {
     item: preparacao ? '/financas-b' : '/rotina',
-    rota: preparacao ? rotaDinheiro : categorias ? rotaTarefas : rotaCategorias,
+    rota: preparacao ? '/financas-b' : categorias ? rotaTarefas : rotaCategorias,
     aoAbrir: () => atualizar(inicialDoPerfil),
   } : null;
   const contexto = {
@@ -469,10 +471,14 @@ export default function GoraGuia({ conta, preparacao, categorias, aulas = [], ch
   return (
     <ContextoGora.Provider value={contexto}>
       {children(orientacao)}
-      {passo === 'conversa' || passo === 'ajuda'
+      {passo === 'conversa' && !naHome
+        ? <Link className='gora-voltar-conversa' to='/home-b'>Continuar com a GORA</Link> :
+        passo === 'conversa' || passo === 'ajuda'
         ? <ConversaGora escolher={atualizar} fechar={encerrar} preparacao={preparacao}
             categorias={categorias} podeFechar={passo === 'ajuda'} /> :
-        emPratica ? null : passoFinanceiro && !noDinheiro
+        emPratica ? null : preparacao && (assuntos[passo] || passo === 'fim-aula' || passo === 'menu') && foraDoTutorial.test(pathname)
+          ? <Link className='gora-voltar-conversa' to={planoDoGuia(passo, preparacao, categorias, aulas, localizacao).rota}>Continuar com a GORA</Link> :
+        passoFinanceiro && !noDinheiro
           ? <Link className='gora-voltar-conversa' to={rotaDinheiro}>Continuar com a GORA</Link> :
         ativo ? <BalaoGora plano={planoDoGuia(passo, preparacao, categorias, aulas, localizacao)}
           encerrar={encerrar}

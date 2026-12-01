@@ -1,3 +1,5 @@
+import { linkOrcamento, rotaImoveis } from '../preparacao/rotasMudanca';
+
 export const etapasPorAssunto = {
   basico: 'primeiro-passo',
   essenciais: 'essenciais',
@@ -44,19 +46,19 @@ export const trilhaMorar = [
         'Abrir Meu dinheiro',
       ],
       [
-        'Quando tiver um imóvel em vista, cadastre-o em Meu plano. É ali que você estima os gastos mensais; Custos previstos depende desse imóvel.',
-        '/financas-b?visao=plano',
-        'Abrir Meu plano',
+        'Quando tiver um imóvel em vista, salve a opção em Minha jornada. Depois, toque em Calcular custos deste imóvel para estimar os gastos mensais.',
+        rotaImoveis,
+        'Ver imóveis na Minha jornada',
       ],
       [
         'Liste o que vai pagar uma vez, como frete e compras iniciais.',
-        '/financas-b?visao=custos',
-        'Ver Custos previstos',
+        linkOrcamento('custos'),
+        'Ver custos da mudança',
       ],
       [
         'Quando souber quanto quer guardar, acompanhe a diferença entre o valor já guardado e o objetivo.',
-        '/financas-b?visao=metas',
-        'Abrir Metas',
+        linkOrcamento('metas'),
+        'Abrir metas da mudança',
       ],
     ],
     pergunta: 'Frete e conta de luz entram na mesma lista?',
@@ -71,7 +73,7 @@ export const trilhaMorar = [
     pratica: [
       [
         'Quando encontrar uma opção, toque em Adicionar imóvel e guarde o anúncio e os valores que você conhece.',
-        '/encontrar-casa',
+        rotaImoveis,
         'Abrir Imóveis desejados',
       ],
       [

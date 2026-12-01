@@ -25,7 +25,9 @@ import {
   LayoutUsuario,
 } from '../layouts/index';
 import TelaErro from './components/telaErro';
+import { EntradaFinancasPreparacao, RotaPreparacaoLegada } from './components/rotasPreparacao';
 import { Funcionalidades } from '../../features/index';
+import { rotaImoveis, rotaOrcamento } from '../../features/preparacao/rotasMudanca';
 
 const rotas = createBrowserRouter([
   {
@@ -148,7 +150,7 @@ const rotas = createBrowserRouter([
               },
               {
                 path: '/financas-b',
-                element: <Funcionalidades.Planejamento />,
+                element: <EntradaFinancasPreparacao />,
               },
               {
                 path: '/financas-b/registros',
@@ -156,12 +158,20 @@ const rotas = createBrowserRouter([
               },
               {
                 path: '/planejamento',
-                element: <Funcionalidades.Planejamento />,
+                element: <RotaPreparacaoLegada />,
               },
               { path: '/aprendendo', element: <Funcionalidades.Aprendendo /> },
               {
                 path: '/encontrar-casa',
+                element: <RotaPreparacaoLegada imoveis />,
+              },
+              {
+                path: rotaImoveis,
                 element: <Funcionalidades.EncontrarCasa />,
+              },
+              {
+                path: rotaOrcamento,
+                element: <Funcionalidades.Planejamento naJornada />,
               },
               {
                 path: '/perfil-b',

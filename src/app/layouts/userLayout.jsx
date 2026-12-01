@@ -40,7 +40,8 @@ export default function LayoutUsuario({
   const compartilhada = rotasCompartilhadas.test(pathname);
   const preparacao = momento
     ? momento === 2
-    : rotasPreparacao.has(caminho) || (compartilhada && acessoPreparacaoCompartilhado());
+    : rotasPreparacao.has(caminho) || caminho.startsWith('/minhajornada/') ||
+      (compartilhada && acessoPreparacaoCompartilhado());
   useEffect(() => {
     if (compartilhada) return;
     try {

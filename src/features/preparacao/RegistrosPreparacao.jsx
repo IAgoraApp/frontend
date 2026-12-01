@@ -92,7 +92,7 @@ function Metricas({ entidade, registro, banco, usuario }) {
       return (
         <Link
           className='mt-2 inline-block text-sm font-bold underline'
-          to='/financas-b'
+          to={'/minhajornada/orcamento?imovel=' + registro.id}
         >
           Criar um plano para comparar
         </Link>

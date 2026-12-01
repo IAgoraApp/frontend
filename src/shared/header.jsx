@@ -57,6 +57,7 @@ export default function Cabecalho({
     if (rota === '/financas' && caminho.startsWith('/calculadoras')) {
       return true;
     }
+    if (rota === '/financas-b' && caminho.startsWith('/financas-b/')) return true;
     if (
       rota === '/marketplace' &&
       (caminho.startsWith('/empresas/') ||
@@ -102,7 +103,8 @@ export default function Cabecalho({
     }
     if (
       rota === '/minhajornada' &&
-      ['/minhajornada', '/planejamento', '/aprendendo', '/encontrar-casa'].includes(caminho)
+      (caminho.startsWith('/minhajornada/') ||
+        ['/planejamento', '/aprendendo', '/encontrar-casa'].includes(caminho))
     ) {
       return true;
     }

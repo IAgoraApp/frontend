@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, House, Plus, Wallet } from 'lucide-react';
+import { ChevronLeft, ChevronRight, House, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { moeda } from '../../../app/dados/bancoMvp';
 import { useAvisoPerfilA } from '../../../app/avisos/avisosPerfilA';
@@ -14,6 +14,7 @@ import { useDadosServidor } from '../../../app/dados/contextoServidor';
 import { salvarCustosMensais } from '../planejamentoApi';
 import { salvarGastosImovel } from '../moradiaDados';
 import { tipoValorImovel } from '../../preparacao/valorImovel';
+import { rotaImoveis } from '../../preparacao/rotasMudanca';
 
 const grupos = [
   {
@@ -78,7 +79,6 @@ export default function MeuPlano({
   custos,
   plano,
   selecionar,
-  adicionarImovel,
   rotaDinheiro,
 }) {
   const servidor = useDadosServidor();
@@ -96,13 +96,12 @@ export default function MeuPlano({
         <div>
           <House size={25} aria-hidden='true' />
           <h2>Qual imóvel você tem em mente?</h2>
-          <p>Cadastre um imóvel desejado para montar seu orçamento mensal.</p>
+          <p>Escolha ou cadastre um imóvel em Minha jornada para estimar os gastos mensais.</p>
           <BotaoCasa
-            type='button'
-            onClick={adicionarImovel}
-            aria-haspopup='dialog'
+            como={Link}
+            to={rotaImoveis}
           >
-            <Plus size={17} aria-hidden='true' /> Cadastrar imóvel
+            <House size={17} aria-hidden='true' /> Abrir imóveis desejados
           </BotaoCasa>
         </div>
       </section>
@@ -219,16 +218,6 @@ export default function MeuPlano({
           >
             <ChevronRight size={20} aria-hidden='true' />
           </button>
-          <button
-            type='button'
-            className='meu-plano-adicionar-imovel'
-            onClick={adicionarImovel}
-            aria-haspopup='dialog'
-            aria-label='Adicionar imóvel'
-            title='Adicionar imóvel'
-          >
-            <Plus size={19} aria-hidden='true' />
-          </button>
         </div>
       </div>
       <PerfilCasa
@@ -249,7 +238,7 @@ export default function MeuPlano({
         )}
         <Link
           className='text-sm font-bold underline'
-          to={'/encontrar-casa?imovel=' + imovel.id}
+          to={rotaImoveis + '?imovel=' + imovel.id}
         >
           Ver imóvel na jornada
         </Link>
