@@ -1,17 +1,17 @@
 import { useDadosServidor } from '../../app/dados/contextoServidor';
 import { salvarCusto, salvarPlano, salvarSituacaoFinanceira } from './planejamentoApi';
 import { useState } from 'react';
-import { House, Flag, List, Pencil, Plus, Wallet } from 'lucide-react';
+import { Pencil, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
 import { useBancoMvp } from '../../app/dados/bancoMvp';
 import LayoutCasa from '../../app/layouts/casaLayout';
-import { MenuLateralCasa } from '../../app/layouts/components/casaNavigation';
 import { Container, Titulo } from '../../shared/ui';
 import { EditorMvp } from '../../shared/ui/mvp';
 import { BotaoCasa, CartaoCasa, DialogoCasa } from '../casa/components/casaUi';
 import { listar, modelo } from '../preparacao/modelo';
 import MeuPlano from './components/MeuPlano';
+import MenuFinancasMudanca from './MenuFinancasMudanca';
 import EditorImovel from '../encontrar-casa/EditorImovel';
 import MeuDinheiro from './components/MeuDinheiro';
 import CustosIniciais from './components/CustosIniciais';
@@ -56,26 +56,6 @@ const camposSituacaoFinanceira = [
     tipo: 'date',
     obrigatorio: false,
   },
-];
-
-const secoes = [
-  { rota, nome: 'Meu plano', Icone: House, visaoDireta: 'plano', links: [] },
-  {
-    rota,
-    nome: 'Meu dinheiro',
-    Icone: Wallet,
-    visaoDireta: 'dinheiro',
-    links: [],
-  },
-  {
-    rota,
-    nome: 'Custos previstos',
-    Icone: List,
-    visaoDireta: 'custos',
-    links: [],
-  },
-  { rota, nome: 'Metas', Icone: Flag, visaoDireta: 'metas', links: [] },
-  { rota: '/financas-b/registros', nome: 'Lançamentos', Icone: List, visaoDireta: 'lancamentos', links: [] },
 ];
 
 export default function Planejamento() {
@@ -242,12 +222,7 @@ export default function Planejamento() {
     <LayoutCasa
       secao={visao === 'metas' ? visao + (params.get('meta') ?? '') : visao}
       navegacao={
-        <MenuLateralCasa
-          titulo='Finanças'
-          IconeTitulo={Wallet}
-          rotulo='Navegação de finanças'
-          secoes={secoes}
-          pathname={rota}
+        <MenuFinancasMudanca
           visao={visao}
           parametros={{
             ...((plano ?? planoMudanca) && {
@@ -274,7 +249,7 @@ export default function Planejamento() {
                   plano: 'Meu plano',
                   dinheiro: 'Meu dinheiro',
                   custos: 'Custos previstos',
-                  metas: 'Metas',
+                  metas: 'Metas da mudança',
                 }[visao] ?? 'Planejamento de moradia'}
               </Titulo>
               <p className='mt-1 text-sm text-(--texto-apoio)'>

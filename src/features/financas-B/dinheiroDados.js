@@ -118,8 +118,8 @@ export function resumirOrcamento(
     (planoMudanca?.renda_mensal > 0 ? planoMudanca.renda_mensal : null);
   const gastosFuturos = (planejamentoMensal + gastosMantidos) / 100;
   const reserva = dadosDinheiro.reserva ?? planoMudanca?.reserva_atual ?? 0;
-  const temCustoMensal =
-    gastosMantidos > 0 || custosPrevistos.some(item => item.tipo === 'mensal');
+  const temEstimativaMensal = custosPrevistos.some(item => item.tipo === 'mensal');
+  const temCustoMensal = gastosMantidos > 0 || temEstimativaMensal;
   const temCustoInicial = custosPrevistos.some(item => item.tipo === 'inicial');
   const temPlano = temCustoMensal || temCustoInicial;
   const compra = tipoValorImovel(imovel) === 'total';
@@ -129,6 +129,7 @@ export function resumirOrcamento(
     ? { margem: centavos(gastosFuturos) * mesesMeta, inicial }
     : entradaMudanca(custosPrevistos, planejamentoMensal + gastosMantidos);
   return {
+    temEstimativaMensal,
     temCustoMensal,
     temCustoInicial,
     custosIniciais: inicial / 100,
