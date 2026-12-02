@@ -93,7 +93,7 @@ export default function TrilhaMorar({
                 </ul>
               ) : (
                 <p>
-                  Ainda não há uma aula cadastrada para esta etapa. A GORA
+                  Ainda não há um tutorial cadastrado para esta etapa. A GORA
                   separou o passo a passo abaixo para você começar na prática.
                 </p>
               )}

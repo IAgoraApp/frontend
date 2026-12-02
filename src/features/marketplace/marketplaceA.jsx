@@ -16,6 +16,7 @@ import {
 } from '../../app/dados/bancoMvp';
 import { PaginaMvp, VazioMvp } from '../../shared/ui/mvp';
 import SolicitarServico from './solicitarServico';
+import AcordoServico from './acordoServico';
 import { chatLiberado, garantirChat } from './contratacoes';
 import VoltarMarketplace from './voltarMarketplace';
 import { CartaoEmpresa } from './empresaMarketplace';
@@ -126,6 +127,7 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
         navegar('/servicos/' + servico.id, { replace: true, state });
     }
 
+    const direto = pagamentoTeste && servico.tipo_preco === 'fixo' && Number(servico.preco) > 0;
     const pedidoAberto = !dentroDaEmpresa && b.servico_contratado.find(
       c =>
         c.servico_id === servico.id &&
@@ -163,9 +165,20 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
             perfil={perfil}
             endereco={endereco}
             aoFechar={fecharSolicitacao}
-            aoEnviar={chatId => {
+            aoEnviar={async (chatId, confirmado) => {
+              if (confirmado) {
+                fecharSolicitacao();
+                notificar('Contratação de teste confirmada.');
+                await servidor.atualizar();
+                return;
+              }
               setContratar(false);
               notificar('Solicitação enviada.');
+              if (pagamentoTeste) {
+                fecharSolicitacao();
+                await servidor.atualizar();
+                return;
+              }
               navegar(`/meus-contatos/${chatId}`, {
                 replace: rotaContato,
               });
@@ -200,15 +213,21 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
                 </p>
               )}
               <p className='mercado-a-servico-pagamento'>
-                {pagamentoTeste
-                  ? 'Solicite o serviço e pague pelo I Agora depois de aceitar a proposta.'
+                {direto
+                  ? 'Confira o preço e confirme a contratação de teste nesta tela.'
+                  : pagamentoTeste
+                  ? 'Solicite o serviço e confira a proposta antes de confirmar o pagamento de teste.'
                   : 'Pagamento combinado diretamente com a empresa.'}
               </p>
+              {!dentroDaEmpresa && pagamentoTeste && pedidoAberto && (
+                <AcordoServico key={pedidoAberto.id} pedido={pedidoAberto}
+                  propostas={b.propostas_marketplace} userId={perfil?.user_id} />
+              )}
               {!dentroDaEmpresa && <div className='mercado-a-servico-acoes'>
                 {chatLiberado(pedidoAberto) ? (
                   <button
                     type='button'
-                    className='mvp-primario'
+                    className={pagamentoTeste ? 'mvp-link' : 'mvp-primario'}
                     onClick={() =>
                       abrirChat(servico.empresa_id, pedidoAberto.id)
                     }
@@ -221,7 +240,7 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
                     className='mvp-primario'
                     onClick={() => setContratar(true)}
                   >
-                    {pagamentoTeste ? 'Solicitar serviço' : 'Iniciar conversa'}
+                    {direto ? 'Contratar serviço' : pagamentoTeste ? 'Solicitar serviço' : 'Iniciar conversa'}
                   </button>
                 )}
                 <Link className='mvp-link' to='/servicos-contratados'>

@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logoLaranja from './assets/logoLaranja.png';
 import { Botao } from './ui/index';
 import { variantesCabecalho, variantesCabecalhoUsuario } from './headerConfig';
 import { useGora } from '../features/onboarding/goraContext';
+import { encerrarSessao, useSessao } from '../app/dados/sessao';
 
 export default function Cabecalho({
   variante = 'usuario',
@@ -14,6 +15,10 @@ export default function Cabecalho({
   acaoPrincipal,
 }) {
   const localizacao = useLocation();
+  const navegar = useNavigate();
+  const sessao = useSessao();
+  const mostrarSaida = variante === 'empresas' && sessao?.tipo === 2 &&
+    /^\/(empresa\/perfil|perfil-empresa)(\/|$)/.test(localizacao.pathname);
   const areaInicial = useGora()?.areaInicial;
   const referenciaCabecalho = useRef(null);
   const referenciaBotao = useRef(null);
@@ -150,6 +155,19 @@ export default function Cabecalho({
       );
     });
 
+  function sair() {
+    fecharMenu();
+    encerrarSessao();
+    navegar('/login', { replace: true });
+  }
+
+  const renderizarSaida = () => mostrarSaida && (
+    <Botao type='button' variante='contorno' onClick={sair}
+      classe='min-h-[46px]! whitespace-nowrap px-4! text-sm!'>
+      Sair da conta
+    </Botao>
+  );
+
   const renderizarAcao = () =>
     botaoAcao && (
       <Botao
@@ -204,8 +222,9 @@ export default function Cabecalho({
 
         <div className='flex shrink-0 items-center gap-3'>
           {botaoAcao && (
-            <div className='hidden whitespace-nowrap @min-[30rem]/cabecalho:block'>
+            <div className={'hidden items-center gap-2 whitespace-nowrap ' + (mostrarSaida ? '@min-[36rem]/cabecalho:flex' : '@min-[30rem]/cabecalho:flex')}>
               {renderizarAcao()}
+              {renderizarSaida()}
             </div>
           )}
           <button
@@ -235,8 +254,10 @@ export default function Cabecalho({
       >
         {renderizarLinks(true)}
         {botaoAcao && (
-          <div className='pt-2 [&>a]:w-full [&>a]:text-center @min-[30rem]/cabecalho:hidden'>
+          <div className={'flex flex-wrap gap-2 pt-2 [&>a]:text-center ' + (mostrarSaida
+            ? '@min-[36rem]/cabecalho:hidden' : '[&>a]:w-full @min-[30rem]/cabecalho:hidden')}>
             {renderizarAcao()}
+            {renderizarSaida()}
           </div>
         )}
       </nav>

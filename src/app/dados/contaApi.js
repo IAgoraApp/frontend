@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { encerrarSessao, lerSessao } from './sessao';
+import { encerrarSessao, lerSessao, registrarRevogacao, salvarSessao } from './sessao';
 
 export { encerrarSessao, lerSessao, salvarSessao } from './sessao';
 
@@ -16,9 +16,31 @@ const api = axios.create({
   headers: { Accept: 'application/json' },
 });
 
+const renovacaoApi = axios.create({ baseURL, timeout: 12000 });
+registrarRevogacao(renovacao => {
+  void renovacaoApi.post('/user/revogar-sessao', { renovacao }).catch(() => {});
+});
+
+let renovacaoAtual;
+function renovarSessao(sessao) {
+  if (renovacaoAtual?.segredo === sessao.renovacao) return renovacaoAtual.promessa;
+  const segredo = sessao.renovacao;
+  const promessa = renovacaoApi.post('/user/renovar-sessao', { renovacao: segredo })
+    .then(({ data }) => {
+      if (lerSessao()?.renovacao !== segredo) throw new Error('Sessão alterada.');
+      salvarSessao({ ...sessao, ...data });
+      return data.token;
+    })
+    .finally(() => { if (renovacaoAtual?.segredo === segredo) renovacaoAtual = undefined; });
+  renovacaoAtual = { segredo, promessa };
+  return promessa;
+}
+
 api.interceptors.request.use(config => {
   if (config.autenticado !== false) {
-    const token = config.token ?? lerSessao()?.token;
+    const sessao = lerSessao();
+    config.contaId ??= sessao?.id;
+    const token = (config.contaId === sessao?.id ? sessao?.token : null) ?? config.token;
     if (token) config.headers.set('Authorization', `Bearer ${token}`);
   }
   return config;
@@ -26,14 +48,28 @@ api.interceptors.request.use(config => {
 
 api.interceptors.response.use(
   resposta => resposta,
-  falha => {
+  async falha => {
     if (axios.isCancel(falha)) return Promise.reject(falha);
     const status = falha.response?.status;
     const corpo = falha.response?.data;
     const cabecalho = falha.config?.headers?.get('Authorization');
-    const token = lerSessao()?.token;
-    if (status === 401 && token && cabecalho === `Bearer ${token}`)
-      encerrarSessao();
+    const sessao = lerSessao();
+    const config = falha.config;
+    if (status === 401 && cabecalho && sessao && config?.contaId === sessao.id) {
+      if (!config.renovou && !config.signal?.aborted && sessao.renovacao) {
+        try {
+          config.renovou = true;
+          config.token = cabecalho === `Bearer ${sessao.token}`
+            ? await renovarSessao(sessao) : sessao.token;
+          return api.request(config);
+        } catch (erro) {
+          if (erro.response?.status !== 401) throw erro;
+          if (lerSessao()?.renovacao === sessao.renovacao) encerrarSessao(false);
+        }
+      } else if (cabecalho === `Bearer ${sessao.token}` && !config.signal?.aborted) {
+        encerrarSessao(false);
+      }
+    }
     const mensagem =
       corpo?.erro ||
       corpo?.mensagem ||

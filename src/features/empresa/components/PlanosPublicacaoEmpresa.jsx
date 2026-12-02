@@ -13,7 +13,7 @@ export default function PlanosPublicacaoEmpresa({
   const holofoteAtivo =
     holofote?.id === assinatura?.plano_id &&
     assinatura?.status === 'ativa' &&
-    Date.parse(assinatura.proxima_cobranca) > Date.now();
+    Boolean(assinatura.proxima_cobranca);
 
   return (
     <PaginaMvp
@@ -25,10 +25,9 @@ export default function PlanosPublicacaoEmpresa({
           <h2 className='flex items-center gap-2 font-titulo text-xl font-extrabold'>
             <Megaphone size={20} aria-hidden='true' /> Vitrine
           </h2>
-          <p className='mt-3 font-bold'>Cadastro gratuito</p>
+          <p className='mt-3 font-bold'>Publicação gratuita</p>
           <p className='mt-2 text-(--texto-apoio)'>
-            Publique serviços aprovados no marketplace. Comissão de 15% sobre
-            serviços fechados e pagos pelo I Agora.
+            Publique serviços aprovados sem custo. No MVP, a comissão de 15% é calculada ao confirmar uma contratação simulada.
           </p>
           <Botao
             como='a'
@@ -53,8 +52,7 @@ export default function PlanosPublicacaoEmpresa({
               <strong>{moeda(holofote.preco)}</strong> por mês
             </p>
             <p className='mt-2 text-(--texto-apoio)'>
-              Dê destaque à sua empresa no marketplace. Comissão de 12% sobre
-              serviços fechados e pagos pelo I Agora.
+              Divulgação paga dentro do catálogo. No MVP, o pagamento é simulado e a comissão cai para 12% nas contratações confirmadas.
             </p>
             <Botao
               como={Link}

@@ -22,7 +22,26 @@ export default function QuizAula({
   );
   const tentativa = tentativas.find(item => item.pontuacao == null);
   const resultados = tentativas.filter(item => item.pontuacao != null);
-  const ultima = resultados.at(-1);
+  const ultima = resultados.reduce(
+    (recente, item) => !recente || item.id > recente.id ? item : recente,
+    null
+  );
+  const revisao = servidor
+    ? banco.resultado_quiz?.find(item => item.tentativaId === ultima?.id)?.perguntas ?? []
+    : questoes.map(pergunta => {
+        const alternativasPergunta = banco.alternativa.filter(item => item.questao_id === pergunta.id);
+        const escolha = banco.resposta_quiz.find(item =>
+          item.tentativa_id === ultima?.id && item.questao_id === pergunta.id
+        );
+        const marcada = alternativasPergunta.find(item => item.id === escolha?.alternativa_id);
+        return {
+          questaoId: pergunta.id,
+          enunciado: pergunta.enunciado,
+          acertou: Boolean(marcada?.correta),
+          respostaMarcada: marcada?.texto,
+          respostasCorretas: alternativasPergunta.filter(item => item.correta).map(item => item.texto),
+        };
+      });
   const respostas = banco.resposta_quiz.filter(
     item => item.tentativa_id === tentativa?.id
   );
@@ -201,6 +220,17 @@ export default function QuizAula({
                 </strong>
               </div>
             </div>
+            {revisao.length > 0 && (
+              <ol className='grid gap-3' aria-label='Revisão das respostas'>
+                {revisao.map(item => (
+                  <li key={item.questaoId} className='rounded-lg bg-(--azul-fundo) p-3'>
+                    <p className='font-bold'>{item.acertou ? 'Acertou' : 'Errou'} — {item.enunciado}</p>
+                    <p>Sua resposta: {item.respostaMarcada ?? 'Sem resposta'}</p>
+                    <p>Resposta correta: {item.respostasCorretas.join(' · ') || 'Indisponível'}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
             {resultados.length > 1 && (
               <p className='aprendendo-total-tentativas'>
                 {resultados.length} tentativas · Melhor resultado:{' '}

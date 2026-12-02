@@ -14,12 +14,12 @@ export const trilhaMorar = [
     aulas: ['Planejando a mudança para morar sozinho'],
     pratica: [
       [
-        'Na etapa Organize a mudança, toque em Adicionar item e anote algo que já pode resolver, como separar documentos.',
+        'Confira a etapa Organize a mudança. Se quiser, use Adicionar item para anotar algo que já pode resolver.',
         '/minhajornada?etapa=mudanca',
         'Abrir Minha jornada',
       ],
       [
-        'Escolha algo que já pode fazer esta semana, como separar documentos. Use Adicionar item para anotar e marque quando fizer.',
+        'Escolha algo que já pode fazer esta semana, como separar documentos. Se quiser, anote no checklist.',
       ],
     ],
     pergunta: 'Preciso ter um imóvel escolhido para começar?',
@@ -36,7 +36,7 @@ export const trilhaMorar = [
     ],
     pratica: [
       [
-        'Ainda não tem renda? Não invente valores. Em Faça as contas, toque em Adicionar item e anote um próximo passo possível, como organizar documentos ou pesquisar oportunidades. Volte a este orçamento quando tiver números reais.',
+        'Ainda não tem renda? Use Se prepare para ver o checklist. Se quiser, anote um próximo passo. Use valores reais quando os tiver.',
         '/minhajornada?etapa=orcamento',
         'Anotar um próximo passo',
       ],
@@ -96,7 +96,7 @@ export const trilhaMorar = [
     aulas: [],
     pratica: [
       [
-        'Em Organize a mudança, toque em Adicionar item para montar a lista da primeira noite. Comece por roupa de cama, higiene, uma panela, prato e limpeza básica.',
+        'Confira a lista da primeira noite em Organize a mudança. Se quiser, use Adicionar item para incluir algo que faltou.',
         '/minhajornada?etapa=mudanca',
         'Abrir Minha jornada',
       ],
@@ -224,9 +224,9 @@ export const trilhaMorar = [
         'Abrir Meu perfil',
       ],
     ],
-    pergunta: 'Terminar as aulas troca automaticamente meu perfil?',
+    pergunta: 'Terminar os tutoriais troca automaticamente meu perfil?',
     resposta:
-      'Você escolhe quando atualizar Seu momento. As aulas servem para se preparar no seu ritmo.',
+      'Você escolhe quando atualizar Seu momento. Os tutoriais servem para se preparar no seu ritmo.',
   },
 ];
 

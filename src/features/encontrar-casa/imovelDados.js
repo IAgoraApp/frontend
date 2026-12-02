@@ -4,6 +4,15 @@ import { proximoId } from '../preparacao/modelo';
 import { tipoValorImovel } from '../preparacao/valorImovel';
 import { planoDoImovel } from '../financas-B/moradiaDados';
 
+export const etapasImovel = {
+  'de-olho': 'De olho',
+  contato: 'Contato feito',
+  visita: 'Visita agendada',
+  proposta: 'Favoritos/Proposta',
+  descartado: 'Descartados',
+  fechado: 'AGORA VAI',
+};
+
 export const opcoesMobilia = [
   ['mobiliado', 'Mobiliado'],
   ['parcial', 'Parcialmente mobiliado'],
@@ -17,6 +26,7 @@ export function salvarImovel(usuario, id, valores) {
     valor,
     valor_tipo,
     mobilia,
+    dados_anuncio,
     ...dadosEndereco
   } = valores;
   if (valor != null && !['mensal', 'total'].includes(valor_tipo))
@@ -86,7 +96,8 @@ export function salvarImovel(usuario, id, valores) {
       valor,
       valor_tipo,
       mobilia,
-      endereco_id,
+      dados_anuncio,
+      endereco_id: endereco_id ?? atual?.endereco_id ?? null,
     };
     if (atual) Object.assign(atual, registro);
     else banco.casa_desejada.push(registro);

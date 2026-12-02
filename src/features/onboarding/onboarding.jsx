@@ -1,5 +1,5 @@
 import { rotaPainelMoradia } from '../../app/dados/perfilNavegacao';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   lerEstadoPlataforma,
@@ -13,6 +13,8 @@ import {
 } from '../../app/dados/perfilNavegacao';
 import { salvarMomentoPerfil } from '../perfil/perfilDados';
 import { EtapaCadastro } from '../auth/components/EtapaCadastro';
+import CamposDadosPessoais from '../auth/components/CamposDadosPessoais';
+import { lerDadosPessoais } from '../auth/content';
 import { opcoesMomento } from './content';
 
 export function Integracao({ cadastro = false }) {
@@ -20,8 +22,22 @@ export function Integracao({ cadastro = false }) {
   const { state } = useLocation();
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
+  const [perfilCadastro, setPerfilCadastro] = useState(null);
+  const [tentar, setTentar] = useState(0);
+  const dadosPessoais = useRef(null);
   const conta = acessoLocal ? null : lerSessao();
   const sessao = conta?.tipo === 1 ? conta : null;
+  useEffect(() => {
+    if (!cadastro || !sessao?.cadastroPendente) return;
+    const controller = new AbortController();
+    contaApi('/perfis/user/' + sessao.id, { signal: controller.signal })
+      .then(setPerfilCadastro)
+      .catch(falha => {
+        if (!controller.signal.aborted) setErro(falha.message);
+      });
+    return () => controller.abort();
+  }, [cadastro, sessao, tentar]);
+
   if (!acessoLocal && sessao?.tipo !== 1)
     return <Navigate to='/login' replace />;
 
@@ -30,6 +46,8 @@ export function Integracao({ cadastro = false }) {
 
   async function escolherMomento(opcao) {
     if (salvando) return;
+    const formulario = dadosPessoais.current;
+    if (formulario && !formulario.reportValidity()) return;
     setSalvando(true);
     setErro('');
     try {
@@ -45,6 +63,12 @@ export function Integracao({ cadastro = false }) {
         const perfil = await contaApi(`/perfis/user/${sessao.id}`, {
           token: sessao.token,
         });
+        if (formulario && !perfil.dadosPessoaisCompletos) {
+          await contaApi('/perfis/' + perfil.id + '/dados-pessoais', {
+            metodo: 'PATCH',
+            dados: lerDadosPessoais(new FormData(formulario)),
+          });
+        }
         await contaApi(`/perfis/${perfil.id}`, {
           metodo: 'PATCH',
           token: sessao.token,
@@ -93,6 +117,18 @@ export function Integracao({ cadastro = false }) {
         <h1 id='titulo-moradia'>Em que momento você está?</h1>
         <p>Escolha o que melhor descreve sua relação com a casa hoje.</p>
         {erro && <p role='alert'>{erro}</p>}
+        {cadastro && sessao && !perfilCadastro && (
+          erro ? <button type='button' className='acesso-link' onClick={() => {
+            setErro('');
+            setTentar(atual => atual + 1);
+          }}>Tentar novamente</button> : <p role='status'>Carregando seu perfil.</p>
+        )}
+        {perfilCadastro && !perfilCadastro.dadosPessoaisCompletos && (
+          <form ref={dadosPessoais} className='acesso-campos'
+            aria-label='Complete seus dados pessoais' onSubmit={evento => evento.preventDefault()}>
+            <CamposDadosPessoais />
+          </form>
+        )}
         <section
           className='etapa-cadastro-momentos'
           aria-label='Escolha o seu momento de vida'
@@ -101,7 +137,7 @@ export function Integracao({ cadastro = false }) {
             <button
               key={opcao.id}
               type='button'
-              disabled={salvando}
+              disabled={salvando || Boolean(cadastro && sessao && !perfilCadastro)}
               onClick={() => escolherMomento(opcao)}
             >
               <img src={opcao.imagem} alt='' />

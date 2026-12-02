@@ -15,3 +15,11 @@ export const regrasSenha = [
     validar: senha => /[^a-zA-Z0-9\s]/.test(senha),
   },
 ];
+
+export function lerDadosPessoais(formulario) {
+  return {
+    nomeCompleto: String(formulario.get('nomeCompleto') ?? '').trim(),
+    cpf: String(formulario.get('cpf') ?? '').trim(),
+    dataNascimento: formulario.get('dataNascimento') || null,
+  };
+}

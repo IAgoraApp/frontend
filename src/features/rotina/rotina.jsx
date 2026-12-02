@@ -76,6 +76,13 @@ const visoesRotina = secoesRotina.flatMap(secao =>
   secao.links.map(([id]) => id)
 );
 
+function editorVindoDoCalendario(localizacao) {
+  const dia = localizacao.state?.novaTarefa;
+  return typeof dia === 'string' && analisarData(dia)
+    ? [{ type: 'criar', day: dia, key: localizacao.key }]
+    : [];
+}
+
 const tiposEspaco = ['criar', 'editar'];
 
 export default function Rotina() {
@@ -96,11 +103,13 @@ export default function Rotina() {
     () => analisarData(parametrosBusca.get('data')) ?? new Date()
   );
   const [mostrarTudo, setMostrarTudo] = useState(false);
-  const [modais, setModais] = useState([]);
+  const [modais, setModais] = useState(() => editorVindoDoCalendario(localizacao));
   const [chaveNavegacao, setChaveNavegacao] = useState(localizacao.key);
   if (chaveNavegacao !== localizacao.key) {
     setChaveNavegacao(localizacao.key);
-    setModais([]);
+    setModais(editorVindoDoCalendario(localizacao));
+    const dataNavegada = analisarData(parametrosBusca.get('data'));
+    if (dataNavegada) setMes(dataNavegada);
   }
   const indiceEspaco = modais.findLastIndex(entrada =>
     tiposEspaco.includes(entrada.type)
@@ -355,18 +364,23 @@ export default function Rotina() {
             className={`rotina-visao ${classesRotina.painelVisao}`}
           >
             {visao === 'geral' && (
-              <VisaoCalendario
-                mes={mes}
-                aoMudarMes={setMes}
-                ocorrencias={tarefasCalendario}
-                mostrarTudo={mostrarTudo}
-                aoMostrarTudo={setMostrarTudo}
-                aoEscolherMes={() => abrir('mes')}
-                aoCriar={dia => abrir('criar', undefined, { day: dia })}
-                aoAbrir={tarefa => abrir('detalhe', tarefa)}
-                aoConcluir={concluir}
-                aoDesfazer={desfazer}
-              />
+              <>
+                <VisaoCalendario
+                  key={localizacao.key}
+                  mes={mes}
+                  dataInicial={analisarData(parametrosBusca.get('data')) ? parametrosBusca.get('data') : undefined}
+                  aoMudarMes={setMes}
+                  ocorrencias={tarefasCalendario}
+                  mostrarTudo={mostrarTudo}
+                  aoMostrarTudo={setMostrarTudo}
+                  aoEscolherMes={() => abrir('mes')}
+                  aoCriar={dia => abrir('criar', undefined, { day: dia })}
+                  aoAbrir={tarefa => abrir('detalhe', tarefa)}
+                  aoConcluir={concluir}
+                  aoDesfazer={desfazer}
+                />
+                {preparacao && <GestaoRotina visao='categorias' />}
+              </>
             )}
             {visao === 'lista' && (
               <VisaoListaTarefas

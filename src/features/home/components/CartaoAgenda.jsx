@@ -73,6 +73,8 @@ export default function CartaoAgenda({ eventosDisponiveis = [], rotaVazia = '/ro
     month: 'long',
   });
   const nomeMesFormatado = nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1);
+  const inicioMes = chaveData(mesReferencia);
+  const dataPontoDePartida = dataSelecionada || (hoje.startsWith(inicioMes.slice(0, 7)) ? hoje : inicioMes);
 
   return (
     <div className='inicio-calendario rounded-xl border border-[#eef2f6] bg-white p-4 shadow-[0_2px_16px_rgba(16,42,67,0.05)] sm:p-5'>
@@ -276,6 +278,21 @@ export default function CartaoAgenda({ eventosDisponiveis = [], rotaVazia = '/ro
             </div>
           )}
         </div>
+      </div>
+      <div className='mt-4 flex flex-wrap items-center gap-3'>
+        <Link
+          to={'/rotina?data=' + dataPontoDePartida}
+          className='inline-flex min-h-11 items-center rounded-full border border-(--laranja-principal) px-4 text-sm font-bold text-(--laranja-principal) hover:bg-(--laranja-fundo)'
+        >
+          Abrir calendário
+        </Link>
+        <Link
+          to='/rotina'
+          state={{ novaTarefa: dataPontoDePartida }}
+          className='inline-flex min-h-11 items-center px-2 text-sm font-bold text-(--laranja-principal) hover:underline'
+        >
+          Adicionar tarefa
+        </Link>
       </div>
     </div>
   );

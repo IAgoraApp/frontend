@@ -85,7 +85,7 @@ export async function carregarMoradia(usuario, opcoes) {
 
 export async function salvarImovelApi(id, valores) {
   if (!valores) return salvarItem('/casas-desejadas', id);
-  const { titulo, descricao, tipo, valor, valor_tipo, mobilia } = valores;
+  const { titulo, descricao, tipo, valor, valor_tipo, mobilia, dados_anuncio, confirmado } = valores;
   const camposEndereco = [
     'rua',
     'numero',
@@ -113,6 +113,8 @@ export async function salvarImovelApi(id, valores) {
     valor,
     valorTipo: valor_tipo,
     mobilia,
+    dadosAnuncio: dados_anuncio,
+    confirmado,
     ...(temEndereco && { endereco }),
   });
   return resposta?.id ?? id;

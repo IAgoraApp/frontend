@@ -196,10 +196,10 @@ function AcessoIA({ pathname, state, sessao }) {
     <Container como='main' classe='py-8 sm:py-14'>
       <section className='mx-auto max-w-xl rounded-2xl border border-(--borda-suave) bg-(--azul-fundo) p-5 sm:p-8'>
         <Titulo como='h1' classe='text-2xl font-extrabold sm:text-3xl'>GORA, seu assistente com IA</Titulo>
-        {resultado === 'carregando' && <p className='mt-3' role='status'>Conferindo sua assinatura…</p>}
+        {resultado === 'carregando' && <p className='mt-3' role='status'>Conferindo seu acesso…</p>}
         {resultado === 'erro' && (
           <>
-            <p className='mt-3' role='alert'>Não foi possível conferir sua assinatura agora.</p>
+            <p className='mt-3' role='alert'>Não foi possível conferir seu acesso agora.</p>
             <Botao type='button' classe='mt-4' onClick={() => {
               setResultado('carregando');
               setTentativa(valor => valor + 1);
@@ -209,7 +209,7 @@ function AcessoIA({ pathname, state, sessao }) {
         {resultado === 'bloqueado' && (
           <>
             <p className='mt-3 flex items-center gap-2 font-bold text-(--azul-titulo)'>
-              <Lock size={18} aria-hidden='true' className='shrink-0' /> Disponível no plano pago
+              <Lock size={18} aria-hidden='true' className='shrink-0' /> Escolha um plano para continuar com a Gora
             </p>
             <p className='mt-2 text-(--texto-apoio)'>
               Use o assistente para planejar sua mudança, organizar tarefas e acompanhar os gastos da casa.

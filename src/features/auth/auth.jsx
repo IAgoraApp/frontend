@@ -11,7 +11,8 @@ import { contaApi, salvarSessao } from '../../app/dados/contaApi';
 import { rotaPainelMoradia, rotaPerfilMoradia } from '../../app/dados/perfilNavegacao';
 import fotoChaveiro from './assets/autenticacao-chaveiro.png';
 import EntrarComGoogle from './components/EntrarComGoogle';
-import { regrasSenha } from './content';
+import CamposDadosPessoais from './components/CamposDadosPessoais';
+import { lerDadosPessoais, regrasSenha } from './content';
 import './auth.css';
 
 const contasEstande = [
@@ -186,7 +187,10 @@ function FormularioAcesso({ params }) {
         if (cadastro) {
           const conta = await contaApi('/user/register', {
             metodo: 'POST',
-            dados: { email, senha, tipo: empresa ? 2 : 1 },
+            dados: {
+              email, senha, tipo: empresa ? 2 : 1,
+              ...(!empresa && lerDadosPessoais(dados)),
+            },
           });
           entrar(conta.sessao);
           return;
@@ -249,6 +253,7 @@ function FormularioAcesso({ params }) {
                 onSubmit={enviar}
                 noValidate={entradaLocal}
               >
+                {cadastro && !empresa && !entradaLocal && <CamposDadosPessoais />}
                 {!redefinicao && (
                   <label>
                     E-mail {empresa ? 'da empresa' : ''}

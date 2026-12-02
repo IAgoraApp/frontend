@@ -22,7 +22,7 @@ const dadosCabecalhoConsumidorA = {
     { nome: 'Rotina', rota: '/rotina' },
     { nome: 'Finanças', rota: '/financas' },
     { nome: 'Empresas e Serviços', rota: '/marketplace' },
-    { nome: 'IA', rota: '/ia' },
+    { nome: 'Gora', rota: '/ia' },
     { nome: 'Planos', rota: '/meus-planos' },
   ],
   botaoAcao: {
@@ -37,9 +37,10 @@ const dadosCabecalhoConsumidorB = {
   linksNavegacao: [
     { nome: 'Início', rota: '/home-b' },
     { nome: 'Minha jornada', rota: '/minhajornada' },
+    { nome: 'Minha Rotina', rota: '/rotina' },
     { nome: 'Finanças', rota: '/financas-b' },
     { nome: 'Empresas e Serviços', rota: '/marketplace' },
-    { nome: 'IA', rota: '/ia-b' },
+    { nome: 'Gora', rota: '/ia-b' },
     { nome: 'Planos', rota: '/meus-planos' },
   ],
   botaoAcao: {

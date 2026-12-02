@@ -36,7 +36,12 @@ export function salvarSessao(sessao) {
   publicar(sessao);
 }
 
-export function encerrarSessao() {
+let aoEncerrar;
+export function registrarRevogacao(handler) { aoEncerrar = handler; }
+
+export function encerrarSessao(revogar = true) {
+  const segredo = sessaoAtual?.renovacao;
+  if (revogar && segredo) aoEncerrar?.(segredo);
   sessionStorage.removeItem(chaveSessao);
   publicar(null);
 }

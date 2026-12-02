@@ -22,7 +22,11 @@ export async function carregarAprendizado(usuario, aulaId, opcoes) {
   ]);
   const perguntas = questoes.flat();
   const tentativasQuiz = tentativas.flat();
-  const [alternativas, respostas] = await Promise.all([
+  const resultadosRecentes = quizzes.flatMap(quiz => {
+    const tentativa = tentativasQuiz.find(item => item.quiz_id === quiz.id && item.pontuacao != null);
+    return tentativa ? [tentativa] : [];
+  });
+  const [alternativas, respostas, resultados] = await Promise.all([
     Promise.all(
       perguntas.map(questao =>
         listarApi(`/questoes/${questao.id}/alternativas`, opcoes)
@@ -33,6 +37,7 @@ export async function carregarAprendizado(usuario, aulaId, opcoes) {
         .filter(item => item.pontuacao == null)
         .map(item => listarApi(`/tentativas-quiz/${item.id}/respostas`, opcoes))
     ),
+    Promise.all(resultadosRecentes.map(item => contaApi(`/tentativas-quiz/${item.id}/resultado`, opcoes))),
   ]);
   return {
     ...base,
@@ -41,6 +46,7 @@ export async function carregarAprendizado(usuario, aulaId, opcoes) {
     alternativa: alternativas.flat(),
     tentativa_quiz: tentativasQuiz,
     resposta_quiz: respostas.flat(),
+    resultado_quiz: resultados,
   };
 }
 

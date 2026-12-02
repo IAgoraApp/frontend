@@ -28,6 +28,7 @@ const tipos = {
 
 export default function VisaoCalendario({
   mes,
+  dataInicial,
   aoMudarMes,
   ocorrencias,
   mostrarTudo,
@@ -40,7 +41,7 @@ export default function VisaoCalendario({
 }) {
   const { limpezas, transacoes } = useBancoMvp();
   const hoje = chaveData();
-  const [dataSelecionada, setDataSelecionada] = useState(hoje);
+  const [dataSelecionada, setDataSelecionada] = useState(dataInicial || hoje);
   const celulas = useRef(new Map());
   const dias = diasCalendario(mes);
   const mesAtual = chaveData(mes).slice(0, 7);
