@@ -59,7 +59,7 @@ export function CartaoEmpresa({ empresa, estado, prefixo = '' }) {
         <div>
           <h2>{empresa.nome}</h2>
           <span className='mercado-a-verificada'>
-            <BadgeCheck size={16} aria-hidden='true' /> Empresa verificada
+            {empresa.demonstracao ? 'Perfil fictício de demonstração' : <><BadgeCheck size={16} aria-hidden='true' /> Empresa verificada</>}
           </span>
         </div>
       </div>
@@ -102,7 +102,9 @@ export function PerfilEmpresaMarketplace({ empresa, acoes, situacao }) {
           <div className='mercado-a-perfil-identidade'>
             <MarcaEmpresa key={empresa.logo ?? 'padrao'} empresa={empresa} />
             <div>
-              {empresa.validado ? (
+              {empresa.demonstracao ? (
+                <p className='mercado-a-verificada'>Perfil fictício de demonstração</p>
+              ) : empresa.validado ? (
                 <p className='mercado-a-verificada'>
                   <BadgeCheck size={16} aria-hidden='true' /> Empresa verificada
                 </p>

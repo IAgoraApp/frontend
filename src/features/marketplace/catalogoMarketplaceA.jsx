@@ -167,7 +167,12 @@ export default function CatalogoMarketplaceA({
     );
   });
 
-  const exibidos = vitrineMvp ? resultados.slice(0, 3) : resultados;
+  const exibidos = vitrineMvp
+    ? [
+        ...resultados.filter(item => !item.demonstracao).slice(0, 2),
+        ...resultados.filter(item => item.demonstracao).slice(0, 1),
+      ].slice(0, 3)
+    : resultados;
 
   async function alternarFavorito(id) {
     if (alterando) return;
@@ -347,7 +352,7 @@ export default function CatalogoMarketplaceA({
                     <li key={s.id} className='mercado-a-cartao'>
                       <div className='mercado-a-cartao-foto'>
                         <FotoServico servico={s} />
-                        {!dentroDaEmpresa && !preparacao && (
+                        {!s.demonstracao && !dentroDaEmpresa && !preparacao && (
                           <button
                             type='button'
                             aria-label={`Favoritar ${s.titulo}`}
@@ -367,6 +372,11 @@ export default function CatalogoMarketplaceA({
                           <span>{nomeCategoria(s.categoria)}</span>
                           <NotaServico nota={s.nota} />
                         </div>
+                        {s.demonstracao && (
+                          <span className='self-start rounded-full bg-(--azul-fundo) px-2.5 py-1 text-xs font-bold text-(--azul-titulo)'>
+                            Exemplo fictício
+                          </span>
+                        )}
                         {s.holofote && (
                           <span className='self-start rounded-full bg-(--laranja-fundo) px-2.5 py-1 text-xs font-bold text-[#9d2c08]'>
                             Holofote

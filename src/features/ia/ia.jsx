@@ -600,7 +600,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
               <Sparkles size={22} />
             </span>
             <div>
-              <h1>I Agora IA</h1>
+              <h1>GORA</h1>
               <p>Um passo de cada vez.</p>
             </div>
           </div>
@@ -722,7 +722,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
           )}
         </div>
       </aside>
-      <section className='ia-espaco' aria-label='Chat com I Agora IA'>
+      <section className='ia-espaco' aria-label='Chat com GORA'>
         <header className='ia-topo'>
           <span>
             <Sparkles size={17} /> Seu assistente do dia a dia
@@ -771,7 +771,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
                   <div className='ia-autor'>
                     {mensagem.papel === 'assistente' && <Sparkles size={16} />}
                     <strong>
-                      {mensagem.papel === 'usuario' ? 'Você' : 'I Agora IA'}
+                      {mensagem.papel === 'usuario' ? 'Você' : 'GORA'}
                     </strong>
                   </div>
                   {mensagem.area && (
@@ -856,7 +856,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
                   <article className='ia-mensagem ia-mensagem-assistente ia-aguardando'>
                     <div className='ia-autor'>
                       <Sparkles size={16} />
-                      <strong>I Agora IA</strong>
+                      <strong>GORA</strong>
                     </div>
                     <div className='ia-indicador' role='status'>
                       <span className='ia-sr-only'>Preparando resposta</span>
@@ -902,7 +902,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
               </div>
             )}
             <label className='ia-sr-only' htmlFor='ia-mensagem'>
-              Sua mensagem para a I Agora IA
+              Sua mensagem para a GORA
             </label>
             <textarea
               id='ia-mensagem'

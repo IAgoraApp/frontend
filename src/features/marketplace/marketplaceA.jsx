@@ -31,6 +31,7 @@ import {
 } from './marketplaceDados';
 import AvaliacoesServico from './AvaliacoesServico';
 import ContatosMarketplaceA from './contatosMarketplaceA';
+import { empresasDemoHospedado, servicosDemoHospedado } from './servicosDemoHospedado';
 import './marketplaceA.css';
 
 export default function MarketplaceA({ dentroDaEmpresa = false }) {
@@ -44,11 +45,17 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
   const notificar = useAvisoPerfilA();
   const [contratar, setContratar] = useState(false);
   const [erroChat, setErroChat] = useState('');
-  const empresas = b.perfil_empresa.filter(e => e.validado);
+  const empresasReais = b.perfil_empresa.filter(e => e.validado);
+  const empresas = servidor
+    ? [...empresasReais, ...empresasDemoHospedado]
+    : empresasReais;
   const empresasPorId = new Map(empresas.map(e => [e.id, e]));
-  const servicos = b.servico.filter(s =>
+  const servicosReais = b.servico.filter(s =>
     servicoPublico(s, empresasPorId.get(s.empresa_id), undefined, b.publicacao_servico.filter(p => p.servico_id === s.id))
   );
+  const servicos = servidor
+    ? [...servicosDemoHospedado, ...servicosReais]
+    : servicosReais;
   const prefixo = dentroDaEmpresa ? '/empresa/marketplace' : '';
   const caminho = prefixo && pathname.startsWith(prefixo)
     ? (pathname.slice(prefixo.length) || '/marketplace') : pathname;
@@ -127,6 +134,7 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
         navegar('/servicos/' + servico.id, { replace: true, state });
     }
 
+    const demonstracao = Boolean(servico.demonstracao);
     const direto = pagamentoTeste && servico.tipo_preco === 'fixo' && Number(servico.preco) > 0;
     const pedidoAberto = !dentroDaEmpresa && b.servico_contratado.find(
       c =>
@@ -148,9 +156,11 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
               <h1>{servico.titulo}</h1>
               <p>{empresa.nome}</p>
             </div>
-            <a className='mercado-a-voltar-detalhe' href='#avaliacoes-servico'>
-              Ver avaliações
-            </a>
+            {!demonstracao && (
+              <a className='mercado-a-voltar-detalhe' href='#avaliacoes-servico'>
+                Ver avaliações
+              </a>
+            )}
           </div>
         </header>
         {erroChat && (
@@ -158,7 +168,7 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
             {erroChat}
           </p>
         )}
-        {!dentroDaEmpresa && (contratar || rotaContato) && !pedidoAberto && (
+        {!dentroDaEmpresa && !demonstracao && (contratar || rotaContato) && !pedidoAberto && (
           <SolicitarServico
             servico={servico}
             empresa={empresa}
@@ -213,17 +223,24 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
                 </p>
               )}
               <p className='mercado-a-servico-pagamento'>
-                {direto
+                {demonstracao
+                  ? 'Este anúncio é um exemplo fictício e não representa uma oferta real.'
+                  : direto
                   ? 'Confira o preço e confirme a contratação de teste nesta tela.'
                   : pagamentoTeste
                   ? 'Solicite o serviço e confira a proposta antes de confirmar o pagamento de teste.'
                   : 'Pagamento combinado diretamente com a empresa.'}
               </p>
-              {!dentroDaEmpresa && pagamentoTeste && pedidoAberto && (
+              {!dentroDaEmpresa && !demonstracao && pagamentoTeste && pedidoAberto && (
                 <AcordoServico key={pedidoAberto.id} pedido={pedidoAberto}
                   propostas={b.propostas_marketplace} userId={perfil?.user_id} />
               )}
-              {!dentroDaEmpresa && <div className='mercado-a-servico-acoes'>
+              {!dentroDaEmpresa && demonstracao && (
+                <p className='mvp-confirmacao' role='status'>
+                  Serviço fictício para demonstração. Não está disponível para contratação.
+                </p>
+              )}
+              {!dentroDaEmpresa && !demonstracao && <div className='mercado-a-servico-acoes'>
                 {chatLiberado(pedidoAberto) ? (
                   <button
                     type='button'

@@ -40,13 +40,11 @@ export default function FormularioTarefa({
   const pagina = apresentacao === 'pagina';
   const compacto = useEspacoCompacto() && pagina;
   const [etapa, setEtapa] = useState(0);
-  const etapas = ['Sua tarefa', 'Quando fazer', 'Detalhes'];
+  const etapas = ['Sua tarefa', 'Quando fazer'];
   const etapaCampo = nome =>
     ['title', 'category'].includes(nome)
       ? 0
-      : ['date', 'time', 'frequency'].includes(nome)
-        ? 1
-        : 2;
+      : 1;
 
   function irParaEtapa(proxima) {
     setEtapa(proxima);
@@ -151,7 +149,7 @@ export default function FormularioTarefa({
       )}
       <form
         onSubmit={evento => {
-          if (compacto && etapa < 2) {
+          if (compacto && etapa < etapas.length - 1) {
             evento.preventDefault();
             avancar();
           } else {
@@ -275,7 +273,7 @@ export default function FormularioTarefa({
             className={classesRotina.etapaFormulario}
             data-etapado={compacto}
             data-etapa='2'
-            hidden={compacto && etapa !== 2}
+            hidden={compacto && etapa !== 1}
           >
             {valores.frequency === 'weekly' && (
               <fieldset
@@ -371,7 +369,7 @@ export default function FormularioTarefa({
             {compacto && etapa > 0 ? 'Voltar' : tarefa ? 'Excluir' : 'Cancelar'}
           </BotaoRotina>
           <BotaoRotina type='submit'>
-            {compacto && etapa < 2
+            {compacto && etapa < etapas.length - 1
               ? 'Continuar'
               : tarefa
                 ? 'Salvar alterações'
