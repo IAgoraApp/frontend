@@ -18,9 +18,11 @@ export default function TrilhaMorar({
   const { hash, key } = useLocation();
   const guia = useGora();
   const titulo = useRef(null);
-  const indice = trilhaMorar.indexOf(etapa);
-  const anterior = trilhaMorar[indice - 1];
-  const proxima = trilhaMorar[indice + 1];
+  const roteiroGuiado = guia?.ordemEtapas?.map(id => trilhaMorar.find(item => item.id === id)).filter(Boolean);
+  const etapasVisiveis = roteiroGuiado?.length === trilhaMorar.length ? roteiroGuiado : trilhaMorar;
+  const indice = etapasVisiveis.indexOf(etapa);
+  const anterior = etapasVisiveis[indice - 1];
+  const proxima = etapasVisiveis[indice + 1];
   const aulasSelecionadas = aulasDaEtapa(etapa, aulas);
   const pratica =
     !temResidencia && etapa.semResidencia ? etapa.semResidencia : etapa.pratica;
@@ -45,7 +47,7 @@ export default function TrilhaMorar({
           className='trilha-morar-etapas'
           aria-label='Etapas para morar sozinho'
         >
-          {trilhaMorar.map((item, posicao) => (
+          {etapasVisiveis.map((item, posicao) => (
             <li key={item.id}>
               <Link
                 to={linkEtapa(item)}

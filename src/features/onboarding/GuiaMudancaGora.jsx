@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { contaApi } from '../../app/dados/contaApi';
 import { listarApi } from '../../app/dados/contratoApi';
-import { trilhaMorar, aulasDaEtapa } from '../aprendendo/capitulosMorar';
+import { etapasPorAssunto, trilhaMorar, aulasDaEtapa } from '../aprendendo/capitulosMorar';
 import retrato from '../rotina/assets/robot.png';
+import { ConversaGora } from './GoraGuia';
 import { ContextoGora } from './goraContext';
 import './goraGuia.css';
 
@@ -50,13 +50,15 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   const [remoto, setRemoto] = useState(null);
   const [locais, setLocais] = useState(() => anteriorLocal(chave));
   const chaveEntrada = chave + ':entrada';
-  const [entrada, setEntrada] = useState(() => lerEntrada(chaveEntrada).entrada ?? []);
-  const [guia, setGuia] = useState(() => lerEntrada(chaveEntrada).guia ?? local.pathname === '/aprendendo');
-  const [pausado, setPausado] = useState(() => Boolean(lerEntrada(chaveEntrada).pausado));
-  const [oculto, setOculto] = useState(() => Boolean(lerEntrada(chaveEntrada).oculto));
-  const [atividade, setAtividade] = useState(() => lerEntrada(chaveEntrada).atividade ?? null);
-  const [pratica, setPratica] = useState(() => lerEntrada(chaveEntrada).pratica ?? null);
-  const [parabens, setParabens] = useState(() => lerEntrada(chaveEntrada).parabens ?? null);
+  const [estadoEntrada] = useState(() => lerEntrada(chaveEntrada));
+  const [entrada, setEntrada] = useState(() => estadoEntrada.entrada ?? []);
+  const [etapaInicial, setEtapaInicial] = useState(() => estadoEntrada.etapaInicial ?? trilhaMorar[0]?.id);
+  const [guia, setGuia] = useState(() => estadoEntrada.guia ?? local.pathname === '/aprendendo');
+  const [pausado, setPausado] = useState(() => Boolean(estadoEntrada.pausado));
+  const [oculto, setOculto] = useState(() => Boolean(estadoEntrada.oculto));
+  const [atividade, setAtividade] = useState(() => estadoEntrada.atividade ?? null);
+  const [pratica, setPratica] = useState(() => estadoEntrada.pratica ?? null);
+  const [parabens, setParabens] = useState(() => estadoEntrada.parabens ?? null);
   const [erro, setErro] = useState('');
   const [tentativa, setTentativa] = useState(0);
   const gravando = useRef(false);
@@ -126,7 +128,9 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
     })), { id: etapa.id + ':dica:0', titulo: etapa.pergunta, fala: etapa.resposta }];
   }
 
-  const etapas = trilhaMorar.map(etapa => ({ ...etapa, passos: passosDaEtapa(etapa) }));
+  const indiceInicial = Math.max(0, trilhaMorar.findIndex(etapa => etapa.id === etapaInicial));
+  const roteiro = [...trilhaMorar.slice(indiceInicial), ...trilhaMorar.slice(0, indiceInicial)];
+  const etapas = roteiro.map(etapa => ({ ...etapa, passos: passosDaEtapa(etapa) }));
   const feita = passo => passo.feito || prontos.has(passo.id);
   const atual = etapas.find(etapa => etapa.passos.some(passo => !feita(passo)));
   const passo = atual?.passos.find(item => !feita(item));
@@ -138,12 +142,27 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   function mudarEntrada(dados) {
     salvarEntrada(chaveEntrada, dados);
     if ('entrada' in dados) setEntrada(dados.entrada);
+    if ('etapaInicial' in dados) setEtapaInicial(dados.etapaInicial);
     if ('guia' in dados) setGuia(dados.guia);
     if ('pausado' in dados) setPausado(dados.pausado);
     if ('oculto' in dados) setOculto(dados.oculto);
     if ('pratica' in dados) setPratica(dados.pratica);
     if ('atividade' in dados) setAtividade(dados.atividade);
     if ('parabens' in dados) setParabens(dados.parabens);
+  }
+
+  function escolherInicio(assunto) {
+    const inicio = etapasPorAssunto[assunto] ?? 'dinheiro';
+    mudarEntrada({
+      etapaInicial: inicio,
+      entrada: [],
+      guia: true,
+      pausado: false,
+      oculto: false,
+      pratica: null,
+      atividade: null,
+      parabens: null,
+    });
   }
 
   async function concluir(id) {
@@ -193,8 +212,6 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   }
 
   const pronto = !sessao || remoto;
-  if (trilha && pronto && !acessoJornada)
-    return <Navigate replace to='/financas-b?visao=dinheiro' />;
   const etapaSolicitada = etapas.find(item => item.id === params.get('etapa'));
   const etapaBloqueada = trilha && etapaSolicitada && atual && etapas.indexOf(etapaSolicitada) > etapas.indexOf(atual);
   if (pronto && etapaBloqueada)
@@ -203,6 +220,7 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   const contexto = {
     ativo, passo: emFinancas ? faltaFinancas.id.split(':')[1] : null,
     etapaAtual: atual?.id,
+    ordemEtapas: etapas.map(etapa => etapa.id),
     concluirPasso: evento => {
       if (evento === pratica?.evento) return concluir(pratica.id);
       if (ativo && emFinancas && faltaFinancas.id === 'financas:' + evento) return concluir(faltaFinancas.id);
@@ -212,31 +230,11 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
     concluirQuiz: id => atividade?.endsWith(':quiz:' + id) ? concluir(atividade)
       : passo?.id === atual?.id + ':quiz:' + id ? concluir(passo.id) : null,
   };
-  const boasVindas = pronto && conta && caminho === '/home-b' && !ativo && !pausado && atual;
+  const inicioGora = pronto && conta && caminho === '/home-b' && !ativo && !pausado && atual;
   const mostrar = pronto && ativo && (emFinancas || atual || parabens);
   return <ContextoGora.Provider value={contexto}>
     {children()}
-    {boasVindas && createPortal(
-      <div className='gora-camada gora-conversa'>
-        <section className='gora-balao gora-conversa-painel' aria-labelledby='gora-mudanca-boas-vindas'>
-          <div className='gora-balao-topo'>
-            <img className='gora-retrato' src={retrato} alt='' width='46' height='46' />
-            <span>Gora</span>
-          </div>
-          <h2 id='gora-mudanca-boas-vindas'>Vamos preparar sua mudança?</h2>
-          <p>{acessoJornada
-            ? 'Vou te acompanhar pela trilha para você aprender o que fazer antes de mudar.'
-            : 'Vamos começar pela renda e pelos gastos. Se ainda não tiver nenhum dos dois, eu te mostro como seguir.'}</p>
-          <div className='gora-acoes'>
-            <Link className='gora-primario' to={acessoJornada ? rotaTrilha(atual) : '/financas-b?visao=dinheiro'}
-              onClick={() => mudarEntrada({ guia: true, entrada: [] })}>
-              Começar com a Gora
-            </Link>
-          </div>
-        </section>
-      </div>,
-      document.body,
-    )}
+    {inicioGora && <ConversaGora escolher={escolherInicio} preparacao />}
     {erro && <aside className='gora-pratica' role='alert'>{erro}{!pronto && (
       <button type='button' onClick={() => { setErro(''); setTentativa(n => n + 1); }}>Tentar novamente</button>
     )}</aside>}
@@ -276,7 +274,7 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
         </div>
       </aside>
     )}
-    {pronto && !boasVindas && !ativo && !pausado && !trilha && atual && <Link className='gora-voltar-conversa' to={rotaTrilha(atual)}
+    {pronto && !inicioGora && !ativo && !pausado && !trilha && atual && <Link className='gora-voltar-conversa' to={rotaTrilha(atual)}
       onClick={() => mudarEntrada({ guia: true, entrada: [] })}>Continuar com a Gora</Link>}
   </ContextoGora.Provider>;
 }

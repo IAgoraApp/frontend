@@ -331,7 +331,7 @@ function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
   );
 }
 
-function ConversaGora({ escolher, fechar, preparacao, categorias, podeFechar = false }) {
+export function ConversaGora({ escolher, fechar, preparacao, categorias, podeFechar = false }) {
   const primeiraResposta = useRef(null);
   useEffect(() => primeiraResposta.current?.focus(), []);
   return createPortal(
