@@ -1,3 +1,4 @@
+import { useGora } from '../onboarding/goraContext';
 import { useDadosServidor } from '../../app/dados/contextoServidor';
 import { marcarComprado, salvarItemCompra, salvarListaCompras } from './cozinhaApi';
 import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
@@ -23,6 +24,7 @@ const camposLista = [{ nome: 'nome', rotulo: 'Nome da lista' }];
 
 export default function ComprasA({ banco, casaId }) {
   const servidor = useDadosServidor();
+  const guia = useGora();
   const [ocupado, setOcupado] = useState(false);
   const [params, setParams] = useSearchParams();
   const notificar = useAvisoPerfilA();
@@ -138,6 +140,7 @@ export default function ComprasA({ banco, casaId }) {
       }
     });
     notificar(valores.id ? 'Item atualizado.' : 'Item adicionado à lista.');
+    if (!valores.id) void guia?.concluirPasso('compras');
   }
 
   async function executar(acao) {

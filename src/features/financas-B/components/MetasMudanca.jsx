@@ -1,3 +1,4 @@
+import { useGora } from '../../onboarding/goraContext';
 import { EntradaData } from '../../../shared/ui/entradaData';
 import { useState } from 'react';
 import {
@@ -250,6 +251,7 @@ function EditorMeta({
   aoFinalizar,
 }) {
   const servidor = useDadosServidor();
+  const guia = useGora();
   const [salvando, setSalvando] = useState(false);
   const [rascunho, setRascunho] = useState(inicial);
   const [erro, setErro] = useState('');
@@ -311,6 +313,7 @@ function EditorMeta({
           : [...registro.metas, meta];
       });
       aoFinalizar('Meta salva.');
+      void guia?.concluirPasso('meta');
     } catch (falha) {
       setErro(falha.message);
     } finally {

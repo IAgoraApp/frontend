@@ -117,7 +117,12 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
     ]);
     return [...tutoriais, ...atividades.map(([fala, rota], i) => ({
       id: etapa.id + ':pratica:' + i, titulo: 'Vamos praticar?', fala, rota,
-      evento: rota?.startsWith('/rotina') ? 'tarefa' : rota === '/minhajornada/imoveis' && etapa.id === 'imovel' ? 'imovel' : null,
+      evento: rota?.startsWith('/rotina') ? 'tarefa'
+        : rota === '/minhajornada/imoveis' && etapa.id === 'imovel' ? 'imovel'
+        : rota === '/despensa' ? 'despensa'
+        : rota === '/cozinha?visao=compras' ? 'compras'
+        : rota?.includes('?visao=metas') ? 'meta'
+        : null,
     })), { id: etapa.id + ':dica:0', titulo: etapa.pergunta, fala: etapa.resposta }];
   }
 
@@ -240,6 +245,9 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
               {pratica.evento ? 'Continuar atividade' : 'Concluir e voltar à trilha'}
             </button>
           : <button className='gora-primario' type='button' onClick={abrirPasso}>{passo?.rota ? 'Abrir próximo passo' : 'Entendi'}</button>}
+          {pratica?.evento === 'imovel' && <button className='gora-opcao' type='button' onClick={() => concluir(pratica.id)}>
+            Ainda não tenho um imóvel em vista
+          </button>}
           {liberadoPular && <button className='gora-opcao' type='button' onClick={() => {
             mudarEntrada({ pausado: true, pratica: null, atividade: null, oculto: false });
           }}>Pular tutorial</button>}
