@@ -199,11 +199,6 @@
   animation: gora-aparecer 180ms ease-out both;
 }
 
-.gora-balao[data-no-topo='sim'] {
-  top: max(5.5rem, calc(env(safe-area-inset-top) + 5rem));
-  bottom: auto;
-}
-
 .gora-balao {
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
@@ -279,9 +274,6 @@
     bottom: max(72px, calc(env(safe-area-inset-bottom) + 56px));
   }
 
-  .gora-balao[data-no-topo='sim'] {
-    bottom: auto;
-  }
   .gora-voltar-conversa { bottom: 68px; }
 }
 

@@ -1,3 +1,4 @@
+import { acompanharGuia, posicionarBalao, retanguloVisivel } from './posicaoGuia';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, MousePointer2 } from 'lucide-react';
@@ -123,6 +124,7 @@ export default function GuiaSecao() {
   const [pausadoPorModal, setPausadoPorModal] = useState(false);
   const [aberto, setAberto] = useState(false);
   const ultimaSecao = useRef(null);
+  const balao = useRef(null);
   const tela = guiaDaTela(local.pathname, local.search);
   const destino = secaoDaRota(local.pathname);
   const secao = tela?.secao ?? destino?.secao ?? local.state?.guiaSecao;
@@ -152,7 +154,14 @@ export default function GuiaSecao() {
       setPausadoPorModal(false);
       return;
     }
-    let frame = 0;
+    let anterior = '';
+    function publicar(medida) {
+      const assinatura = JSON.stringify(medida);
+      if (assinatura !== anterior) {
+        anterior = assinatura;
+        setMedida(medida);
+      }
+    }
     let revelado = null;
     const visivel = item => item.getClientRects().length && !item.closest('[inert], [hidden]');
     function atualizar() {
@@ -162,39 +171,29 @@ export default function GuiaSecao() {
       setPausadoPorModal(modal);
       if (modal || !alvo) {
         revelado = null;
-        setMedida(null);
+        publicar(null);
         return;
       }
       const seletor = alvo.startsWith('css:')
         ? alvo.slice(4)
         : `[data-guia-secao-alvo="${alvo}"], [data-gora-alvo="${alvo}"]`;
       const elemento = [...document.querySelectorAll(seletor)].find(visivel);
-      if (!elemento) { setMedida(null); return; }
+      if (!elemento) { publicar(null); return; }
       if (elemento !== revelado) {
         revelado = elemento;
         const caixaInicial = elemento.getBoundingClientRect();
         if (caixaInicial.top < 0 || caixaInicial.bottom > window.innerHeight)
           elemento.scrollIntoView({ block: 'center', inline: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
-      const caixa = elemento.getBoundingClientRect();
-      const dentro = caixa.height > 0 && caixa.bottom > 0 && caixa.top < window.innerHeight;
-      setMedida(dentro ? {
-        left: Math.max(4, caixa.left - 5), top: Math.max(4, caixa.top - 5),
-        width: Math.min(window.innerWidth - 8, caixa.width + 10),
-        height: Math.min(window.innerHeight - 8, caixa.height + 10),
-        noTopo: caixa.top + caixa.height / 2 > window.innerHeight * .56,
-      } : null);
+      const retangulo = retanguloVisivel(elemento, 5);
+      if (!retangulo) { publicar(null); return; }
+      const [left, top, direita, fundo] = retangulo;
+      publicar({
+        left, top, width: direita - left, height: fundo - top,
+        balao: posicionarBalao(retangulo, balao.current),
+      });
     }
-    const agendar = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(atualizar); };
-    const observador = new MutationObserver(agendar);
-    observador.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'hidden', 'inert', 'aria-modal', 'data-espaco-ativo', 'data-guia-secao-alvo', 'data-gora-alvo'] });
-    window.addEventListener('scroll', agendar, true);
-    window.addEventListener('resize', agendar);
-    agendar();
-    return () => {
-      cancelAnimationFrame(frame); observador.disconnect();
-      window.removeEventListener('scroll', agendar, true); window.removeEventListener('resize', agendar);
-    };
+    return acompanharGuia(atualizar);
   }, [aberto, alvo, local.key, total]);
   function mudarPasso(proximo) {
     salvarProgresso(chaveProgresso, cicloDemo, String(proximo));
@@ -212,7 +211,7 @@ export default function GuiaSecao() {
     {medida && <div className='guia-secao-destaque' aria-hidden='true' style={{ left: medida.left, top: medida.top, width: medida.width, height: medida.height }}>
       <span className='guia-secao-seta'><MousePointer2 size={21} fill='currentColor' /></span>
     </div>}
-    <aside className='guia-secao' data-no-topo={medida?.noTopo ? 'sim' : undefined} aria-label={'Tutorial de ' + secao} aria-live='polite'>
+    <aside className='guia-secao' ref={balao} style={medida?.balao} aria-label={'Tutorial de ' + secao} aria-live='polite'>
       <div className='guia-secao-cabecalho'>
         <span className='guia-secao-icone'><img src={retratoGora} alt='' width='40' height='40' /></span>
         <div><strong>Guia rápido</strong><span>{secao}</span></div>

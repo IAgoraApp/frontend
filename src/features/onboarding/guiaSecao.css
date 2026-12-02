@@ -6,6 +6,8 @@
   bottom: max(1rem, env(safe-area-inset-bottom));
   width: min(25rem, calc(100vw - 2rem));
   padding: 1.15rem;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
   border: 1px solid #d8e2ea;
   border-top: 4px solid var(--laranja-principal, #bd310c);
   border-radius: 1rem;
@@ -37,7 +39,6 @@
   box-shadow: 0 3px 10px #0d1d3159;
   animation: guia-secao-apontar .8s ease-in-out 3;
 }
-.guia-secao[data-no-topo='sim'] { top: max(1rem, env(safe-area-inset-top)); bottom: auto; }
 
 .guia-secao-cabecalho { display: flex; align-items: center; gap: .7rem; }
 .guia-secao-icone {
@@ -80,7 +81,6 @@
 @media (max-width: 30rem) {
   .guia-secao { right: .6rem; bottom: max(.6rem, env(safe-area-inset-bottom)); width: calc(100vw - 1.2rem); }
   .guia-secao { max-height: min(18rem, calc(100dvh - 1.2rem)); overflow-y: auto; }
-  .guia-secao[data-no-topo='sim'] { top: max(.6rem, env(safe-area-inset-top)); bottom: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

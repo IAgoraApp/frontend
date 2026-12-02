@@ -1,3 +1,4 @@
+import { acompanharGuia, posicionarBalao, retanguloVisivel } from './posicaoGuia';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Check, MousePointer2, X } from 'lucide-react';
@@ -187,12 +188,11 @@ function RetratoGora() {
   </span>;
 }
 
-function useAlvoVisivel(nome, ativo) {
+function useAlvoVisivel(nome, ativo, balao) {
   const { key } = useLocation();
   const [medida, medir] = useState(null);
   useEffect(() => {
     if (!ativo) return;
-    let frame = 0;
     let alvoRevelado = null;
     let anterior = '';
     function atualizar() {
@@ -201,9 +201,9 @@ function useAlvoVisivel(nome, ativo) {
         ? ['[data-gora-alvo="area-inicial"]', '[data-gora-alvo="menu-principal"]']
         : nome ? ['[data-gora-alvo="' + nome + '"]'] : [];
       const alvo = seletores.flatMap(seletor => [...document.querySelectorAll(seletor)])
-        .find(elemento => elemento.getClientRects().length && !elemento.closest('[inert]'));
+        .find(elemento => elemento.getClientRects().length && !elemento.closest('[inert], [hidden]'));
       const identificador = alvo?.dataset.goraAlvo;
-      const { innerWidth: largura, innerHeight: altura } = window;
+      const altura = window.innerHeight;
       const caixa = !formulario && alvo?.getBoundingClientRect?.();
       if (nome !== 'aula-passo' && caixa?.height && alvo !== alvoRevelado) {
         alvoRevelado = alvo;
@@ -211,40 +211,22 @@ function useAlvoVisivel(nome, ativo) {
           alvo.scrollIntoView({ block: 'center', inline: 'nearest' });
         alvo.focus({ preventScroll: true });
       }
-      const retangulo = caixa?.height && caixa.bottom > 0 && caixa.top < altura
-        ? [Math.max(4, caixa.left - 6), Math.max(4, caixa.top - 6),
-          Math.min(largura - 4, caixa.right + 6), Math.min(altura - 4, caixa.bottom + 6)]
-        : null;
-      const assinatura = JSON.stringify([formulario, retangulo, altura, identificador]);
+      const retangulo = formulario ? null : retanguloVisivel(alvo, 6);
+      const posicao = posicionarBalao(retangulo, balao.current);
+      const assinatura = JSON.stringify([formulario, retangulo, identificador, posicao]);
       if (assinatura !== anterior) {
         anterior = assinatura;
-        medir({ nome, formulario, retangulo, altura, key, identificador });
+        medir({ nome, formulario, retangulo, key, identificador, posicao });
       }
     }
-    function agendar() {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(atualizar);
-    }
-    const observador = new MutationObserver(agendar);
-    observador.observe(document.body, {
-      childList: true, subtree: true, attributes: true,
-      attributeFilter: ['open', 'hidden', 'data-gora-alvo'],
-    });
-    window.addEventListener('scroll', agendar, true);
-    window.addEventListener('resize', agendar);
-    agendar();
-    return () => {
-      cancelAnimationFrame(frame);
-      observador.disconnect();
-      window.removeEventListener('scroll', agendar, true);
-      window.removeEventListener('resize', agendar);
-    };
-  }, [nome, ativo, key]);
+    return acompanharGuia(atualizar);
+  }, [nome, ativo, key, balao]);
   return ativo && medida?.nome === nome && medida?.key === key ? medida : null;
 }
 
 export function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos, areaInicial, acaoPrimaria, alternativa, pular }) {
-  const medida = useAlvoVisivel(plano.alvo, true);
+  const balao = useRef(null);
+  const medida = useAlvoVisivel(plano.alvo, true, balao);
   if (medida?.formulario) return createPortal(
     <span className='gora-execucao' role='status' aria-label='Gora aguarda a conclusão da atividade'>
       <RetratoGora />
@@ -262,7 +244,7 @@ export function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos, are
       >
         <span className='gora-seta' key={medida.identificador}><MousePointer2 size={20} fill='currentColor' /></span>
       </div>}
-      <aside className='gora-balao' data-no-topo={retangulo && fundo > medida.altura * 0.57 ? 'sim' : undefined}
+      <aside className='gora-balao' ref={balao} style={medida?.posicao}
         aria-label='Tutorial da GORA'>
         <div className='gora-balao-topo'>
           <RetratoGora key={titulo} />
