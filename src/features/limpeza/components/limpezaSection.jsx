@@ -238,6 +238,7 @@ export default function SecaoLimpeza() {
                 <div className='mt-5 flex flex-wrap gap-3'>
                   <BotaoCasa
                     secundario
+                    data-gora-alvo='limpeza'
                     onClick={() => navegar('biblioteca')}
                   >
                     Explorar guias
@@ -373,6 +374,7 @@ export default function SecaoLimpeza() {
                       <button
                         type='button'
                         key={item.id}
+                        data-gora-alvo='limpeza'
                         onClick={() => navegar('guia', item.id)}
                         className='overflow-hidden rounded-xl border border-[#dbe5ed] text-left hover:shadow-md'
                       >

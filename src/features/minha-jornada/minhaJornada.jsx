@@ -12,6 +12,7 @@ import { useDadosServidor } from '../../app/dados/contextoServidor';
 import { atualizarGuiaApi } from './jornadaApi';
 import { useBancoMvp } from '../../app/dados/bancoMvp';
 import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
+import { useGora } from '../onboarding/goraContext';
 import {
   AcaoFinancas,
   DialogoFinancas,
@@ -34,6 +35,7 @@ export default function MinhaJornada() {
   const [params, setParams] = useSearchParams();
   const [erro, setErro] = useState('');
   const notificar = useAvisoPerfilA();
+  const guia = useGora();
   const [editor, setEditor] = useState(null);
   const [fotoEtapa, setFotoEtapa] = useState(null);
   const [galeriaAberta, setGaleriaAberta] = useState(false);
@@ -74,10 +76,12 @@ export default function MinhaJornada() {
         await servidor.atualizar();
       } else atualizarGuia(usuario, etapa, acao, dados);
       setErro('');
-      if (acao === 'adicionar-item' && etapa?.id)
+      if (acao === 'adicionar-item' && etapa?.id) {
         window.dispatchEvent(new CustomEvent('iagora:jornada-item-adicionado', {
           detail: { etapaId: etapa.id },
         }));
+        void guia?.concluirPasso('jornada-item');
+      }
     } finally {
       setSalvando(false);
     }

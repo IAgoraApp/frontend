@@ -4,7 +4,7 @@ import { contaApi } from '../../app/dados/contaApi';
 import { listarApi } from '../../app/dados/contratoApi';
 import { etapasPorAssunto, trilhaMorar, aulasDaEtapa } from '../aprendendo/capitulosMorar';
 import retrato from '../rotina/assets/robot.png';
-import { ConversaGora } from './GoraGuia';
+import { BalaoGora, ConversaGora } from './GoraGuia';
 import { ContextoGora } from './goraContext';
 import './goraGuia.css';
 
@@ -20,6 +20,17 @@ const categoriasTrilha = {
   cozinha: 'cozinha',
   limpeza: 'limpeza',
   manutencao: 'manutencao',
+};
+const alvosAtividade = {
+  renda: 'renda',
+  gasto: 'gasto',
+  'jornada-item': 'jornada-adicionar-item',
+  tarefa: 'tarefa',
+  categoria: 'categoria',
+  imovel: 'imovel',
+  despensa: 'despensa',
+  compras: 'compras',
+  meta: 'meta',
 };
 
 function tutoriaisDaEtapa(etapa, aulas) {
@@ -121,6 +132,7 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
       id: etapa.id + ':pratica:' + i, titulo: 'Vamos praticar?', fala, rota,
       evento: rota?.startsWith('/rotina') ? 'tarefa'
         : rota === '/minhajornada/imoveis' && etapa.id === 'imovel' ? 'imovel'
+        : rota?.startsWith('/minhajornada') ? 'jornada-item'
         : rota === '/despensa' ? 'despensa'
         : rota === '/cozinha?visao=compras' ? 'compras'
         : rota?.includes('?visao=metas') ? 'meta'
@@ -206,7 +218,7 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
       mudarEntrada({ atividade: passo.id });
       navegar(passo.rota);
     } else {
-      mudarEntrada({ pratica: passo, oculto: Boolean(passo.evento) });
+      mudarEntrada({ pratica: passo, oculto: false });
       navegar(passo.rota);
     }
   }
@@ -232,6 +244,37 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   };
   const inicioGora = pronto && conta && caminho === '/home-b' && !ativo && !pausado && atual;
   const mostrar = pronto && ativo && (emFinancas || atual || parabens);
+  const alvo = emFinancas ? alvosAtividade[faltaFinancas.id.split(':')[1]]
+    : atividade || naAula ? 'aula-passo'
+    : pratica ? alvosAtividade[pratica.evento]
+      ?? (pratica.rota?.startsWith('/minhajornada') ? 'jornada-adicionar-item'
+        : pratica.rota?.startsWith('/limpeza') ? 'limpeza'
+        : pratica.rota?.startsWith('/marketplace') ? 'servico'
+        : pratica.rota?.startsWith('/cozinha') ? 'receita' : null)
+    : trilha ? 'trilha-morar-etapa-titulo' : null;
+  const planoGora = {
+    titulo: parabens ? 'Parabéns! Etapa concluída.'
+      : emFinancas ? faltaFinancas.titulo
+      : pratica?.titulo ?? passo?.titulo ?? 'Vamos seguir pela jornada',
+    fala: parabens ? parabens.titulo
+      : emFinancas ? faltaFinancas.fala
+      : pratica?.fala ?? passo?.fala ?? 'Abra o próximo passo para continuar aprendendo comigo.',
+    alvo,
+  };
+  const acaoPrimaria = parabens ? {
+    rotulo: atual ? 'Próxima etapa' : 'Abrir Minha Jornada',
+    aoClicar: () => {
+      mudarEntrada({ parabens: null });
+      navegar(atual ? rotaTrilha(atual) : '/minhajornada');
+    },
+  } : pratica ? {
+    rotulo: pratica.evento ? 'Aguardando sua ação' : 'Concluir e voltar à trilha',
+    aoClicar: () => pratica.evento ? mudarEntrada({ oculto: true }) : concluir(pratica.id),
+    ocultarComAlvo: Boolean(pratica.evento),
+  } : !emFinancas && !naAula ? {
+    rotulo: passo?.rota ? 'Abrir próximo passo' : 'Entendi',
+    aoClicar: abrirPasso,
+  } : null;
   return <ContextoGora.Provider value={contexto}>
     {children()}
     {inicioGora && <ConversaGora escolher={escolherInicio} preparacao />}
@@ -241,38 +284,18 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
     {pausado && trilha && <button className='gora-voltar-conversa' type='button' onClick={() => {
       mudarEntrada({ entrada: [], pausado: false, guia: true });
     }}>Retomar com a Gora</button>}
-    {mostrar && (oculto || naAula) ? (
+    {mostrar && oculto ? (
       <button type='button' className='gora-execucao' aria-label='Gora acompanha a atividade'
         onClick={() => mudarEntrada({ oculto: false })} style={{ pointerEvents: 'auto' }}><img src={retrato} alt='' width='44' height='44' /></button>
     ) : mostrar && (
-      <aside className='gora-pratica' aria-label='Orientação da Gora'>
-        <div className='gora-pratica-dica'>
-          <img src={retrato} alt='' width='44' height='44' />
-          <div>
-            <h2>{parabens ? 'Parabéns! Etapa concluída.' : emFinancas ? faltaFinancas.titulo : passo?.titulo}</h2>
-            <p>{parabens ? parabens.titulo : emFinancas ? faltaFinancas.fala : pratica?.fala ?? passo?.fala ?? 'Abra o tutorial ou quiz indicado para continuar.'}</p>
-          </div>
-        </div>
-        <div className='gora-acoes'>
-          {parabens ? <button className='gora-primario' type='button' onClick={() => {
-            mudarEntrada({ parabens: null }); navegar(atual ? rotaTrilha(atual) : '/minhajornada');
-          }}>{atual ? 'Próxima etapa' : 'Abrir Minha Jornada'}</button>
-          : emFinancas ? <button className='gora-opcao' type='button' onClick={() => concluir(faltaFinancas.id)}>
-              {faltaFinancas.id.endsWith('renda') ? 'Ainda não tenho renda' : 'Ainda não tenho gastos'}
-            </button>
-          : pratica ? <button className='gora-primario' type='button' onClick={() => pratica.evento
-              ? mudarEntrada({ oculto: true }) : concluir(pratica.id)}>
-              {pratica.evento ? 'Continuar atividade' : 'Concluir e voltar à trilha'}
-            </button>
-          : <button className='gora-primario' type='button' onClick={abrirPasso}>{passo?.rota ? 'Abrir próximo passo' : 'Entendi'}</button>}
-          {pratica?.evento === 'imovel' && <button className='gora-opcao' type='button' onClick={() => concluir(pratica.id)}>
-            Ainda não tenho um imóvel em vista
-          </button>}
-          {liberadoPular && <button className='gora-opcao' type='button' onClick={() => {
-            mudarEntrada({ pausado: true, pratica: null, atividade: null, oculto: false });
-          }}>Pular tutorial</button>}
-        </div>
-      </aside>
+      <BalaoGora plano={planoGora} acaoPrimaria={acaoPrimaria}
+        semRenda={emFinancas && faltaFinancas.id.endsWith('renda') ? () => concluir(faltaFinancas.id) : null}
+        semGastos={emFinancas && faltaFinancas.id.endsWith('gasto') ? () => concluir(faltaFinancas.id) : null}
+        alternativa={pratica?.evento === 'imovel' ? {
+          rotulo: 'Ainda não tenho um imóvel em vista',
+          aoClicar: () => concluir(pratica.id),
+        } : null}
+        pular={liberadoPular ? () => mudarEntrada({ pausado: true, pratica: null, atividade: null, oculto: false }) : null} />
     )}
     {pronto && !inicioGora && !ativo && !pausado && !trilha && atual && <Link className='gora-voltar-conversa' to={rotaTrilha(atual)}
       onClick={() => mudarEntrada({ guia: true, entrada: [] })}>Continuar com a Gora</Link>}
