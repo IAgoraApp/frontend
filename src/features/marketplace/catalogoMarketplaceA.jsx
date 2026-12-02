@@ -167,12 +167,7 @@ export default function CatalogoMarketplaceA({
     );
   });
 
-  const exibidos = vitrineMvp
-    ? [
-        ...resultados.filter(item => !item.demonstracao).slice(0, 2),
-        ...resultados.filter(item => item.demonstracao).slice(0, 1),
-      ].slice(0, 3)
-    : resultados;
+  const exibidos = resultados;
 
   async function alternarFavorito(id) {
     if (alterando) return;
@@ -334,7 +329,7 @@ export default function CatalogoMarketplaceA({
                 {ehEmpresa ? 'Serviços da empresa' : vitrineMvp ? 'Contratar serviços' : 'Serviços disponíveis'}
               </h2>
               <span role='status'>
-                {exibidos.length}{resultados.length > exibidos.length && ' de ' + resultados.length}{' '}
+                {exibidos.length}{' '}
                 {exibidos.length === 1 ? 'serviço' : 'serviços'}
               </span>
             </div>
@@ -450,11 +445,6 @@ export default function CatalogoMarketplaceA({
                   </Link>
                 )}
               </div>
-            )}
-            {vitrineMvp && resultados.length > exibidos.length && (
-              <Link className='mvp-link mt-4 inline-flex min-h-11 items-center' to={rotaCatalogo + '?todos=1'}>
-                Ver todos os serviços
-              </Link>
             )}
           </section>
         </div>
