@@ -283,3 +283,11 @@
   .gora-balao .gora-retrato,
   .gora-seta { animation: none; }
 }
+
+.gora-execucao {
+  position: fixed;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  z-index: 90;
+  pointer-events: none;
+}

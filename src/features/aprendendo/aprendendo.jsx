@@ -115,11 +115,12 @@ function Estudo({
   alternarConclusao,
   concluirPeloQuiz,
   quizAtivo,
+  quizInicial,
   alternarModo,
 }) {
   const guia = useGora();
   const [passo, setPasso] = useState(0);
-  const [indiceQuiz, setIndiceQuiz] = useState(0);
+  const [indiceQuiz, setIndiceQuiz] = useState(() => Math.max(0, quizzes.findIndex(item => item.id === quizInicial)));
   const blocos =
     aula.conteudo
       ?.split(/\n\s*\n/)
@@ -129,7 +130,7 @@ function Estudo({
   const pratica = bloco?.startsWith('Para praticar,');
   const tituloPasso = pratica
     ? 'Coloque em prática'
-    : (titulosEtapas[aula.categoria]?.[passo] ?? 'Nesta aula');
+    : (titulosEtapas[aula.categoria]?.[passo] ?? 'Neste tutorial');
 
   return (
     <div className='aprendendo-estudo'>
@@ -144,14 +145,14 @@ function Estudo({
         <div
           className='aprendendo-modos'
           role='group'
-          aria-label='Atividade da aula'
+          aria-label='Atividade do tutorial'
         >
           <button
             type='button'
             aria-pressed={!quizAtivo}
             onClick={() => alternarModo(false)}
           >
-            <BookOpen size={16} aria-hidden='true' /> Aula
+            <BookOpen size={16} aria-hidden='true' /> Tutorial
           </button>
           <button
             type='button'
@@ -185,7 +186,7 @@ function Estudo({
             banco={banco}
             executar={executar}
             usuario={usuario}
-            onConcluir={concluirPeloQuiz}
+            onConcluir={() => concluirPeloQuiz(quizzes[indiceQuiz].id)}
           />
         </div>
       ) : (
@@ -198,15 +199,15 @@ function Estudo({
                 </p>
                 <h3>{tituloPasso}</h3>
                 <p className='aprendendo-texto-aula'>
-                  {bloco.replace(/^\d+\.\s*/, '')}
+                  {bloco.replace(/^\d+\.\s*/, '').replace(/[ \t]+/g, ' ')}
                 </p>
               </>
             ) : (
-              <p>{aula.descricao}</p>
+              <p>{aula.descricao?.trim()}</p>
             )}
             {aula.video_url && (
               <a href={aula.video_url} className='aprendendo-voltar'>
-                <Play size={17} aria-hidden='true' /> Assistir à aula
+                <Play size={17} aria-hidden='true' /> Assistir ao tutorial
               </a>
             )}
           </div>
@@ -231,12 +232,12 @@ function Estudo({
                   type='button'
                   variante='contorno'
                   onClick={async () => {
-                    if (concluida && guia?.assuntoAula) guia.concluirAprendizado();
-                    else if (await alternarConclusao()) guia?.concluirAprendizado();
+                    if (concluida && (guia?.assuntoAula || guia?.etapaAtual)) guia.concluirAprendizado(aula.id);
+                    else if (await alternarConclusao()) guia?.concluirAprendizado(aula.id);
                   }}
                 >
                   <CircleCheck size={17} aria-hidden='true' />{' '}
-                  {concluida ? guia?.assuntoAula ? 'Entendi' : 'Reabrir aula' : 'Concluir aula'}
+                  {concluida ? guia?.assuntoAula || guia?.etapaAtual ? 'Entendi' : 'Reabrir tutorial' : 'Concluir tutorial'}
                 </Botao>
                 {quizzes.length > 0 ? (
                   <Botao type='button' onClick={() => alternarModo(true)}>
@@ -371,19 +372,19 @@ export default function Aprendendo() {
           <>
             <nav
               className='aprendendo-navegacao-aula'
-              aria-label='Navegação da aula'
+              aria-label='Navegação do tutorial'
             >
               <Link className='aprendendo-voltar' to={linkTrilha}>
                 <ArrowLeft size={17} aria-hidden='true' /> Voltar para a trilha
               </Link>
               {proxima && (
                 <Link className='aprendendo-voltar' to={'?aula=' + proxima.id + (consultaEtapa ? '&' + consultaEtapa : '')}>
-                  Próxima aula
+                  Próximo tutorial
                 </Link>
               )}
             </nav>
             <Estudo
-              key={aula.id}
+              key={aula.id + ':' + (params.get('quiz') ?? '')}
               aula={aula}
               quizzes={quizzes}
               banco={b}
@@ -391,13 +392,14 @@ export default function Aprendendo() {
               usuario={usuario}
               concluida={progresso.has(aula.id)}
               alternarConclusao={() => salvarConclusao(!progresso.has(aula.id))}
-              concluirPeloQuiz={async () => {
+              concluirPeloQuiz={async quizId => {
                 if (await salvarConclusao(true)) {
-                  guia?.concluirAprendizado();
-                  setParams(consultaEtapa);
+                  if (guia?.etapaAtual) await guia.concluirQuiz(quizId);
+                  else { guia?.concluirAprendizado(aula.id); setParams(consultaEtapa); }
                 }
               }}
               quizAtivo={params.get('modo') === 'quiz'}
+              quizInicial={Number(params.get('quiz'))}
               alternarModo={alternarModo}
             />
           </>
@@ -412,14 +414,14 @@ export default function Aprendendo() {
                   Prepare-se para morar sozinho
                 </h2>
                 <p>
-                  Aulas práticas para organizar seu dinheiro, escolher seu canto
+                  Tutoriais práticos para organizar seu dinheiro, escolher seu canto
                   e cuidar da casa.
                 </p>
                 {assunto && continuar ? (
                   <Link className='aprendendo-cta' data-gora-alvo='aula-inicio'
                     to={'?etapa=' + etapaSugerida.id + '&aula=' + continuar.id}>
                     <BookOpen size={18} aria-hidden='true' />
-                    <span>Abrir aula: {continuar.titulo}</span>
+                    <span>Abrir tutorial: {continuar.titulo}</span>
                   </Link>
                 ) : assunto ? (
                   <Link className='aprendendo-cta' data-gora-alvo='aula-inicio'
@@ -437,12 +439,12 @@ export default function Aprendendo() {
                 {aulas.length > 0 && (
                   <div className='aprendendo-progresso'>
                     <p>
-                      {concluidas} de {aulas.length} aulas concluídas
+                      {concluidas} de {aulas.length} tutoriais concluídos
                     </p>
                     <progress
                       max={aulas.length}
                       value={concluidas}
-                      aria-label='Progresso das aulas'
+                      aria-label='Progresso dos tutoriais'
                     />
                   </div>
                 )}
@@ -452,9 +454,9 @@ export default function Aprendendo() {
             <TrilhaMorar aulas={aulas} progresso={progresso} etapa={etapa} temResidencia={Boolean(casa)} />
             <section aria-labelledby='aprendendo-trilha-titulo'>
               <div className='aprendendo-cabecalho-trilha'>
-                <h2 id='aprendendo-trilha-titulo'>Biblioteca de aulas</h2>
+                <h2 id='aprendendo-trilha-titulo'>Biblioteca de tutoriais</h2>
                 <label>
-                  <span className='sr-only'>Filtrar aulas por progresso</span>
+                  <span className='sr-only'>Filtrar tutoriais por progresso</span>
                   <select
                     value={filtro}
                     onChange={evento => {
@@ -462,16 +464,16 @@ export default function Aprendendo() {
                       setInicio(0);
                     }}
                   >
-                    <option value='todas'>Todas as aulas</option>
-                    <option value='pendentes'>Aulas pendentes</option>
-                    <option value='concluidas'>Aulas concluídas</option>
+                    <option value='todas'>Todos os tutoriais</option>
+                    <option value='pendentes'>Tutoriais pendentes</option>
+                    <option value='concluidas'>Tutoriais concluídos</option>
                   </select>
                 </label>
                 <div className='aprendendo-setas-trilha'>
                   <button
                     type='button'
                     className='aprendendo-seta'
-                    aria-label='Ver aulas anteriores'
+                    aria-label='Ver tutoriais anteriores'
                     disabled={primeiro === 0}
                     onClick={() => setInicio(primeiro - 1)}
                   >
@@ -480,7 +482,7 @@ export default function Aprendendo() {
                   <button
                     type='button'
                     className='aprendendo-seta'
-                    aria-label='Ver mais aulas'
+                    aria-label='Ver mais tutoriais'
                     disabled={primeiro === ultimoInicio}
                     onClick={() => setInicio(primeiro + 1)}
                   >
@@ -511,11 +513,11 @@ export default function Aprendendo() {
                           <span className='aprendendo-cartao-rodape'>
                             {b.quiz.some(quiz => quiz.aula_id === item.id) ? (
                               <>
-                                <ListChecks size={15} aria-hidden='true' /> Aula
+                                <ListChecks size={15} aria-hidden='true' /> Tutorial
                                 e quiz
                               </>
                             ) : (
-                              'Aula'
+                              'Tutorial'
                             )}
 
                           </span>
@@ -528,8 +530,8 @@ export default function Aprendendo() {
                 <EstadoVazio
                   titulo={
                     aulas.length
-                      ? 'Nenhuma aula neste filtro'
-                      : 'Nenhuma aula disponível'
+                      ? 'Nenhum tutorial neste filtro'
+                      : 'Nenhum tutorial disponível'
                   }
                 />
               )}

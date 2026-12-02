@@ -1,4 +1,3 @@
-import { encerrarSessao } from '../../../app/dados/contaApi';
 import { useDadosServidor } from '../../../app/dados/contextoServidor';
 import { enviarImagemEmpresa, salvarEnderecoComercial, salvarPerfilEmpresa, validarPerfilEmpresa } from '../empresaApi';
 import {
@@ -316,10 +315,6 @@ export default function PerfilEmpresa({
             Cadastrar perfil da empresa
           </h1>
         )}
-        {servidor && <Botao type='button' variante='contorno' onClick={() => {
-          encerrarSessao();
-          navegar('/login', { replace: true });
-        }}>Sair da conta</Botao>}
         <div className='grid min-w-0 gap-4'>
           <NavegacaoPerfil areas={areas} rota='/empresa/perfil' visao={atual} />
           {atual !== 'perfil' ? (

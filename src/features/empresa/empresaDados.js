@@ -44,10 +44,8 @@ export function selecionarContaEmpresaLocal(b, email) {
 
 function aplicarPerfil(b, userId, dados) {
   const empresa = empresaDoUsuario(b, userId);
-  const cnpj = dados.cnpj?.replace(/\D/g, '');
-  if (!/^\d{14}$/.test(cnpj ?? ''))
-    throw new Error('Informe os 14 dígitos do CNPJ.');
-  if (b.perfil_empresa.some(e => e.user_id !== userId && e.cnpj === cnpj))
+  const cnpj = dados.cnpj?.trim().toUpperCase().replace(/[./-]/g, '') || null;
+  if (cnpj && b.perfil_empresa.some(e => e.user_id !== userId && e.cnpj === cnpj))
     throw new Error('CNPJ já cadastrado.');
   const perfil = { ...dados, cnpj };
   if (empresa) Object.assign(empresa, perfil);

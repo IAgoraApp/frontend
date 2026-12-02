@@ -11,7 +11,7 @@ export const descricaoGuia =
 export const etapasGuia = [
   {
     id: 'orcamento',
-    titulo: 'Faça as contas',
+    titulo: 'Se prepare',
     categoria: 'financas',
     foto: fotoPlanejamento,
     descricao: 'Descubra quanto cabe no seu mês e na sua reserva.',
@@ -95,7 +95,7 @@ export const etapasGuia = [
         'Confira o que já tem e liste os ingredientes de algumas refeições fáceis.',
       ],
     ],
-    apoio: { rota: '/aprendendo', rotulo: 'Abrir aulas sobre a casa' },
+    apoio: { rota: '/aprendendo', rotulo: 'Abrir tutoriais sobre a casa' },
   },
   {
     id: 'compras',
@@ -197,35 +197,13 @@ export function encontrarGuia(banco, usuario) {
 }
 
 const referencias = {
-  'Revise o contrato e a vistoria': [
-    'Lei do Inquilinato',
-    'https://www.planalto.gov.br/ccivil_03/leis/l8245.htm',
-  ],
-  'Peça orçamentos com o mesmo escopo': [
-    'Orientações da Secretaria Nacional do Consumidor',
-    'https://www.gov.br/mj/pt-br/assuntos/seus-direitos/consumidor',
-  ],
+  'Revise o contrato e a vistoria': ['Ver imóveis desejados', rotaImoveis],
+  'Peça orçamentos com o mesmo escopo': ['Ver empresas e serviços', '/marketplace'],
 
-  'Liste sua renda e seus gastos fixos': [
-    'Orçamento pessoal no Banco Central',
-    'https://www.bcb.gov.br/meubc/faqs/s/educacao-financeira-sub',
-  ],
-  'Separe despesas fixas e variáveis': [
-    'Orçamento na prática com a CAIXA',
-    'https://www.caixa.gov.br/educacao-financeira/voce/orcamento-pratica/Paginas/default.aspx',
-  ],
-  'Compare dois cenários de moradia': [
-    'Caderno de Educação Financeira',
-    'https://www.bcb.gov.br/pre/pef/port/caderno_cidadania_financeira.pdf',
-  ],
-  'Planeje como guardar e reaproveitar alimentos': [
-    'Boas práticas para alimentos na Anvisa',
-    'https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/alimentos/manuais-guias-e-orientacoes/',
-  ],
-  'Confirme o funcionamento dos serviços': [
-    'Orientações da ANP sobre gás de botijão',
-    'https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/cartilhas-e-guias/gas-de-botijao-glp-10-orientacoes-para-garantir-seus-direitos-e-sua-seguranca',
-  ],
+  'Separe despesas fixas e variáveis': ['Abrir Finanças', '/financas-b?visao=dinheiro'],
+  'Compare dois cenários de moradia': ['Abrir Finanças', '/financas-b?visao=dinheiro'],
+  'Planeje como guardar e reaproveitar alimentos': ['Abrir Cozinha', '/cozinha'],
+  'Confirme o funcionamento dos serviços': ['Abrir tutoriais de segurança', '/aprendendo?etapa=manutencao'],
 };
 
 export const fotosEtapa = etapasGuia.filter(
@@ -279,6 +257,8 @@ export function lerGuia(banco, usuario) {
       );
     return {
       ...registro,
+      titulo: id === 'orcamento' && ['Faça as contas', 'Faça suas contas'].includes(registro.titulo)
+        ? base.titulo : registro.titulo,
       id,
       registroId: salvo ? registro.id : undefined,
       tarefas,

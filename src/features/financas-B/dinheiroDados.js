@@ -66,10 +66,16 @@ export const centavos = valor => Math.round(Number(valor ?? 0) * 100);
 export function custosDoPlano(imovel, custos) {
   if (tipoValorImovel(imovel) !== 'mensal' || imovel.valor == null)
     return custos;
+  const extras = [
+    ['Condomínio', imovel.dados_anuncio?.condominio],
+    ['IPTU', imovel.dados_anuncio?.iptu],
+  ].filter(([, valor]) => valor != null);
+  const substituidos = new Set(extras.map(([nome]) => nome.toLocaleLowerCase('pt-BR')));
   return [
-    ...custos.filter(
-      item => !(item.tipo === 'mensal' && ehAluguelMensal(item))
-    ),
+    ...custos.filter(item => !(item.tipo === 'mensal' && (
+      ehAluguelMensal(item) || substituidos.has(item.nome?.trim().toLocaleLowerCase('pt-BR'))
+    ))),
+    ...extras.map(([nome, valor]) => ({ tipo: 'mensal', categoria: 'moradia', nome, valor })),
     {
       tipo: 'mensal',
       categoria: 'moradia',

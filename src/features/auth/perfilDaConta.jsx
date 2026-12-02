@@ -14,7 +14,7 @@ import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
 import { rotaPerfilMoradia } from '../../app/dados/perfilNavegacao';
 import { acessoLocal } from '../../app/dados/acessoLocal';
 import { cadastrarEmpresaLocal } from '../empresa/empresaDados';
-import { validarCnpj, validarTelefoneComercial } from '../empresa/validacaoComercial';
+import { validarTelefoneComercial } from '../empresa/validacaoComercial';
 import { EtapaCadastro } from './components/EtapaCadastro';
 import fotoProfissional from '../empresa/assets/ServiceCover.png';
 import './auth.css';
@@ -101,8 +101,7 @@ function EditorPerfil({ sessao, empresa, cadastro, local = false }) {
     try {
       if (!nome) throw new Error('Informe o nome do perfil.');
       if (empresa) {
-        const cnpj = perfil.id && dados.cnpj === perfil.cnpj
-          ? perfil.cnpj : validarCnpj(dados.cnpj);
+        const cnpj = dados.cnpj?.trim() ?? '';
         const telefone = perfil.id && dados.telefone === perfil.telefone
           ? perfil.telefone : validarTelefoneComercial(dados.telefone);
         if (cadastro && !complemento) {
@@ -256,12 +255,11 @@ function EditorPerfil({ sessao, empresa, cadastro, local = false }) {
           {empresa ? (
             <>
               <label>
-                CNPJ
+                CNPJ (opcional)
                 <input
                   name='cnpj'
-                  defaultValue={perfil.cnpj}
+                  defaultValue={perfil.cnpj ?? ''}
                   autoCapitalize='characters'
-                  required
                   maxLength={18}
                 />
               </label>

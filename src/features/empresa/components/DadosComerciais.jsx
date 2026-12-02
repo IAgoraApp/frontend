@@ -1,4 +1,4 @@
-import { validarCnpj, validarTelefoneComercial } from '../validacaoComercial';
+import { validarTelefoneComercial } from '../validacaoComercial';
 import { useDadosServidor } from '../../../app/dados/contextoServidor';
 import { salvarPerfilEmpresa } from '../empresaApi';
 import ImagemMarketplace from '../../marketplace/ImagemMarketplace';
@@ -99,7 +99,7 @@ const secoes = [
     Icone: Building2,
     campos: [
       { nome: 'nome', rotulo: 'Nome da empresa', limite: 150 },
-      { nome: 'cnpj', rotulo: 'CNPJ', limite: 18 },
+      { nome: 'cnpj', rotulo: 'CNPJ (opcional)', limite: 18, obrigatorio: false },
       { nome: 'categoria', rotulo: 'Categoria', limite: 150 },
       {
         nome: 'descricao',
@@ -215,8 +215,6 @@ export default function DadosComerciais({
           descricao,
           local,
         } = valores;
-        const cnpjCanonico = empresa && cnpj === empresa.cnpj
-          ? cnpj : validarCnpj(cnpj);
         const telefoneCanonico = empresa && telefone === empresa.telefone
           ? telefone : validarTelefoneComercial(telefone);
         if (site && !/^https?:\/\//i.test(site))
@@ -235,7 +233,7 @@ export default function DadosComerciais({
         }
         const dados = {
           nome,
-          cnpj: cnpjCanonico,
+          cnpj: cnpj?.trim() ?? '',
           categoria,
           telefone: telefoneCanonico,
           email_comercial,

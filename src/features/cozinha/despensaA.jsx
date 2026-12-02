@@ -1,3 +1,4 @@
+import { useGora } from '../onboarding/goraContext';
 import { useDadosServidor } from '../../app/dados/contextoServidor';
 import { salvarEstoque } from './cozinhaApi';
 import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
@@ -15,6 +16,7 @@ export default function DespensaA() {
   const { b: banco, casa } = useBancoMvp();
   const casaId = casa?.id;
   const servidor = useDadosServidor();
+  const guia = useGora();
   const [busca, setBusca] = useState('');
   const notificar = useAvisoPerfilA();
   const [editor, setEditor] = useState(null);
@@ -187,6 +189,7 @@ export default function DespensaA() {
             aoSalvar={mensagem => {
               setAdicionando(false);
               notificar(mensagem);
+              void guia?.concluirPasso('despensa');
             }}
           />
         )}

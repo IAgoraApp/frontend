@@ -1,6 +1,9 @@
 import { useDadosServidor } from '../../app/dados/contextoServidor';
 import { encerrarSessao } from '../../app/dados/sessao';
 import { salvarIdentidade, salvarPerfilPessoal, vincularEndereco } from './perfilApi';
+import CamposDadosPessoais from '../auth/components/CamposDadosPessoais';
+import { lerDadosPessoais } from '../auth/content';
+import { contaApi } from '../../app/dados/contaApi';
 import { useAvisoPerfilA } from '../../app/avisos/avisosPerfilA';
 import { useState } from 'react';
 import {
@@ -160,6 +163,9 @@ export default function PerfilA() {
                       }}
                     />
                   </div>
+                  {servidor && (perfil.dados_pessoais_completos ? (
+                    <p className='mt-4 text-sm text-(--texto-apoio)'>Idade: {perfil.idade} anos</p>
+                  ) : <CompletarIdentificacao perfil={perfil} servidor={servidor} notificar={notificar} />)}
                 </section>
                 <div className='grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]'>
                   <section
@@ -338,5 +344,36 @@ export default function PerfilA() {
       </main>
       <Rodape variante='compacto' />
     </>
+  );
+}
+
+function CompletarIdentificacao({ perfil, servidor, notificar }) {
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState('');
+
+  async function enviar(evento) {
+    evento.preventDefault();
+    if (salvando) return;
+    const dados = lerDadosPessoais(new FormData(evento.currentTarget));
+    setSalvando(true);
+    setErro('');
+    try {
+      await contaApi('/perfis/' + perfil.id + '/dados-pessoais', { metodo: 'PATCH', dados });
+      await servidor.atualizar();
+      notificar('Dados pessoais cadastrados.');
+    } catch (falha) {
+      setErro(falha.message);
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  return (
+    <form className='acesso-campos mt-5' onSubmit={enviar} aria-label='Completar dados pessoais'>
+      <p>Complete seus dados para habilitar a contratação de serviços.</p>
+      <CamposDadosPessoais nome={perfil.nome} />
+      {erro && <p role='alert'>{erro}</p>}
+      <Botao type='submit' disabled={salvando}>Completar dados</Botao>
+    </form>
   );
 }

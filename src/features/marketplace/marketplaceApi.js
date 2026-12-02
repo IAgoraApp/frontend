@@ -16,10 +16,14 @@ export async function carregarMarketplace(detalhe, profissional, opcoes) {
       profissional ? [] : listarApi('/minhas-avaliacoes', opcoes),
     ]);
   const chat = chats.find(item => item.id === detalhe.chat);
+  const pedido = contratacoes.find(item =>
+    item.servico_id === detalhe.servico && ['pendente', 'aceito', 'em_andamento'].includes(item.status)
+  );
+  const acordoId = chat?.contratado_id ?? pedido?.id;
   const [mensagens, propostas, avaliacoesServico] = await Promise.all([
     chat ? listarApi(`/chats-servico/${chat.id}/mensagens`, opcoes) : [],
-    chat?.contratado_id
-      ? listarApi(`/contratacoes/${chat.contratado_id}/propostas`, opcoes)
+    acordoId
+      ? listarApi(`/contratacoes/${acordoId}/propostas`, opcoes)
       : [],
     servicos.some(servico => servico.id === detalhe.servico)
       ? listarApi(`/servicos/${detalhe.servico}/avaliacoes`, opcoes)
@@ -69,6 +73,14 @@ export function pedirAtendimento(id, dados) {
     metodo: 'POST',
     dados,
   });
+}
+
+export function solicitarServicoSemChat(id, dados) {
+  return contaApi('/servicos/' + id + '/contratar', { metodo: 'POST', dados });
+}
+
+export function contratarServicoDiretoEmTeste(id, dados) {
+  return contaApi(`/servicos/${id}/contratar-direto-teste`, { metodo: 'POST', dados });
 }
 
 export function salvarMensagem(id, mensagem) {

@@ -50,8 +50,8 @@ export function ResumoPlataforma({ banco, preparacao = false }) {
             b.progresso_aula.filter(
               item => item.user_id === usuario && item.concluida
             ).length,
-            'aula concluída',
-            'aulas concluídas'
+            'tutorial concluído',
+            'tutoriais concluídos'
           ),
           '/aprendendo',
         ],

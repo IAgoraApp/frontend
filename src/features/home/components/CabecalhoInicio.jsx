@@ -38,30 +38,28 @@ export default function CabecalhoInicio({
         </div>
       </div>
 
-      <nav
-        className='inicio-ferramentas'
-        aria-label='Ferramentas'
-        data-preparacao={atalhos.length === 4}
-      >
-        {atalhos.map(item => (
-          <Link key={item.rota} to={item.rota}>
-            {item.Icone ? (
-              <item.Icone
-                size={24}
-                aria-hidden='true'
-                className='shrink-0 text-(--azul-principal)'
-              />
-            ) : (
-              <span
-                aria-hidden='true'
-                className='inicio-ferramentas-icone'
-                style={{ '--ferramenta-icone': `url("${item.icone}")` }}
-              />
-            )}
-            {item.rotulo}
-          </Link>
-        ))}
-      </nav>
+      {atalhos?.length > 0 && (
+        <nav className='inicio-ferramentas' aria-label='Ferramentas'>
+          {atalhos.map(item => (
+            <Link key={item.rota} to={item.rota}>
+              {item.Icone ? (
+                <item.Icone
+                  size={24}
+                  aria-hidden='true'
+                  className='shrink-0 text-(--azul-principal)'
+                />
+              ) : (
+                <span
+                  aria-hidden='true'
+                  className='inicio-ferramentas-icone'
+                  style={{ '--ferramenta-icone': `url("${item.icone}")` }}
+                />
+              )}
+              {item.rotulo}
+            </Link>
+          ))}
+        </nav>
+      )}
     </>
   );
 }

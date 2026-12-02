@@ -4,9 +4,9 @@ import { MenuLateralCasa } from '../../app/layouts/components/casaNavigation';
 import { rotaImoveis, rotaJornada, rotaOrcamento } from './rotasMudanca';
 
 const secoes = [
+  { rota: '/aprendendo', nome: 'Aprendendo a Morar', Icone: BookOpen, links: [] },
   { rota: rotaJornada, nome: 'Minha jornada', Icone: ClipboardList, links: [] },
   { rota: rotaImoveis, nome: 'Imóveis desejados', Icone: House, links: [] },
-  { rota: '/aprendendo', nome: 'Aprendendo a morar', Icone: BookOpen, links: [] },
 ];
 
 export default function MenuPreparacao() {

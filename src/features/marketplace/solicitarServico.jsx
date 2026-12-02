@@ -1,5 +1,5 @@
 import { useDadosServidor } from '../../app/dados/contextoServidor';
-import { pedirAtendimento } from './marketplaceApi';
+import { contratarServicoDiretoEmTeste, pedirAtendimento, solicitarServicoSemChat } from './marketplaceApi';
 import { useState } from 'react';
 import {
   alterarBancoMarketplace,
@@ -21,6 +21,7 @@ export default function SolicitarServico({
 }) {
   const servidor = useDadosServidor();
   const pagamentoTeste = servidor && import.meta.env.VITE_IAGORA_ESTANDE === 'true';
+  const direto = pagamentoTeste && servico.tipo_preco === 'fixo' && Number(servico.preco) > 0;
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   const [usarNovoEndereco, setUsarNovoEndereco] = useState(!endereco);
@@ -64,11 +65,20 @@ export default function SolicitarServico({
       )
         throw new Error('Confira o endereço, o CEP e a sigla do estado.');
       if (servidor) {
-        const chat = await pedirAtendimento(servico.id, {
+        const pedido = {
           descricao, dataAgendamento: data, endereco: novoEndereco,
           enderecoId: novoEndereco ? null : endereco?.id,
-        });
-        chatId = chat.id;
+        };
+        if (direto) {
+          await contratarServicoDiretoEmTeste(servico.id, { ...pedido, valor: Number(servico.preco) });
+          await aoEnviar(null, true);
+          return;
+        }
+        if (pagamentoTeste) {
+          await solicitarServicoSemChat(servico.id, pedido);
+        } else {
+          chatId = (await pedirAtendimento(servico.id, pedido)).id;
+        }
       } else alterarBancoMarketplace(db => {
         const atual = db.servico.find(s => s.id === servico.id);
         const prestador = db.perfil_empresa.find(
@@ -121,7 +131,7 @@ export default function SolicitarServico({
         );
         chatId = garantirChat(db, pedido, atual.empresa_id).id;
       });
-      aoEnviar(chatId);
+      await aoEnviar(chatId);
     } catch (falha) {
       setErro(falha.message);
     } finally {
@@ -130,7 +140,7 @@ export default function SolicitarServico({
   }
 
   return (
-    <DialogoMarketplace titulo={pagamentoTeste ? 'Solicitar serviço' : 'Iniciar conversa'} aoFechar={aoFechar}>
+    <DialogoMarketplace titulo={direto ? 'Contratar serviço' : pagamentoTeste ? 'Solicitar serviço' : 'Iniciar conversa'} aoFechar={aoFechar}>
       <div className='mercado-a-dialogo-contexto'>
         <MarcaEmpresa empresa={empresa} />
         <div>
@@ -206,14 +216,14 @@ export default function SolicitarServico({
         </fieldset>
         <div className='mercado-a-pedido-nota'>
           <strong>Como funciona</strong>
-          <p>
-            Ao enviar, uma conversa deste serviço será aberta para combinar os
-            detalhes.
-          </p>
-          {pagamentoTeste ? <p>Você confere a proposta da empresa antes de pagar.</p> : <label>
+          {direto ? <p>Você vai confirmar a contratação e o pagamento demonstrativo aqui. Nenhum valor será cobrado.</p> : (
+            <p>{pagamentoTeste ? 'Confira o andamento, a proposta e a confirmação nesta página. Use a conversa se precisar falar com a empresa.'
+              : 'Ao enviar, uma conversa deste serviço será aberta para combinar os detalhes.'}</p>
+          )}
+          {!direto && (pagamentoTeste ? <p>Você confere a proposta da empresa antes de confirmar o pagamento de teste.</p> : <label>
             <input type='checkbox' name='ciente' required /> Estou ciente de que
             o pagamento é combinado e feito diretamente com a empresa.
-          </label>}
+          </label>)}
         </div>
         {erro && (
           <p className='mvp-confirmacao' role='alert'>
@@ -222,7 +232,7 @@ export default function SolicitarServico({
         )}
         <div className='mercado-a-contato-acoes'>
           <button type='submit' disabled={enviando} className='mvp-primario'>
-            {pagamentoTeste ? 'Enviar solicitação' : 'Abrir conversa'}
+            {direto ? 'Confirmar contratação de teste' : pagamentoTeste ? 'Enviar solicitação' : 'Abrir conversa'}
           </button>
           <button type='button' className='mvp-link' onClick={aoFechar}>
             Voltar

@@ -21,7 +21,6 @@ export default function EditorReceita({
     itens.map(item => ({ ...item, chave: item.id }))
   );
   const [erro, setErro] = useState('');
-  const visibilidade = receita?.status === 'publicada' ? 'privada' : 'rascunho';
 
   function atualizarIngrediente(chave, campo, valor) {
     setIngredientes(lista =>
@@ -39,7 +38,6 @@ export default function EditorReceita({
     const preparo = campos.get('preparo').trim();
     const selecionado = campos.get('arquivo');
     const arquivo = selecionado?.name ? selecionado : null;
-    const modo = campos.get('visibilidade');
 
     if (!nome || !preparo) {
       setErro('Preencha o nome e o modo de preparo.');
@@ -63,7 +61,7 @@ export default function EditorReceita({
         nome, preparo, descricao: campos.get('descricao').trim(),
         tipo: campos.get('tipo') || null,
         ...(campos.has('removerImagem') && { imagem: '' }),
-        status: modo === 'rascunho' ? 'rascunho' : 'publicada',
+        status: receita?.status ?? 'rascunho',
       };
       const id = servidor
         ? await salvarReceitaApi(dados, ingredientes, usuario, arquivo)
@@ -217,7 +215,7 @@ export default function EditorReceita({
       </fieldset>
 
       <fieldset>
-        <legend>Preparo e visibilidade</legend>
+        <legend>Preparo</legend>
         <label>
           Modo de preparo
           <textarea
@@ -227,13 +225,6 @@ export default function EditorReceita({
             rows={5}
             required
           />
-        </label>
-        <label>
-          Visibilidade
-          <select name='visibilidade' defaultValue={visibilidade}>
-            <option value='rascunho'>Rascunho</option>
-            <option value='privada'>Privada — só você pode ver</option>
-          </select>
         </label>
         {receita?.publica && (
           <p>Ao salvar, sua receita sai do catálogo público.</p>

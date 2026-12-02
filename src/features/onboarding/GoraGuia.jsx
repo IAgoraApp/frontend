@@ -22,7 +22,7 @@ const assuntos = {
   basico: {
     escolha: 'Quero aprender por onde começar',
     titulo: 'Vamos entender os primeiros passos',
-    fala: 'Comece pensando no lugar onde quer morar, no que precisa levar e no que vai fazer na primeira semana. Separei uma aula sobre como organizar a mudança.',
+    fala: 'Comece pensando no lugar onde quer morar, no que precisa levar e no que vai fazer na primeira semana. Separei um tutorial sobre como organizar a mudança.',
   },
   essenciais: {
     escolha: 'O que preciso ter em casa?',
@@ -114,10 +114,10 @@ function planoDoGuia(passo, preparacao, categorias, aulas, { pathname, search })
     return {
       titulo: naAula ? 'Vamos aprender na prática' : assunto.titulo,
       fala: noQuiz ? 'Volte ao texto para ver a primeira orientação. O quiz fica disponível para depois.'
-        : naAula ? 'Leia cada parte e use o botão abaixo do texto. No final, toque em Concluir aula para seguir comigo.' : assunto.fala,
+        : naAula ? 'Leia cada parte e use o botão abaixo do texto. No final, toque em Concluir tutorial para seguir comigo.' : assunto.fala,
       alvo: noQuiz ? null : naAula ? 'aula-passo' : 'aula-inicio',
       rota: noQuiz ? rotaAula : aulaIndicada ? rotaAula : rotaEtapa,
-      acao: noQuiz ? 'Voltar ao texto' : aulaIndicada ? 'Abrir aula' : 'Ver passo a passo',
+      acao: noQuiz ? 'Voltar ao texto' : aulaIndicada ? 'Abrir tutorial' : 'Ver passo a passo',
       encerrarAoAbrir: !aulaIndicada,
     };
   }
@@ -245,7 +245,12 @@ function useAlvoVisivel(nome, ativo) {
 
 function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos }) {
   const medida = useAlvoVisivel(plano.alvo, true);
-  if (medida?.formulario) return null;
+  if (medida?.formulario) return createPortal(
+    <span className='gora-execucao' role='status' aria-label='Gora aguarda a conclusão da atividade'>
+      <RetratoGora />
+    </span>,
+    document.body,
+  );
   const retangulo = medida?.retangulo;
   const [esquerda, topo, direita, fundo] = retangulo ?? [];
   const noMenu = medida?.identificador === 'menu-principal';
@@ -293,38 +298,21 @@ function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos }) {
 
 function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
   const [recolhido, setRecolhido] = useState(false);
-  const [concluida, setConcluida] = useState(false);
   const { pathname, search } = useLocation();
-  const etapaChecklist = etapa === 'dinheiro' ? 'orcamento'
-    : ['primeiro-passo', 'essenciais'].includes(etapa) ? 'mudanca' : null;
-  useEffect(() => {
-    function concluirPratica(evento) {
-      if (etapaChecklist && evento.detail?.etapaId === etapaChecklist)
-        setConcluida(true);
-    }
-    window.addEventListener('iagora:jornada-item-adicionado', concluirPratica);
-    return () => window.removeEventListener('iagora:jornada-item-adicionado', concluirPratica);
-  }, [etapaChecklist]);
+  const noChecklist = pathname === '/minhajornada';
   const noDestino = voltarRota === pathname + search;
-  const alvoAdicionar = pathname === '/minhajornada' && noDestino && etapaChecklist
-    ? 'jornada-adicionar-item' : null;
-  const medida = useAlvoVisivel(alvoAdicionar, Boolean(alvoAdicionar) && !concluida && !recolhido);
-  const retangulo = medida?.retangulo;
-  const [esquerda, topo, direita, fundo] = retangulo ?? [];
   const conteudoDica = <div className='gora-pratica-dica' id='gora-pratica-fala' hidden={recolhido}>
     <RetratoGora />
     <div>
-      <h2>{concluida ? 'Boa! Seu próximo passo ficou anotado.' : 'Vamos praticar?'}</h2>
-      <p>{concluida
-        ? 'Você já pode acompanhar esse item em Minha jornada e voltar à trilha quando quiser.'
-        : fala}</p>
+      <h2>Vamos praticar?</h2>
+      <p>{noChecklist ? 'Use o checklist para acompanhar a etapa. Se quiser, use Adicionar item para anotar algo que faltou.' : fala}</p>
     </div>
   </div>;
   const acoes = <div className='gora-acoes'>
     <Link className='gora-primario' to={rotaAulas + '?etapa=' + etapa + '#trilha-morar-etapa-titulo'}>
       Voltar à trilha
     </Link>
-    {voltarRota && !noDestino && !concluida && <Link className='gora-opcao' to={voltarRota}>
+    {voltarRota && !noDestino && !noChecklist && <Link className='gora-opcao' to={voltarRota}>
       Continuar em {voltarAcao || 'Minha jornada'}
     </Link>}
     <button type='button' className='gora-opcao' aria-controls='gora-pratica-fala'
@@ -332,19 +320,6 @@ function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
       {recolhido ? 'Mostrar dica da GORA' : 'Recolher dica'}
     </button>
   </div>;
-  if (retangulo && !medida?.formulario) {
-    return createPortal(
-      <div className='gora-camada'>
-        <div className='gora-spotlight' aria-hidden='true'
-          style={{ left: esquerda, top: topo, width: direita - esquerda, height: fundo - topo }}>
-          <span className='gora-seta'><MousePointer2 size={20} fill='currentColor' /></span>
-        </div>
-        <aside className='gora-balao' data-no-topo={fundo > medida.altura * 0.57 ? 'sim' : undefined}
-          aria-label='Orientação da GORA'>{conteudoDica}{acoes}</aside>
-      </div>,
-      document.body,
-    );
-  }
   return (
     <aside className='gora-pratica' aria-label='Prática com a GORA'>
       {conteudoDica}{acoes}

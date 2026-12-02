@@ -7,6 +7,7 @@ import { lerSessao } from '../dados/contaApi';
 import ProvedorAvisosPerfilA from '../avisos/provedorAvisosPerfilA';
 import LayoutAplicacao from './appLayout';
 import GoraGuia from '../../features/onboarding/GoraGuia';
+import GuiaMudancaGora from '../../features/onboarding/GuiaMudancaGora';
 
 const rotasCompartilhadas = /^\/(rotina|checklists|casa|limpeza|cozinha|despensa|marketplace|buscar|categoria|categorias|servicos|empresas|servicos-contratados|meus-contatos|favoritos)(\/|$)/;
 const rotasPreparacao = new Set([
@@ -76,6 +77,10 @@ export default function LayoutUsuario({
       <ProvedorAvisosPerfilA>
         {destino && destino !== caminho
           ? <Navigate to={destino + search + hash} replace />
+          : preparacao ? <GuiaMudancaGora key={contaGora + ':mudanca'} conta={contaGora}
+              perfil={perfil} banco={b} sessao={acessoLocal ? null : sessao}>
+              {layout}
+            </GuiaMudancaGora>
           : <GoraGuia key={contaGora + ':' + preparacao}
               conta={contaGora}
               preparacao={preparacao}

@@ -37,7 +37,8 @@ import fotoApartamento from './assets/apartamento-vila-mariana.jpg';
 import fotoStudio from './assets/studio-sp-iagora.jpg';
 import '../casa/casaA.css';
 import EditorImovel from './EditorImovel';
-import { opcoesMobilia } from './imovelDados';
+import { useGora } from '../onboarding/goraContext';
+import { etapasImovel, opcoesMobilia } from './imovelDados';
 
 const camposPrevisao = [
   {
@@ -55,14 +56,19 @@ function salvarPrevisao(usuario, data) {
 export default function EncontrarCasa() {
   const { b, perfil } = useBancoMvp();
   const servidor = useDadosServidor();
+  const guia = useGora();
   const [excluindo, setExcluindo] = useState(false);
   const [params, setParams] = useSearchParams();
+  const [modalidade, setModalidade] = useState('todas');
+  const [comparar, setComparar] = useState([]);
   const [editor, setEditor] = useState(null);
   const [editarPrevisao, setEditarPrevisao] = useState(false);
   const [excluir, setExcluir] = useState(false);
   const [erro, setErro] = useState('');
   const usuario = perfil?.user_id;
-  const imoveis = listar(b, 'casa_desejada', usuario);
+  const imoveis = listar(b, 'casa_desejada', usuario)
+    .filter(item => modalidade === 'todas' || tipoValorImovel(item) === modalidade);
+  const comparados = imoveis.filter(item => comparar.includes(item.id));
   const imovel =
     imoveis.find(item => item.id === Number(params.get('imovel'))) ??
     imoveis[0];
@@ -75,6 +81,17 @@ export default function EncontrarCasa() {
   const dataPrevista = lerPrevisaoMudanca(b, usuario);
   const rotaPlano = linkOrcamento('plano', imovel?.id);
   const resumo = resumirOrcamento(b, usuario, imovel);
+
+  function custoMensal(item) {
+    const extras = item.dados_anuncio;
+    if (!extras || item.valor == null || extras.condominio == null || extras.iptu == null) return 'A confirmar';
+    return moeda(Number(item.valor) + Number(extras.condominio) + Number(extras.iptu));
+  }
+
+  function precoPorMetro(item) {
+    const area = Number(item.dados_anuncio?.area);
+    return area > 0 && item.valor != null ? moeda(Number(item.valor) / area) : 'A confirmar';
+  }
 
   function selecionarImovel(indiceDestino) {
     const destino = imoveis[indiceDestino];
@@ -152,6 +169,41 @@ export default function EncontrarCasa() {
           </button>
         </section>
       )}
+
+      <section className='grid gap-4 mt-4 mb-5' aria-label='Organizar e comparar imóveis'>
+        <label className='flex gap-2 items-center'>
+          Modalidade
+          <select value={modalidade} onChange={e => { setModalidade(e.target.value); setComparar([]); }}>
+            <option value='todas'>Todas</option><option value='mensal'>Aluguel</option><option value='total'>Compra</option>
+          </select>
+        </label>
+        <p>AGORA VAI é reservado aos imóveis com contrato de compra ou aluguel fechado.</p>
+        <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+          {Object.entries(etapasImovel).map(([id, rotulo]) => {
+            const grupo = imoveis.filter(item => (item.dados_anuncio?.etapa || 'de-olho') === id);
+            return grupo.length > 0 && <section key={id} className={painel}>
+              <h3 className='font-bold'>{rotulo}</h3>
+              <ul>{grupo.map(item => <li key={item.id} className='flex flex-wrap items-center gap-3 mt-2'>
+                <button type='button' className='mvp-link' onClick={() => selecionarImovel(imoveis.indexOf(item))}>{item.titulo}</button>
+                <label><input type='checkbox' checked={comparar.includes(item.id)}
+                  onChange={e => setComparar(atuais => e.target.checked ? [...atuais, item.id] : atuais.filter(chave => chave !== item.id))} /> Comparar</label>
+              </li>)}</ul>
+            </section>;
+          })}
+        </div>
+        {comparados.length > 1 && <div className='overflow-x-auto'>
+          <table className='w-full text-left'>
+            <caption className='font-bold text-left'>Comparação de imóveis</caption>
+            <thead><tr><th>Imóvel</th><th>Localização</th><th>Valor</th><th>Área</th><th>Total mensal ou valor por m²</th></tr></thead>
+            <tbody>{comparados.map(item => <tr key={item.id}>
+              <th>{item.titulo}</th><td>{item.dados_anuncio?.localizacao || 'A confirmar'}</td>
+              <td>{item.valor == null ? 'A confirmar' : moeda(item.valor)}</td>
+              <td>{item.dados_anuncio?.area ? item.dados_anuncio.area + ' m²' : 'A confirmar'}</td>
+              <td>{tipoValorImovel(item) === 'mensal' ? custoMensal(item) : precoPorMetro(item)}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>}
+      </section>
       {!imovel ? (
         <EstadoVazio
           titulo='Nenhum imóvel cadastrado'
@@ -194,11 +246,11 @@ export default function EncontrarCasa() {
                 tipo: imovel.tipo ?? 'Tipo a definir',
               }}
               foto={
-                /studio|kitnet/i.test(imovel.tipo)
+                imovel.dados_anuncio?.foto || (/studio|kitnet/i.test(imovel.tipo)
                   ? fotoStudio
-                  : fotoApartamento
+                  : fotoApartamento)
               }
-              legendaFoto='Foto de referência de um imóvel'
+              legendaFoto={imovel.dados_anuncio?.foto ? 'Foto informada para o anúncio' : 'Foto de referência de um imóvel'}
             >
               <p className='imoveis-status-mobilia'>
                 <Sofa size={17} aria-hidden='true' />{' '}
@@ -206,7 +258,9 @@ export default function EncontrarCasa() {
               </p>
               <div className='imoveis-endereco'>
                 <MapPin size={19} aria-hidden='true' />
-                {endereco ? (
+                {imovel.dados_anuncio?.localizacao
+                  ? <span>{imovel.dados_anuncio.localizacao}</span>
+                  : endereco ? (
                   <div>
                     <strong>
                       {[endereco.cidade, endereco.estado]
@@ -252,6 +306,12 @@ export default function EncontrarCasa() {
               </div>
             )}
           </div>
+          {imovel.dados_anuncio && <section className={painel}>
+            {imovel.dados_anuncio.link && <a className='mvp-link' href={imovel.dados_anuncio.link} target='_blank' rel='noopener noreferrer'>Abrir anúncio</a>}
+            {Object.entries({ quartos: 'Quartos', caracteristicas: 'Características', pros: 'Prós', contras: 'Contras', visita: 'Visita' })
+              .filter(([campo]) => imovel.dados_anuncio[campo] != null && imovel.dados_anuncio[campo] !== '')
+              .map(([campo, rotulo]) => <p key={campo}><strong>{rotulo}</strong> · {imovel.dados_anuncio[campo]}</p>)}
+          </section>}
           <ResumoMvp
             itens={[
               [
@@ -355,8 +415,7 @@ export default function EncontrarCasa() {
         <EditorImovel
           usuario={usuario}
           imovel={editor}
-          endereco={b.endereco.find(item => item.id === editor.endereco_id)}
-          aoSalvar={id => setParams({ imovel: id })}
+          aoSalvar={id => { setParams({ imovel: id }); setEditor(null); void guia?.concluirPasso('imovel'); }}
           aoFechar={() => setEditor(null)}
           aoExcluir={
             editor.id

@@ -326,12 +326,6 @@ export default function MinhaJornada() {
                 <p aria-live='polite'>
                   {ativa.feitas} de {ativa.tarefas.length} itens concluídos
                 </p>
-                {ativa.apoio && (
-                  <Link to={ativa.apoio.rota}>
-                    {ativa.apoio.rotulo}{' '}
-
-                  </Link>
-                )}
               </div>
             </header>
             <div className='jornada-guia-checklist'>
@@ -434,14 +428,9 @@ export default function MinhaJornada() {
             </p>
             {tarefaAberta.referencia && (
               <div className='jornada-guia-item-acoes'>
-                <a
-                  href={tarefaAberta.referencia[1]}
-                  target='_blank'
-                  rel='noreferrer'
-                >
-                  {tarefaAberta.referencia[0]}{' '}
-
-                </a>
+                <Link to={tarefaAberta.referencia[1]}>
+                  {tarefaAberta.referencia[0]}
+                </Link>
               </div>
             )}
             {erro && <p role='alert'>{erro}</p>}
