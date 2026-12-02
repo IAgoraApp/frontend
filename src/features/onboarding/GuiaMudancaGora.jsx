@@ -61,7 +61,6 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   const gravando = useRef(false);
   const caminho = local.pathname.toLowerCase().replace(/\/$/, '') || '/';
   const trilha = caminho === '/aprendendo';
-  const naJornada = caminho === '/minhajornada' || caminho.startsWith('/minhajornada/');
   const params = new URLSearchParams(local.search);
   const salvos = sessao ? remoto?.passos ?? [] : locais;
   const prontos = new Set(salvos);
@@ -193,7 +192,7 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   }
 
   const pronto = !sessao || remoto;
-  if ((naJornada || trilha) && pronto && !acessoJornada)
+  if (trilha && pronto && !acessoJornada)
     return <Navigate replace to='/financas-b?visao=dinheiro' />;
   const etapaSolicitada = etapas.find(item => item.id === params.get('etapa'));
   const etapaBloqueada = trilha && etapaSolicitada && atual && etapas.indexOf(etapaSolicitada) > etapas.indexOf(atual);
@@ -214,7 +213,7 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   };
   const mostrar = pronto && ativo && (emFinancas || atual || parabens);
   return <ContextoGora.Provider value={contexto}>
-    {(!naJornada || pronto) ? children() : <p role='status'>Carregando seu progresso…</p>}
+    {children()}
     {erro && <aside className='gora-pratica' role='alert'>{erro}{!pronto && (
       <button type='button' onClick={() => { setErro(''); setTentativa(n => n + 1); }}>Tentar novamente</button>
     )}</aside>}

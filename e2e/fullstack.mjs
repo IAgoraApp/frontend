@@ -33,8 +33,19 @@ async function comConta(perfil, identidade, tela, executar, viewport) {
       .locator('input[name=email]')
       .fill(identidade + '@demo.iagora.example');
     await pagina.locator('input[name=senha]').fill(senhas[perfil]);
+    const respostaLogin = pagina.waitForResponse(resposta =>
+      new URL(resposta.url()).pathname === '/api/user/login' && resposta.ok()
+    );
     await pagina.locator('form.acesso-campos button[type=submit]').click();
+    const { id } = await (await respostaLogin).json();
     await pagina.waitForURL(url => url.pathname !== '/login');
+    if (perfil === 'A') {
+      // Este cenário começa com a introdução concluída para testar a tela Casa.
+      await pagina.evaluate(conta => localStorage.setItem(
+        `iagora:guia-gora:v1:${conta}:casa`,
+        JSON.stringify({ passo: 'concluido' })
+      ), id);
+    }
     await pagina.goto(new URL(tela, origem).href);
     await executar(pagina);
     console.log(
@@ -78,9 +89,25 @@ try {
       await pagina
         .getByText(comodo, { exact: true })
         .waitFor({ state: 'hidden' });
+
+      const perfilApi = '**/api/perfis/user/**';
+      await pagina.context().route(perfilApi, rota =>
+        rota.fulfill({ status: 401, json: { mensagem: 'Sessão expirada' } }),
+        { times: 1 }
+      );
+      const renovacao = pagina.waitForResponse(resposta =>
+        new URL(resposta.url()).pathname === '/api/user/renovar-sessao' && resposta.ok()
+      );
+      await pagina.reload();
+      await renovacao;
+      await pagina.getByRole('button', { name: /seus cômodos/i }).waitFor();
+
+      await pagina.context().route('**/api/user/renovar-sessao', rota =>
+        rota.fulfill({ status: 401, json: { mensagem: 'Sessão revogada' } })
+      );
       await pagina
         .context()
-        .route('**/api/perfis/user/**', rota =>
+        .route(perfilApi, rota =>
           rota.fulfill({ status: 401, json: { mensagem: 'Sessão expirada' } })
         );
       await pagina.reload();
@@ -94,6 +121,18 @@ try {
     'planejamento',
     '/financas-b?visao=dinheiro',
     async pagina => {
+      const contexto = pagina.context();
+      const rendaApi = '**/api/meu-dinheiro';
+      const gastosApi = '**/api/meu-dinheiro/gastos';
+      await contexto.route(rendaApi, rota => rota.fulfill({ json: { renda: null } }));
+      await contexto.route(gastosApi, rota => rota.fulfill({ json: [] }));
+      await pagina.goto(new URL('/minhajornada', origem).href);
+      await pagina.getByRole('heading', { name: 'Minha jornada', exact: true }).waitFor();
+      await pagina.getByRole('link', { name: 'Imóveis desejados', exact: true }).last().click();
+      await pagina.getByRole('heading', { name: 'Imóveis desejados', exact: true }).waitFor();
+      await contexto.unroute(rendaApi);
+      await contexto.unroute(gastosApi);
+      await pagina.goto(new URL('/financas-b?visao=dinheiro', origem).href);
       await pagina
         .getByRole('heading', { name: 'Meu dinheiro', exact: true })
         .waitFor();
