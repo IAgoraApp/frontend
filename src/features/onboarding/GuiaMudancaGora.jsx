@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { contaApi } from '../../app/dados/contaApi';
 import { listarApi } from '../../app/dados/contratoApi';
@@ -211,9 +212,31 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
     concluirQuiz: id => atividade?.endsWith(':quiz:' + id) ? concluir(atividade)
       : passo?.id === atual?.id + ':quiz:' + id ? concluir(passo.id) : null,
   };
+  const boasVindas = pronto && conta && caminho === '/home-b' && !ativo && !pausado && atual;
   const mostrar = pronto && ativo && (emFinancas || atual || parabens);
   return <ContextoGora.Provider value={contexto}>
     {children()}
+    {boasVindas && createPortal(
+      <div className='gora-camada gora-conversa'>
+        <section className='gora-balao gora-conversa-painel' aria-labelledby='gora-mudanca-boas-vindas'>
+          <div className='gora-balao-topo'>
+            <img className='gora-retrato' src={retrato} alt='' width='46' height='46' />
+            <span>Gora</span>
+          </div>
+          <h2 id='gora-mudanca-boas-vindas'>Vamos preparar sua mudança?</h2>
+          <p>{acessoJornada
+            ? 'Vou te acompanhar pela trilha para você aprender o que fazer antes de mudar.'
+            : 'Vamos começar pela renda e pelos gastos. Se ainda não tiver nenhum dos dois, eu te mostro como seguir.'}</p>
+          <div className='gora-acoes'>
+            <Link className='gora-primario' to={acessoJornada ? rotaTrilha(atual) : '/financas-b?visao=dinheiro'}
+              onClick={() => mudarEntrada({ guia: true, entrada: [] })}>
+              Começar com a Gora
+            </Link>
+          </div>
+        </section>
+      </div>,
+      document.body,
+    )}
     {erro && <aside className='gora-pratica' role='alert'>{erro}{!pronto && (
       <button type='button' onClick={() => { setErro(''); setTentativa(n => n + 1); }}>Tentar novamente</button>
     )}</aside>}
@@ -253,7 +276,7 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
         </div>
       </aside>
     )}
-    {!ativo && !pausado && !trilha && atual && <Link className='gora-voltar-conversa' to={rotaTrilha(atual)}
+    {pronto && !boasVindas && !ativo && !pausado && !trilha && atual && <Link className='gora-voltar-conversa' to={rotaTrilha(atual)}
       onClick={() => mudarEntrada({ guia: true, entrada: [] })}>Continuar com a Gora</Link>}
   </ContextoGora.Provider>;
 }
