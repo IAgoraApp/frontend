@@ -243,7 +243,7 @@ function useAlvoVisivel(nome, ativo) {
   return ativo && medida?.nome === nome && medida?.key === key ? medida : null;
 }
 
-function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos }) {
+function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos, areaInicial }) {
   const medida = useAlvoVisivel(plano.alvo, true);
   if (medida?.formulario) return createPortal(
     <span className='gora-execucao' role='status' aria-label='Gora aguarda a conclusão da atividade'>
@@ -273,7 +273,11 @@ function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos }) {
           <p>{noMenu ? plano.falaMenu : plano.fala}</p>
         </div>
         <div className='gora-acoes'>
-          {plano.proximaRota
+          {areaInicial
+            ? <Link className='gora-primario' to={areaInicial.rota} onClick={areaInicial.aoAbrir}>
+                Começar pela Rotina <ArrowRight size={18} aria-hidden='true' />
+              </Link>
+            : plano.proximaRota
             ? <Link className='gora-primario' to={plano.proximaRota} onClick={encerrar}>
                 {plano.proximaAcao} <ArrowRight size={18} aria-hidden='true' />
               </Link>
@@ -457,6 +461,7 @@ export default function GoraGuia({ conta, preparacao, categorias, aulas = [], ch
           ? <Link className='gora-voltar-conversa' to={rotaDinheiro}>Continuar com a GORA</Link> :
         ativo ? <BalaoGora plano={planoDoGuia(passo, preparacao, categorias, aulas, localizacao)}
           encerrar={encerrar}
+          areaInicial={!preparacao ? areaInicial : null}
           conversar={preparacao ? () => atualizar('conversa') : null}
           semRenda={preparacao && passo === 'renda' ? () => atualizar('sem-renda') : null}
           semGastos={preparacao && passo === 'gasto' ? () => atualizar('fim') : null} /> :
