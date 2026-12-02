@@ -56,8 +56,6 @@ export default function Rodape({ variante = 'padrao' }) {
               : '/como-funciona',
         },
         { rotulo: 'Sobre nós', rota: '/sobre-nos' },
-        { rotulo: 'Ferramentas', rota: '/ferramentas' },
-        { rotulo: 'Agradecimentos', rota: '/agradecimentos' },
       ],
     },
     {

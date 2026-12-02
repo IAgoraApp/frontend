@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { Container } from '../../../shared/ui';
 import { categoriasRecursos } from '../content';
 import './recursosSection.css';
@@ -22,8 +21,7 @@ export default function SecaoRecursos() {
           {categoriasRecursos.map(
             ({ id, rotulo, titulo, descricao, imagem }) => (
               <li key={id} data-recurso={id}>
-                <Link
-                  to='/login'
+                <div
                   data-entrada=''
                   className='landing-recurso'
                   aria-labelledby={`recurso-${id}`}
@@ -43,7 +41,7 @@ export default function SecaoRecursos() {
                     <p className='landing-recurso-titulo'>{titulo}</p>
                     <p className='landing-recurso-descricao'>{descricao}</p>
                   </div>
-                </Link>
+                </div>
               </li>
             )
           )}

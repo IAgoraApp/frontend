@@ -103,12 +103,3 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-
-.landing-recurso:hover {
-  background: var(--azul-fundo);
-}
-
-.landing-recurso:focus-visible {
-  outline: 2px solid var(--azul-principal);
-  outline-offset: -3px;
-}
