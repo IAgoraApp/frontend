@@ -25,13 +25,17 @@ export default function CamposDadosPessoais({ nome = '' }) {
   const [saiuDoCampo, setSaiuDoCampo] = useState(false);
   const erroCpf = cpf.length === 11
     ? (validarCpf(cpf) ? '' : 'CPF inválido. Confira os dígitos.')
-    : (cpf.length > 11 || (saiuDoCampo && cpf.length > 0) ? 'Informe os 11 dígitos do CPF.' : '');
+    : (saiuDoCampo && cpf.length > 0 ? 'Informe os 11 dígitos do CPF.' : '');
 
   function atualizarCpf(evento) {
     const campo = evento.currentTarget;
     const cursor = campo.selectionStart ?? campo.value.length;
     let antesDoCursor = digitosCpf(campo.value.slice(0, cursor)).length;
     let digitos = digitosCpf(campo.value);
+    if (digitos.length > 11) {
+      digitos = digitosCpf(mascaraAnterior.current);
+      antesDoCursor = Math.min(digitos.length, Math.max(0, antesDoCursor - 1));
+    }
     if (evento.nativeEvent.inputType === 'deleteContentBackward' &&
         digitos === digitosCpf(mascaraAnterior.current) && antesDoCursor > 0) {
       digitos = digitos.slice(0, antesDoCursor - 1) + digitos.slice(antesDoCursor);
