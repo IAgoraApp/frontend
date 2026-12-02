@@ -72,7 +72,7 @@ export default function TrilhaMorar({
               <strong>GORA</strong> {etapa.fala}
             </p>
           </div>
-          {Boolean(etapa.aulas.length) && (
+          {Boolean(etapa.aulas.length || aulasSelecionadas.length) && (
             <div>
               <h4>Aprenda</h4>
               {aulasSelecionadas.length ? (

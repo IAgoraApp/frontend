@@ -259,10 +259,6 @@
   color: var(--vermelho-alerta);
 }
 
-.casa-shell > .casa-conteudo:has(.aprendendo-estudo) {
-  overflow: clip;
-  scrollbar-gutter: auto;
-}
 
 .casa-shell .casa-pagina-conteudo:has(> .aprendendo-tela) {
   padding-block: clamp(7px, 1.7dvh, 18px);
@@ -609,16 +605,6 @@
   column-gap: 10px;
 }
 
-.casa-conteudo:has(.aprendendo-estudo) > main,
-.casa-pagina-conteudo:has(.aprendendo-estudo),
-.aprendendo-tela:has(.aprendendo-estudo) {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  height: 100%;
-}
-
 .aprendendo-tela:has(.aprendendo-estudo) {
   --aprendendo-margem-painel: clamp(6px, 2dvh, 20px);
   padding-bottom: var(--aprendendo-margem-painel);
@@ -626,7 +612,6 @@
 
 .aprendendo-estudo {
   display: flex;
-  flex: 1;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
@@ -710,6 +695,8 @@
 }
 
 .aprendendo-quiz-corpo {
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: clamp(10px, 2.5dvh, 25px) clamp(10px, 2vw, 24px);
 }
 
@@ -811,9 +798,11 @@
 }
 
 @media (max-width: 600px) {
-  .aprendendo-quiz .aprendendo-quiz-acoes button {
-    padding-inline: 7px;
-    font-size: 0.8rem;
+  .aprendendo-quiz .aprendendo-quiz-acoes button:not(.aprendendo-seta) {
+    flex: 1 1 9rem;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
   }
 }
 
@@ -876,4 +865,13 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+/* O quiz precisa de toda a área de interação enquanto estiver aberto. */
+body:has(.aprendendo-pratica) :is(
+  .gora-camada,
+  .gora-execucao,
+  .gora-voltar-conversa,
+  .guia-secao-camada
+) {
+  display: none;
 }

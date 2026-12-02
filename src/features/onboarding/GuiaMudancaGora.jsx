@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { contaApi } from '../../app/dados/contaApi';
 import { listarApi } from '../../app/dados/contratoApi';
 import { etapasPorAssunto, trilhaMorar, aulasDaEtapa } from '../aprendendo/capitulosMorar';
@@ -225,11 +225,6 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   }
 
   const pronto = !sessao || remoto;
-  const etapaSolicitada = etapas.find(item => item.id === params.get('etapa'));
-  const etapaBloqueada = trilha && etapaSolicitada && atual && etapas.indexOf(etapaSolicitada) > etapas.indexOf(atual);
-  if (pronto && etapaBloqueada)
-    return <Navigate replace to={rotaTrilha(atual)} />;
-
   const contexto = {
     ativo, passo: emFinancas ? faltaFinancas.id.split(':')[1] : null,
     etapaAtual: atual?.id,

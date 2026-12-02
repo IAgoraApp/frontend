@@ -83,7 +83,7 @@ function rotaObrigatoria(passo, preparacao, { pathname, search, state }) {
     if (passo === 'conversa') return null;
     if (assuntos[passo] || passo === 'fim-aula') {
       const etapa = etapasPorAssunto[passo] ?? 'primeiro-passo';
-      return pathname === rotaAulas && new URLSearchParams(search).get('etapa') === etapa
+      return pathname === rotaAulas
         ? null
         : rotaAulas + '?etapa=' + etapa + '#trilha-morar-etapa-titulo';
     }

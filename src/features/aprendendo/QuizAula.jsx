@@ -11,8 +11,12 @@ export default function QuizAula({
   executar,
   usuario,
   onConcluir,
+  aoProximoQuiz,
+  salvandoConclusao = false,
+  praticaLocal = false,
 }) {
-  const servidor = useDadosServidor();
+  const dadosServidor = useDadosServidor();
+  const servidor = praticaLocal ? null : dadosServidor;
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
   const [indice, setIndice] = useState(null);
@@ -285,8 +289,13 @@ export default function QuizAula({
               <Botao type='button' variante='contorno' onClick={iniciar} disabled={ocupado}>
                 Tentar novamente
               </Botao>
-              <Botao type='button' onClick={onConcluir}>
-                Concluir
+              {aoProximoQuiz && (
+                <Botao type='button' variante='contorno' onClick={aoProximoQuiz} disabled={ocupado || salvandoConclusao}>
+                  Próximo quiz
+                </Botao>
+              )}
+              <Botao type='button' onClick={onConcluir} disabled={ocupado || salvandoConclusao}>
+                {salvandoConclusao ? 'Concluindo…' : 'Concluir aula'}
               </Botao>
             </>
           ) : (

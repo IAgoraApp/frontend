@@ -230,10 +230,22 @@ export const trilhaMorar = [
   },
 ];
 
+const aulasAlternativas = {
+  'primeiro-passo': ['Organize a primeira semana na casa', 'Primeiro aluguel'],
+  dinheiro: ['Conheça seus gastos mensais', 'Como montar um orçamento'],
+  imovel: ['Como se preparar para a vistoria', 'Primeiro aluguel'],
+  essenciais: ['Organize a primeira semana na casa', 'Segurança doméstica'],
+  cozinha: ['Planeje refeições sem desperdício', 'Cozinha para iniciantes'],
+  limpeza: ['Faça um roteiro de limpeza', 'Limpeza básica da casa'],
+  manutencao: ['Saiba onde desligar água e energia', 'Segurança doméstica'],
+  'primeira-semana': ['Organize a primeira semana na casa', 'Primeiro aluguel'],
+};
+
 export function aulasDaEtapa(etapa, aulas) {
-  return (
-    etapa?.aulas.flatMap(titulo =>
-      aulas.filter(aula => aula.titulo === titulo)
-    ) ?? []
+  if (!etapa) return [];
+  const porTitulo = titulos => titulos.flatMap(titulo =>
+    aulas.filter(aula => aula.titulo === titulo)
   );
+  const principais = porTitulo(etapa.aulas);
+  return principais.length ? principais : porTitulo(aulasAlternativas[etapa.id] ?? []);
 }

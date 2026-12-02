@@ -29,9 +29,9 @@
 
 .trilha-morar-conteudo {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(0, 2.35fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .trilha-morar-etapas,
@@ -43,6 +43,8 @@
 }
 
 .trilha-morar-etapas {
+  display: grid;
+  align-content: start;
   padding: 0.4rem;
 }
 
@@ -74,6 +76,7 @@
 
 .trilha-morar-etapa {
   display: grid;
+  align-content: start;
   gap: 1rem;
   padding: clamp(0.875rem, 2.5vw, 1.5rem);
 }

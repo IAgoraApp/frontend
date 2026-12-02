@@ -16,6 +16,7 @@ import { Botao, EstadoVazio } from '../../shared/ui';
 import LayoutPreparacao from '../preparacao/LayoutPreparacao';
 import { proximoId } from '../preparacao/modelo';
 import QuizAula from './QuizAula';
+import { praticasDaAula } from './praticasAulas';
 import TrilhaMorar from './TrilhaMorar';
 import { aulasDaEtapa, etapasPorAssunto, trilhaMorar } from './capitulosMorar';
 import { useGora } from '../onboarding/goraContext';
@@ -107,30 +108,53 @@ function lerEtapa(chave) {
 
 function Estudo({
   aula,
-  quizzes,
+  quizzes: quizzesOriginais,
   banco,
   executar,
   usuario,
-  concluida,
-  alternarConclusao,
-  concluirPeloQuiz,
+  concluirEstudo,
+  salvandoConclusao,
+  erroConclusao,
   quizAtivo,
   quizInicial,
   alternarModo,
 }) {
-  const guia = useGora();
   const [passo, setPasso] = useState(0);
-  const [indiceQuiz, setIndiceQuiz] = useState(() => Math.max(0, quizzes.findIndex(item => item.id === quizInicial)));
-  const blocos =
-    aula.conteudo
-      ?.split(/\n\s*\n/)
-      .map(trecho => trecho.trim())
-      .filter(Boolean) ?? [];
+  const praticas = praticasDaAula(aula);
+  const quizzes = [...quizzesOriginais, ...praticas];
+  const [indiceQuiz, setIndiceQuiz] = useState(() =>
+    Math.max(0, quizzes.findIndex(item => item.id === quizInicial))
+  );
+  const [registrosPratica, setRegistrosPratica] = useState({
+    tentativa_quiz: [],
+    resposta_quiz: [],
+  });
+  const quizAtual = quizzes[indiceQuiz] ?? quizzes[0];
+  const praticaAtual = praticas.find(item => item.id === quizAtual.id);
+  const bancoPratica = praticaAtual && {
+    ...registrosPratica,
+    questao: [praticaAtual.questao],
+    alternativa: praticaAtual.alternativas,
+  };
+
+  function executarPratica(alterar) {
+    const proximosRegistros = structuredClone(registrosPratica);
+    alterar(proximosRegistros);
+    setRegistrosPratica(proximosRegistros);
+    return true;
+  }
+
+  const blocosOriginais = (aula.conteudo?.split(/\n\s*\n/) ?? [])
+    .map(trecho => trecho.trim())
+    .filter(Boolean)
+    .map((texto, indice) => ({
+      titulo: texto.startsWith('Para praticar,')
+        ? 'Coloque em prática'
+        : titulosEtapas[aula.categoria]?.[indice] ?? 'Neste tutorial',
+      texto: texto.replace(/^\d+\.\s*/, '').replace(/[ \t]+/g, ' '),
+    }));
+  const blocos = [...blocosOriginais, ...praticas];
   const bloco = blocos[passo];
-  const pratica = bloco?.startsWith('Para praticar,');
-  const tituloPasso = pratica
-    ? 'Coloque em prática'
-    : (titulosEtapas[aula.categoria]?.[passo] ?? 'Neste tutorial');
 
   return (
     <div className='aprendendo-estudo'>
@@ -175,18 +199,26 @@ function Estudo({
                 {quizzes.map((quiz, indice) => (
                   <option key={quiz.id} value={indice}>
                     {quiz.titulo}
+                    {registrosPratica.tentativa_quiz.some(item =>
+                      item.quiz_id === quiz.id && item.pontuacao != null
+                    ) ? ' (respondido)' : ''}
                   </option>
                 ))}
               </select>
             </label>
           )}
           <QuizAula
-            key={quizzes[indiceQuiz].id}
-            quiz={quizzes[indiceQuiz]}
-            banco={banco}
-            executar={executar}
+            key={quizAtual.id}
+            quiz={quizAtual}
+            banco={bancoPratica ?? banco}
+            executar={praticaAtual ? executarPratica : executar}
             usuario={usuario}
-            onConcluir={() => concluirPeloQuiz(quizzes[indiceQuiz].id)}
+            praticaLocal={Boolean(praticaAtual)}
+            onConcluir={() => concluirEstudo(praticaAtual ? null : quizAtual.id)}
+            aoProximoQuiz={indiceQuiz + 1 < quizzes.length
+              ? () => setIndiceQuiz(indiceQuiz + 1)
+              : undefined}
+            salvandoConclusao={salvandoConclusao}
           />
         </div>
       ) : (
@@ -197,9 +229,9 @@ function Estudo({
                 <p className='aprendendo-passo'>
                   Passo {passo + 1} de {blocos.length}
                 </p>
-                <h3>{tituloPasso}</h3>
+                <h3>{bloco.titulo}</h3>
                 <p className='aprendendo-texto-aula'>
-                  {bloco.replace(/^\d+\.\s*/, '').replace(/[ \t]+/g, ' ')}
+                  {bloco.texto}
                 </p>
               </>
             ) : (
@@ -231,13 +263,11 @@ function Estudo({
                 <Botao
                   type='button'
                   variante='contorno'
-                  onClick={async () => {
-                    if (concluida && (guia?.assuntoAula || guia?.etapaAtual)) guia.concluirAprendizado(aula.id);
-                    else if (await alternarConclusao()) guia?.concluirAprendizado(aula.id);
-                  }}
+                  onClick={() => concluirEstudo(null)}
+                  disabled={salvandoConclusao}
                 >
                   <CircleCheck size={17} aria-hidden='true' />{' '}
-                  {concluida ? guia?.assuntoAula || guia?.etapaAtual ? 'Entendi' : 'Reabrir tutorial' : 'Concluir tutorial'}
+                  {salvandoConclusao ? 'Concluindo…' : 'Concluir aula'}
                 </Botao>
                 {quizzes.length > 0 ? (
                   <Botao type='button' onClick={() => alternarModo(true)}>
@@ -249,6 +279,7 @@ function Estudo({
           </footer>
         </article>
       )}
+      {erroConclusao && <p role='alert' className='aprendendo-erro'>{erroConclusao}</p>}
     </div>
   );
 }
@@ -278,6 +309,7 @@ export default function Aprendendo() {
     () => 3
   );
   const [erro, setErro] = useState(null);
+  const [salvandoConclusao, setSalvandoConclusao] = useState(false);
   const [filtro, setFiltro] = useState('todas');
   const aulas = b.aula.toSorted(
     (a, outra) =>
@@ -357,13 +389,29 @@ export default function Aprendendo() {
     });
   }
 
+  async function concluirEstudo(quizId) {
+    if (salvandoConclusao) return;
+    setSalvandoConclusao(true);
+    setErro(null);
+    try {
+      if (!progresso.has(aula.id) && !await salvarConclusao(true)) return;
+      if (quizId != null && guia?.etapaAtual) await guia.concluirQuiz(quizId);
+      else await guia?.concluirAprendizado(aula.id);
+      setParams(consultaEtapa, { replace: true });
+    } catch (falha) {
+      setErro({ aulaId: aula.id, mensagem: falha.message });
+    } finally {
+      setSalvandoConclusao(false);
+    }
+  }
+
   return (
     <LayoutPreparacao
       titulo={aula ? undefined : 'Aprendendo a morar'}
       chaveSecao={aula?.id ?? 'catalogo'}
     >
       <div className='aprendendo-tela'>
-        {erro && erro.aulaId === aula?.id && (
+        {erro && !aula && (
           <p role='alert' className='aprendendo-erro'>
             {erro.mensagem}
           </p>
@@ -390,14 +438,9 @@ export default function Aprendendo() {
               banco={b}
               executar={executar}
               usuario={usuario}
-              concluida={progresso.has(aula.id)}
-              alternarConclusao={() => salvarConclusao(!progresso.has(aula.id))}
-              concluirPeloQuiz={async quizId => {
-                if (await salvarConclusao(true)) {
-                  if (guia?.etapaAtual) await guia.concluirQuiz(quizId);
-                  else { guia?.concluirAprendizado(aula.id); setParams(consultaEtapa); }
-                }
-              }}
+              concluirEstudo={concluirEstudo}
+              salvandoConclusao={salvandoConclusao}
+              erroConclusao={erro?.aulaId === aula.id ? erro.mensagem : undefined}
               quizAtivo={params.get('modo') === 'quiz'}
               quizInicial={Number(params.get('quiz'))}
               alternarModo={alternarModo}
