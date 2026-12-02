@@ -111,7 +111,7 @@ export default function EditorAnuncio({
     },
   ];
   return (
-    <section className='mvp-painel empresa-servico-editor'>
+    <section className='mvp-painel empresa-servico-editor' data-guia-secao-alvo='empresa-servico-editor'>
       {servidor && !anuncio && <p>Salve o rascunho para adicionar fotos.</p>}
       <EditorMvp
         cabecalho={false}

@@ -102,6 +102,10 @@ export function MenuLateralCasa({
   const hoverCompartilhado = useContext(HoverMenuLateral);
   const menu = useMenuLateral(hoverCompartilhado);
   const recolhido = !mobile && menu.recolhido;
+  const alvoGuia = rotulo === 'Navegação da casa' ? 'casa-navegacao'
+    : rotulo === 'Navegação da rotina' ? 'rotina-menu'
+    : pathname.startsWith('/financas-b') ? 'financas-b-menu'
+    : pathname === '/financas' ? 'financas-menu' : undefined;
 
   useEffect(() => {
     if (dialogo.current?.open) dialogo.current.close();
@@ -147,6 +151,13 @@ export function MenuLateralCasa({
                       : rota
                   }
                   aria-label={nome}
+                  data-guia-secao-alvo={
+                    (rotulo === 'Navegação da casa' && nome === 'Minha casa') ||
+                    (rotulo === 'Navegação da rotina' && nome === 'Visão geral') ||
+                    (pathname === '/financas' && nome === 'Visão geral') ||
+                    (pathname.startsWith('/financas-b') && nome === 'Meu dinheiro')
+                      ? alvoGuia : undefined
+                  }
                   title={recolhido ? nome : undefined}
                   aria-current={principalAtivo ? 'page' : undefined}
                 >
@@ -234,6 +245,7 @@ export function MenuLateralCasa({
           aria-label={`Abrir menu: ${titulo}`}
           aria-haspopup='dialog'
           aria-controls={`${idMenu}-gaveta`}
+          data-guia-secao-alvo={alvoGuia}
           onClick={() => dialogo.current?.showModal()}
         >
           <PanelLeftOpen size={19} aria-hidden='true' />
@@ -281,6 +293,7 @@ export function MenuLateralCasa({
             expandido={!recolhido}
             aoAlternar={() => menu.setRecolhidoManual(valor => !valor)}
             controla={idMenu}
+            data-guia-secao-alvo={alvoGuia}
           />
         )}
       </div>

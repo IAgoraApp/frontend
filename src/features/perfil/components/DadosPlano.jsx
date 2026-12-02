@@ -10,7 +10,7 @@ export default function DadosPlano({ plano }) {
       <div className='flex flex-wrap items-baseline justify-between gap-2'>
         <h3 className='font-titulo text-lg font-extrabold text-(--azul-titulo)'>{plano.nome}</h3>
         <p className='text-(--azul-titulo)'>
-          <strong>{moeda.format(plano.preco)}</strong>
+          <strong>{Number(plano.preco) === 0 ? 'Gratuito' : moeda.format(plano.preco)}</strong>
           {plano.periodicidade && (
             <span className='ml-1 text-sm'>
               {plano.periodicidade === 'mês' ? 'por mês' : `· ${plano.periodicidade}`}

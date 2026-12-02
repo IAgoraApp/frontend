@@ -47,10 +47,13 @@ export default function CartaoAgenda({ eventosDisponiveis = [], rotaVazia = '/ro
 
   const eventos = useMemo(
     () =>
-      eventosDisponiveis.filter(evento =>
-        evento.data.startsWith(
-          `${mesReferencia.getFullYear()}-${String(mesReferencia.getMonth() + 1).padStart(2, '0')}`
-        )
+      eventosDisponiveis.filter(
+        evento =>
+          typeof evento?.data === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(evento.data) &&
+          evento.data.startsWith(
+            `${mesReferencia.getFullYear()}-${String(mesReferencia.getMonth() + 1).padStart(2, '0')}`
+          )
       ),
     [mesReferencia, eventosDisponiveis]
   );
@@ -78,7 +81,7 @@ export default function CartaoAgenda({ eventosDisponiveis = [], rotaVazia = '/ro
 
   return (
     <div className='inicio-calendario rounded-xl border border-[#eef2f6] bg-white p-4 shadow-[0_2px_16px_rgba(16,42,67,0.05)] sm:p-5'>
-      <div className='inicio-calendario-grade grid gap-5 md:grid-cols-[1.15fr_1fr]'>
+      <div className='inicio-calendario-grade grid gap-5 md:grid-cols-[0.9fr_1.1fr]'>
         <div className='inicio-mes min-w-0'>
           <div className='mb-3 flex items-center justify-between gap-2'>
             <p className='text-lg font-extrabold text-(--azul-titulo)'>
@@ -88,6 +91,18 @@ export default function CartaoAgenda({ eventosDisponiveis = [], rotaVazia = '/ro
               </span>
             </p>
             <div className='flex items-center gap-1.5'>
+              <button
+                type='button'
+                aria-label='Ir para hoje'
+                onClick={() => {
+                  const [ano, mes, dia] = hoje.split('-').map(Number);
+                  setMesReferencia(new Date(ano, mes - 1, 1, 12));
+                  setDataSelecionada(hoje);
+                }}
+                className='inicio-hoje rounded-full border border-[#dbe5ed] px-2 text-xs font-bold text-(--azul-titulo) hover:bg-(--azul-fundo)'
+              >
+                Hoje
+              </button>
               <button
                 type='button'
                 aria-label='Mês anterior'
@@ -279,17 +294,17 @@ export default function CartaoAgenda({ eventosDisponiveis = [], rotaVazia = '/ro
           )}
         </div>
       </div>
-      <div className='mt-4 flex flex-wrap items-center gap-3'>
+      <div className='inicio-agenda-acoes mt-4 grid gap-2'>
         <Link
           to={'/rotina?data=' + dataPontoDePartida}
-          className='inline-flex min-h-11 items-center rounded-full border border-(--laranja-principal) px-4 text-sm font-bold text-(--laranja-principal) hover:bg-(--laranja-fundo)'
+          className='inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-(--laranja-principal) px-4 text-sm font-bold text-white transition-colors hover:bg-[#b83c10]'
         >
           Abrir calendário
         </Link>
         <Link
           to='/rotina'
           state={{ novaTarefa: dataPontoDePartida }}
-          className='inline-flex min-h-11 items-center px-2 text-sm font-bold text-(--laranja-principal) hover:underline'
+          className='inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#dbe5ed] px-4 text-sm font-bold text-(--azul-titulo) transition-colors hover:bg-(--azul-fundo)'
         >
           Adicionar tarefa
         </Link>

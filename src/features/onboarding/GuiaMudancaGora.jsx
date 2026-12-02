@@ -12,7 +12,6 @@ const financeiro = [
   { id: 'financas:renda', titulo: 'Informe sua renda', fala: 'Abra Editar renda e salve o valor que entra no mês. Se ainda não recebe, diga isso aqui.' },
   { id: 'financas:gasto', titulo: 'Revise seus gastos atuais', fala: 'Use Adicionar gasto para anotar uma despesa. Se ainda não tem gastos, diga isso aqui.' },
 ];
-const minimo = passos => Math.ceil(passos.length * 0.4);
 const categoriasTrilha = {
   'primeiro-passo': 'mudanca',
   dinheiro: 'financas',
@@ -82,7 +81,6 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   if (plano?.renda != null) prontos.add('financas:renda');
   if (plano?.gastos?.length) prontos.add('financas:gasto');
   const faltaFinancas = financeiro.find(item => !prontos.has(item.id));
-  const acessoJornada = financeiro.filter(item => prontos.has(item.id)).length >= minimo(financeiro);
   const aulas = remoto?.aulas ?? banco.aula;
   const temCasa = remoto?.temCasa ?? Boolean(banco.casa?.some(item => item.user_id === conta && item.nome));
 
@@ -146,10 +144,13 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
   const feita = passo => passo.feito || prontos.has(passo.id);
   const atual = etapas.find(etapa => etapa.passos.some(passo => !feita(passo)));
   const passo = atual?.passos.find(item => !feita(item));
+  useEffect(() => {
+    if (local.state?.guiaSecao && !pausado)
+      mudarEntrada({ pausado: true, guia: false, atividade: null, pratica: null, oculto: false });
+  }, [local.state?.guiaSecao]);
   const naAula = trilha && Boolean(params.get('aula'));
-  const ativo = Boolean(conta && !pausado && (guia || trilha || pratica || (!acessoJornada && caminho === '/financas-b')));
+  const ativo = Boolean(conta && !local.state?.guiaSecao && !pausado && (guia || trilha || pratica));
   const emFinancas = caminho === '/financas-b' && !pratica && Boolean(faltaFinancas);
-  const liberadoPular = atual && entrada.filter(id => atual.passos.some(item => item.id === id)).length >= minimo(atual.passos);
 
   function mudarEntrada(dados) {
     salvarEntrada(chaveEntrada, dados);
@@ -242,7 +243,7 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
     concluirQuiz: id => atividade?.endsWith(':quiz:' + id) ? concluir(atividade)
       : passo?.id === atual?.id + ':quiz:' + id ? concluir(passo.id) : null,
   };
-  const inicioGora = pronto && conta && caminho === '/home-b' && !ativo && !pausado && atual;
+  const inicioGora = pronto && conta && caminho === '/home-b' && !local.state?.guiaSecao && !ativo && !pausado && atual;
   const mostrar = pronto && ativo && (emFinancas || atual || parabens);
   const alvo = emFinancas ? alvosAtividade[faltaFinancas.id.split(':')[1]]
     : atividade || naAula ? 'aula-passo'
@@ -275,9 +276,11 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
     rotulo: passo?.rota ? 'Abrir próximo passo' : 'Entendi',
     aoClicar: abrirPasso,
   } : null;
+  const pularTutorial = () => mudarEntrada({ pausado: true, guia: false, pratica: null, atividade: null, oculto: false });
   return <ContextoGora.Provider value={contexto}>
     {children()}
-    {inicioGora && <ConversaGora escolher={escolherInicio} preparacao />}
+    {inicioGora && <ConversaGora escolher={escolherInicio} preparacao
+      pular={pularTutorial} />}
     {erro && <aside className='gora-pratica' role='alert'>{erro}{!pronto && (
       <button type='button' onClick={() => { setErro(''); setTentativa(n => n + 1); }}>Tentar novamente</button>
     )}</aside>}
@@ -295,7 +298,7 @@ export default function GuiaMudancaGora({ conta, perfil, banco, sessao, children
           rotulo: 'Ainda não tenho um imóvel em vista',
           aoClicar: () => concluir(pratica.id),
         } : null}
-        pular={liberadoPular ? () => mudarEntrada({ pausado: true, pratica: null, atividade: null, oculto: false }) : null} />
+        pular={pularTutorial} />
     )}
     {pronto && !inicioGora && !ativo && !pausado && !trilha && atual && <Link className='gora-voltar-conversa' to={rotaTrilha(atual)}
       onClick={() => mudarEntrada({ guia: true, entrada: [] })}>Continuar com a Gora</Link>}

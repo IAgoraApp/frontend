@@ -4,7 +4,7 @@ import { MenuLateralCasa } from '../../app/layouts/components/casaNavigation';
 const rota = '/financas-b';
 const rotaRegistros = rota + '/registros';
 const secoes = [
-  { rota: rotaRegistros, nome: 'Visão geral', Icone: LayoutGrid, links: [], inicial: 'geral' },
+  { rota: rota + '?visao=dinheiro', nome: 'Visão geral', Icone: LayoutGrid, links: [], inicial: 'geral' },
   { rota, nome: 'Meu dinheiro', Icone: Wallet, visaoDireta: 'dinheiro', links: [] },
   ...[
     ['lancamentos', 'Lançamentos', Receipt],

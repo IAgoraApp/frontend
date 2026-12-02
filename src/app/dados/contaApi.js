@@ -89,6 +89,7 @@ const rotasPublicas = new Set([
   '/planos-assinatura',
   '/avatares',
   '/user/login',
+  '/demo/login',
   '/user/login/google',
   '/user/register',
   '/user/verify-email',

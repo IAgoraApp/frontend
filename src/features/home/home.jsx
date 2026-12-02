@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import { Rodape } from '../../shared/index';
 import { Botao, Container, Titulo } from '../../shared/ui/index';
-import { atalhosInicio } from './content';
 import { useInicio } from './hooks/useInicio';
 import { ResumoPlataforma } from './components/ResumoPlataforma';
 import './home.css';
@@ -29,7 +28,7 @@ export default function Inicio({ preparacao = false }) {
           destino='/onboarding'
           estado={{ usuarioMvp: banco.perfil?.user_id }}
           acao='Alterar ↗'
-          atalhos={preparacao ? undefined : atalhosInicio}
+          atalhos={undefined}
         />
 
         <DestaquePlano
@@ -42,7 +41,7 @@ export default function Inicio({ preparacao = false }) {
           acao='Ver planos'
         />
 
-        <div className='inicio-paineis grid items-stretch gap-5 lg:grid-cols-2'>
+        <div className='inicio-paineis grid items-stretch gap-5 lg:grid-cols-2' data-guia-secao-alvo='inicio-ferramentas'>
           <section
             className='inicio-tarefas flex min-w-0 items-center rounded-md bg-(--azul-escuro) p-7 sm:p-10'
             aria-labelledby='inicio-tarefas'

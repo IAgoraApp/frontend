@@ -131,6 +131,7 @@ export default function Cabecalho({
         <Elemento
           key={item.rota}
           {...(ancora ? { href: item.rota } : { to: destinoGuiado?.rota ?? item.rota })}
+          {...(!ancora ? { state: { guiaSecao: item.nome } } : {})}
           data-gora-alvo={destinoGuiado ? 'area-inicial' : undefined}
           aria-current={ehRotaAtiva(item.rota) ? 'page' : undefined}
           onClick={evento => {
@@ -186,7 +187,7 @@ export default function Cabecalho({
   return (
     <header
       ref={referenciaCabecalho}
-      className={`@container/cabecalho relative border-b border-[#eef2f5] bg-white px-(--margem-pagina) [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-offset-3 [&_:is(a,button):focus-visible]:outline-(--laranja-principal) ${classeBorda} ${classe}`}
+      className={`@container/cabecalho relative z-[130] border-b border-[#eef2f5] bg-white px-(--margem-pagina) [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-offset-3 [&_:is(a,button):focus-visible]:outline-(--laranja-principal) ${classeBorda} ${classe}`}
       onKeyDown={evento => {
         if (evento.key === 'Escape' && menuAberto) {
           fecharMenu();

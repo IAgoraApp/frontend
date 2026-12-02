@@ -328,7 +328,7 @@ export default function PerfilEmpresa({
             />
           ) : (
             <div className='empresa-perfil-secoes'>
-              <section className={painel}>
+              <section className={painel} data-guia-secao-alvo='empresa-perfil-dados'>
                 <div className='flex flex-wrap items-center justify-between gap-3'>
                   <Titulo classe='text-xl font-extrabold sm:text-2xl'>
                     Informações comerciais
@@ -377,7 +377,7 @@ export default function PerfilEmpresa({
                 )}
               </section>
               {empresa && (
-                <section className={painel}>
+                <section className={painel} data-guia-secao-alvo='empresa-perfil-endereco'>
                   <div className='flex flex-wrap items-center justify-between gap-3'>
                     <Titulo classe='text-xl font-extrabold'>
                       Endereço comercial
@@ -398,7 +398,7 @@ export default function PerfilEmpresa({
                 </section>
               )}
               {empresa && (
-                <section className={painel}>
+                <section className={painel} data-guia-secao-alvo='empresa-perfil-servicos'>
                   <Titulo classe='text-xl font-extrabold'>
                     Serviços no Marketplace
                   </Titulo>

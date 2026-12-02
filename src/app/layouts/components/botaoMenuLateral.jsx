@@ -1,7 +1,7 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import './menuLateral.css';
 
-export default function BotaoMenuLateral({ expandido, aoAlternar, controla }) {
+export default function BotaoMenuLateral({ expandido, aoAlternar, controla, ...propriedades }) {
   const Icone = expandido ? PanelLeftClose : PanelLeftOpen;
   const rotulo = expandido ? 'Recolher menu lateral' : 'Expandir menu lateral';
 
@@ -14,6 +14,7 @@ export default function BotaoMenuLateral({ expandido, aoAlternar, controla }) {
       aria-label={rotulo}
       title={rotulo}
       onClick={aoAlternar}
+      {...propriedades}
     >
       <Icone size={19} aria-hidden='true' />
     </button>

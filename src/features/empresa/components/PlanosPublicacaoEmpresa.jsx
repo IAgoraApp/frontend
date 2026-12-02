@@ -19,15 +19,16 @@ export default function PlanosPublicacaoEmpresa({
     <PaginaMvp
       titulo='Planos da empresa'
       descricao='Escolha como divulgar seus serviços no marketplace do I Agora.'
+      alvoGuia='empresa-planos'
     >
       <div className='grid gap-4 sm:grid-cols-2'>
         <article className='rounded-xl border border-(--borda-suave) bg-(--azul-fundo) p-5 sm:p-6'>
           <h2 className='flex items-center gap-2 font-titulo text-xl font-extrabold'>
             <Megaphone size={20} aria-hidden='true' /> Vitrine
           </h2>
-          <p className='mt-3 font-bold'>Publicação gratuita</p>
+          <p className='mt-3 font-bold'>Cadastro gratuito + 15% de comissão por serviço</p>
           <p className='mt-2 text-(--texto-apoio)'>
-            Publique serviços aprovados sem custo. No MVP, a comissão de 15% é calculada ao confirmar uma contratação simulada.
+            Cadastre sua empresa e ofereça seus serviços na plataforma. Sem mensalidade: a comissão é cobrada quando um serviço é fechado e pago pelo I Agora.
           </p>
           <Botao
             como='a'
@@ -49,10 +50,10 @@ export default function PlanosPublicacaoEmpresa({
               Holofote
             </h2>
             <p className='mt-3'>
-              <strong>{moeda(holofote.preco)}</strong> por mês
+              <strong>{moeda(holofote.preco)}/mês + 12% de comissão por serviço</strong>
             </p>
             <p className='mt-2 text-(--texto-apoio)'>
-              Divulgação paga dentro do catálogo. No MVP, o pagamento é simulado e a comissão cai para 12% nas contratações confirmadas.
+              Sua empresa em destaque na plataforma, com mais visibilidade e uma comissão menor sobre os serviços fechados e pagos pelo I Agora.
             </p>
             <Botao
               como={Link}

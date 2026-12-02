@@ -10,6 +10,7 @@ import Rotina from '../../features/rotina/rotina';
 import FinancasA from '../../features/financas/financasA';
 import PerfilDaConta from '../../features/auth/perfilDaConta';
 import ConfirmarEmail from '../../features/auth/confirmarEmail';
+import EntrarDemo from '../../features/auth/entrarDemo';
 import { PaginaPlanos } from '../../features/perfil/planos';
 import { Agradecimentos, Ferramentas } from '../../features/sobre-nos/paginasInstitucionais';
 import {
@@ -310,6 +311,8 @@ const rotas = createBrowserRouter([
         element: <RotaPublica />,
         children: [
           { path: '/login', element: <Funcionalidades.Autenticacao /> },
+          { path: '/demo/entrar', element: <EntrarDemo /> },
+          { path: '/demo/empresa/entrar', element: <EntrarDemo perfil='empresa' /> },
           { path: '/confirmar-email', element: <ConfirmarEmail /> },
           {
             path: '/cadastro/dados-da-empresa',
@@ -325,6 +328,7 @@ const rotas = createBrowserRouter([
             children: [
               { path: '/', element: <Funcionalidades.PaginaInicial /> },
               { path: '/planos', element: <PaginaPlanos /> },
+              { path: '/gora', element: <Funcionalidades.InteligenciaArtificial /> },
               { path: '/ferramentas', element: <Ferramentas /> },
               { path: '/agradecimentos', element: <Agradecimentos /> },
               { path: '/sobrenos', element: <Funcionalidades.SobreNos /> },

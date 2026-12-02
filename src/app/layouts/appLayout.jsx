@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Cabecalho } from '../../shared/index';
 import { HoverMenuLateral } from './components/useMenuLateral';
+import GuiaSecao from '../../features/onboarding/GuiaSecao';
 
 export default function LayoutAplicacao({
   varianteCabecalho,
@@ -42,6 +43,7 @@ export default function LayoutAplicacao({
       <HoverMenuLateral.Provider value={hoverMenu}>
         {children ?? <Outlet />}
       </HoverMenuLateral.Provider>
+      <GuiaSecao />
     </div>
   );
 }

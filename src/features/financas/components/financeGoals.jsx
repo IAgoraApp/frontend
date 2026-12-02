@@ -70,6 +70,7 @@ export default function CartoesMetas({ metas, aoAbrir }) {
           <li key={meta.id}>
             <button
               type='button'
+              data-guia-secao-alvo='financas-meta-cartao'
               onClick={() => aoAbrir(meta)}
               className='flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-(--borda-suave) bg-white text-left hover:border-(--laranja-destaque)'
             >

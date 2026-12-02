@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom';
-import { House, CalendarDays, Wallet, Store, Sparkles } from 'lucide-react';
 import { dataCurta, moeda, useBancoMvp } from '../../app/dados/bancoMvp';
 import { PaginaMvp, ResumoMvp, VazioMvp } from '../../shared/ui/mvp';
 export default function InicioA() {
@@ -38,20 +36,6 @@ export default function InicioA() {
           ['Cuidados da casa', limpezas.length, 'Atividades cadastradas'],
         ]}
       />
-      <nav className='mvp-atalhos' aria-label='Acessos rápidos'>
-        {[
-          [House, 'Minha casa', '/casa'],
-          [CalendarDays, 'Minha rotina', '/rotina'],
-          [Wallet, 'Finanças', '/financas'],
-          [Store, 'Encontrar ajuda', '/marketplace'],
-          [Sparkles, 'Conversar com a IA', '/ia'],
-        ].map(([Icone, nome, rota]) => (
-          <Link key={rota} to={rota}>
-            <Icone size={19} />
-            {nome}
-          </Link>
-        ))}
-      </nav>
       <div className='mvp-grade'>
         <section className='mvp-painel'>
           <div className='mvp-painel-topo'>

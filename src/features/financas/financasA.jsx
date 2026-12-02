@@ -495,6 +495,7 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
                   mesCampo(mes, setMes)}
                 <Link
                   to={consulta({ visao: visaoAcao, novo: tipoNovo })}
+                  data-guia-secao-alvo='financas-novo'
                   className='inline-flex min-h-11 items-center gap-2 rounded-full bg-(--laranja-principal) px-4 py-2 text-sm font-bold text-white hover:bg-[#c43300]'
                 >
                   <Plus size={17} aria-hidden='true' /> {rotuloNovo}
@@ -511,6 +512,7 @@ export default function FinancasA({ usuario, rota = '/financas' }) {
                 <>
                   <section
                     aria-label='Resumo do mês'
+                    data-guia-secao-alvo='financas-resumo'
                     className='rounded-2xl border border-(--borda-suave) bg-white p-3 sm:p-4'
                   >
                     <dl className='grid grid-cols-2 gap-x-2 gap-y-2 sm:gap-x-0 lg:grid-cols-4'>

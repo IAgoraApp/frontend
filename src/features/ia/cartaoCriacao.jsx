@@ -32,6 +32,22 @@ const cartoes = {
     pagina: '/financas?visao=lancamentos',
     imagem: imagemLancamento,
   },
+  limpeza: {
+    titulo: 'Atividade de limpeza',
+    proposta: 'Proposta de limpeza',
+    salvo: 'Atividade de limpeza adicionada',
+    destino: 'Abrir em Limpeza',
+    pagina: '/limpeza',
+    imagem: imagemTarefa,
+  },
+  compra: {
+    titulo: 'Item de compra',
+    proposta: 'Proposta de compra',
+    salvo: 'Item adicionado à lista',
+    destino: 'Abrir lista de compras',
+    pagina: '/cozinha?visao=compras',
+    imagem: imagemReceita,
+  },
 };
 
 const moeda = new Intl.NumberFormat('pt-BR', {
@@ -54,6 +70,12 @@ async function salvarProposta(proposta, sessao, pagina) {
     valor,
     data,
     pago,
+    comodoId,
+    comodo,
+    proximaVez,
+    nomeItem,
+    quantidade,
+    listaId,
   } = proposta;
   if (proposta.tipoRegistro === 'receita') {
     const id = await salvarReceitaApi(
@@ -74,6 +96,22 @@ async function salvarProposta(proposta, sessao, pagina) {
     });
     return pagina + '&lancamento=' + registro.id;
   }
+  if (proposta.tipoRegistro === 'limpeza') {
+    const registro = await contaApi('/limpezas', {
+      metodo: 'POST',
+      token: sessao.token,
+      dados: { comodoId, nome, descricao, proximaVez },
+    });
+    return pagina + '?comodo=' + comodoId + '&limpeza=' + registro.id;
+  }
+  if (proposta.tipoRegistro === 'compra') {
+    const registro = await contaApi(`/compras/${listaId}/itens`, {
+      metodo: 'POST',
+      token: sessao.token,
+      dados: { nomeItem, quantidade, produtoId: null, valor: null },
+    });
+    return pagina + '&lista=' + listaId + '&item=' + registro.id;
+  }
   const tarefa = await contaApi('/assistente/tarefas', {
     metodo: 'POST',
     token: sessao.token,
@@ -87,6 +125,7 @@ export default function CartaoCriacao({
   registro,
   aoAtualizar,
   sessao,
+  salvarDemo,
   preparacao,
   compacto = false,
 }) {
@@ -95,15 +134,19 @@ export default function CartaoCriacao({
   const pagina = preparacao && proposta.tipoRegistro === 'lancamento'
     ? '/financas-b/registros?visao=lancamentos' : cartao.pagina;
   const requisicao = useRef(false);
-  const antiga = proposta.tipoRegistro !== 'receita'
+  const antiga = ['tarefa', 'lancamento'].includes(proposta.tipoRegistro)
     && (!Number.isInteger(proposta.categoriaId) || !proposta.categoria);
 
   async function salvar() {
-    if (requisicao.current || estado || antiga || !sessao?.token || lerSessao()?.token !== sessao.token) return;
+    if (requisicao.current || estado || antiga) return;
+    if (!sessao?.token && !salvarDemo) return;
+    if (sessao?.token && lerSessao()?.token !== sessao.token) return;
     requisicao.current = true;
     aoAtualizar({ estado: 'salvando' });
     try {
-      const destino = await salvarProposta(proposta, sessao, pagina);
+      const destino = sessao?.token
+        ? await salvarProposta(proposta, sessao, pagina)
+        : await salvarDemo(proposta);
       aoAtualizar({ estado: 'salvo', rota: destino });
     } catch (falha) {
       const incerto = !falha.status || falha.status >= 500;
@@ -188,6 +231,12 @@ export default function CartaoCriacao({
               {proposta.pago ? 'Liquidado' : 'Pendente'}
             </p>
           </>
+        )}
+        {proposta.tipoRegistro === 'limpeza' && (
+          <p>{proposta.comodo} · {dataCurta(proposta.proximaVez)}</p>
+        )}
+        {proposta.tipoRegistro === 'compra' && (
+          <p>{proposta.quantidade} × {proposta.nomeItem} · Lista “{proposta.lista}”</p>
         )}
         {erro && <p role='alert'>{erro}</p>}
         {rota || estado === 'incerto' ? (

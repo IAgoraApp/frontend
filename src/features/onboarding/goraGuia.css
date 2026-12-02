@@ -138,6 +138,13 @@
   background: #ffe8dc;
 }
 
+.gora-pular-tutorial {
+  width: 100%;
+  justify-content: center;
+  margin-top: 12px;
+  background: #fff;
+}
+
 .gora-opcao:focus-visible,
 .gora-voltar-conversa:focus-visible {
   outline: 3px solid #27608e;

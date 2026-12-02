@@ -55,7 +55,7 @@ export default function InicioEmpresa({ empresa, servicos, pedidos }) {
           destino='/empresa/planos'
           acao='Ver planos da empresa'
         />
-        <div className='inicio-paineis grid items-stretch gap-5 lg:grid-cols-2'>
+        <div className='inicio-paineis grid items-stretch gap-5 lg:grid-cols-2' data-guia-secao-alvo='empresa-conteudo'>
           <section
             className='inicio-tarefas flex min-w-0 items-center rounded-md bg-(--azul-escuro) p-7 sm:p-10'
             aria-labelledby='empresa-tarefas'

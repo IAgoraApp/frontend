@@ -20,12 +20,26 @@ export default function SecaoEncerramento() {
             ritmo.
           </p>
         </div>
-        <Link
-          to='/login'
-          className='inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-(--laranja-principal) px-5 font-bold text-white hover:bg-[#c43300] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
-        >
-          Acessar plataforma
-        </Link>
+        <div className='flex flex-wrap gap-3'>
+          <Link
+            to='/login'
+            className='inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-(--laranja-principal) px-5 font-bold text-white hover:bg-[#c43300] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
+          >
+            Acessar plataforma
+          </Link>
+          <Link
+            to='/demo/entrar'
+            className='inline-flex min-h-12 w-fit items-center rounded-full border border-white/70 px-5 font-bold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
+          >
+            Ver demo completa do Stand
+          </Link>
+          <Link
+            to='/demo/empresa/entrar'
+            className='inline-flex min-h-12 w-fit items-center rounded-full border border-white/70 px-5 font-bold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
+          >
+            Ver demo da empresa
+          </Link>
+        </div>
       </Container>
     </section>
   );

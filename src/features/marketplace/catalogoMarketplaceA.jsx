@@ -268,6 +268,7 @@ export default function CatalogoMarketplaceA({
                     <input
                       name='busca'
                       type='search'
+                      data-guia-secao-alvo='marketplace-busca'
                       placeholder='Ex.: faxina residencial'
                       defaultValue={busca}
                     />
@@ -372,53 +373,42 @@ export default function CatalogoMarketplaceA({
                           </span>
                         )}
                         <h3>
-                          {dentroDaEmpresa ? (
-                            s.titulo
-                          ) : (
-                            <Link
-                              className='mercado-a-cartao-link'
-                              to={`${prefixo}/servicos/${s.id}`}
-                              data-gora-alvo='servico'
-                              state={{
-                                retorno: {
-                                  url: localizacao.pathname + localizacao.search,
-                                  rotulo: ehEmpresa
-                                    ? 'Voltar ao perfil da empresa'
-                                    : ehFavoritos
-                                      ? 'Voltar aos favoritos'
-                                      : 'Voltar ao catálogo',
-                                  estado: ehEmpresa
-                                    ? localizacao.state
-                                    : undefined,
-                                },
-                              }}
-                            >
-                              {s.titulo}
-                            </Link>
-                          )}
-                        </h3>
-                        {dentroDaEmpresa ? (
-                          <span className='mercado-a-empresa'>
-                            <Building2 size={15} aria-hidden='true' />{' '}
-                            {perfil.nome}
-                          </span>
-                        ) : (
                           <Link
-                            className='mercado-a-empresa'
-                            to={`${prefixo}/empresas/${perfil.id}`}
+                            className='mercado-a-cartao-link'
+                            to={`${prefixo}/servicos/${s.id}`}
+                            data-gora-alvo='servico'
                             state={{
                               retorno: {
                                 url: localizacao.pathname + localizacao.search,
-                                rotulo: ehFavoritos
-                                  ? 'Voltar aos favoritos'
-                                  : 'Voltar ao catálogo',
+                                rotulo: ehEmpresa
+                                  ? 'Voltar ao perfil da empresa'
+                                  : ehFavoritos
+                                    ? 'Voltar aos favoritos'
+                                    : 'Voltar ao catálogo',
+                                estado: ehEmpresa
+                                  ? localizacao.state
+                                  : undefined,
                               },
                             }}
                           >
-                            <Building2 size={15} aria-hidden='true' />{' '}
-                            {perfil.nome}
+                            {s.titulo}
                           </Link>
-                        )}
+                        </h3>
+                        <Link
+                          className='mercado-a-empresa'
+                          to={`${prefixo}/empresas/${perfil.id}`}
+                          state={{
+                            retorno: {
+                              url: localizacao.pathname + localizacao.search,
+                              rotulo: ehFavoritos
+                                ? 'Voltar aos favoritos'
+                                : 'Voltar ao catálogo',
+                            },
+                          }}
+                        >
+                          <Building2 size={15} aria-hidden='true' />{' '}
+                          {perfil.nome}
+                        </Link>
                         <p>{s.descricao}</p>
                         {perfil.local_atendimento?.length > 0 && (
                           <span className='mercado-a-local'>
@@ -428,14 +418,9 @@ export default function CatalogoMarketplaceA({
                         )}
                         <div className='mercado-a-cartao-rodape'>
                           <strong>{precoServico(s)}</strong>
-                          {!dentroDaEmpresa && (
-                            <span
-                              className='mercado-a-cartao-acao'
-                              aria-hidden='true'
-                            >
-                              Ver serviço
-                            </span>
-                          )}
+                          <span className='mercado-a-cartao-acao' aria-hidden='true'>
+                            Ver serviço
+                          </span>
                         </div>
                       </div>
                     </li>
@@ -457,7 +442,7 @@ export default function CatalogoMarketplaceA({
               </div>
             )}
             {vitrineMvp && resultados.length > exibidos.length && (
-              <Link className='mvp-link mt-4 inline-flex min-h-11 items-center' to='/marketplace?todos=1'>
+              <Link className='mvp-link mt-4 inline-flex min-h-11 items-center' to={rotaCatalogo + '?todos=1'}>
                 Ver todos os serviços
               </Link>
             )}

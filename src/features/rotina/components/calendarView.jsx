@@ -95,6 +95,7 @@ export default function VisaoCalendario({
             <button
               type='button'
               className='rotina-mes-titulo'
+              data-guia-secao-alvo='rotina-calendario-mes'
               onClick={aoEscolherMes}
               aria-haspopup='dialog'
             >
@@ -235,6 +236,7 @@ export default function VisaoCalendario({
             </div>
             <BotaoRotina
               classe='rotina-agenda-nova'
+              data-gora-alvo='tarefa'
               onClick={() => aoCriar(diaAtivo)}
             >
               <Plus size={18} aria-hidden='true' /> Nova tarefa

@@ -34,10 +34,25 @@ import { useRotinaBanco } from '../rotina/hooks/useRotinaBanco';
 import { Botao, Container, Titulo } from '../../shared/ui';
 import { areasCriacao, criarRegistro } from './criarRegistros';
 import { areasPreparacao, criarRegistroPreparacao } from './criarPreparacao';
+import { salvarReceita } from '../cozinha/receitasDados';
 import './ia.css';
 
 function propostaValida(resposta) {
-  const { receita, tarefa, lancamento } = resposta;
+  const { receita, tarefa, lancamento, limpeza, compra } = resposta;
+  if (
+    typeof limpeza?.nome === 'string' && limpeza.nome.trim() &&
+    Number.isInteger(limpeza.comodoId) && limpeza.comodoId > 0 &&
+    typeof limpeza.comodo === 'string' && limpeza.comodo.trim() &&
+    typeof limpeza.proximaVez === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(limpeza.proximaVez) &&
+    normalizarData(limpeza.proximaVez) === limpeza.proximaVez
+  ) return { ...limpeza, tipoRegistro: 'limpeza' };
+  if (
+    typeof compra?.nomeItem === 'string' && compra.nomeItem.trim() &&
+    Number.isInteger(compra.quantidade) && compra.quantidade > 0 && compra.quantidade <= 10000 &&
+    Number.isInteger(compra.listaId) && compra.listaId > 0 &&
+    typeof compra.lista === 'string' && compra.lista.trim()
+  ) return { ...compra, nome: compra.nomeItem, tipoRegistro: 'compra' };
   if (
     typeof lancamento?.nome === 'string' &&
     lancamento.nome.trim() &&
@@ -97,6 +112,72 @@ function propostaValida(resposta) {
   return null;
 }
 
+function contextoDaDemo(dados) {
+  const usuario = dados.perfil?.user_id;
+  const casa = dados.casa;
+  const tarefas = dados.tarefas ?? [];
+  return {
+    rotina: {
+      temTarefas: tarefas.length > 0,
+      tarefas: tarefas.slice(0, 30).map(item => ({ nome: item.nome ?? item.title, prazo: item.prazo ?? item.date ?? '' })),
+      horariosSemTarefaRegistrada: [],
+      categorias: (dados.categorias ?? []).map(item => ({ id: item.id, nome: item.nome })),
+    },
+    financas: {
+      categorias: (dados.b.categoria_financas ?? [])
+        .filter(item => item.user_id === usuario)
+        .map(item => ({ id: item.id, nome: item.nome })),
+    },
+    limpeza: {
+      comodos: (dados.comodos ?? []).map(item => ({ id: item.id, nome: item.nome })),
+      atividades: (dados.limpezas ?? []).map(item => ({ nome: item.nome, proximaVez: item.proxima_vez ?? '' })),
+    },
+    compras: {
+      listas: (dados.b.compras ?? [])
+        .filter(item => item.casa_id === casa?.id)
+        .map(item => ({ id: item.id, nome: item.nome })),
+    },
+    receitas: (dados.b.receitas ?? [])
+      .filter(item => item.user_id === usuario)
+      .slice(0, 30)
+      .map(item => ({ nome: item.nome, tipo: item.tipo ?? '' })),
+  };
+}
+
+function salvarPropostaDemo(proposta, dados, despachar) {
+  if (!acessoLocal || !dados.perfil?.user_id)
+    throw new Error('A demonstração local não está disponível.');
+  if (proposta.tipoRegistro === 'receita') {
+    const id = salvarReceita(
+      { nome: proposta.nome, descricao: proposta.descricao ?? '', preparo: proposta.preparo, tipo: '', status: 'rascunho' },
+      proposta.ingredientes.map(item => ({ nome_item: item.nomeItem, quantidade: item.quantidade })),
+      dados.perfil.user_id
+    );
+    return '/cozinha?visao=minhas&receita=' + id;
+  }
+  let area;
+  let pedido;
+  if (proposta.tipoRegistro === 'limpeza') {
+    area = 'limpeza';
+    pedido = `Atividade: ${proposta.nome}; cômodo: ${proposta.comodo}; data: ${proposta.proximaVez}`;
+  } else if (proposta.tipoRegistro === 'compra') {
+    area = 'compras';
+    pedido = `Adicione ${proposta.quantidade} ${proposta.nomeItem} na lista ${proposta.lista}`;
+  } else if (proposta.tipoRegistro === 'tarefa') {
+    area = 'rotina';
+    const repeticao = { diaria: 'diária', semanal: 'semanal', mensal: 'mensal' }[proposta.frequencia] ?? '';
+    pedido = `Tarefa: ${proposta.nome}; data: ${proposta.prazo.slice(0, 10)}; horário: ${proposta.prazo.slice(11, 16)}; categoria: ${proposta.categoria}; ${repeticao}`;
+  } else if (proposta.tipoRegistro === 'lancamento') {
+    area = 'financas';
+    const verbo = proposta.pago ? (proposta.tipo === 'receita' ? 'Recebi' : 'Gastei') : '';
+    pedido = `${verbo} ${proposta.tipo}: R$ ${proposta.valor} em ${proposta.nome}; descrição: ${proposta.nome}; categoria: ${proposta.categoria}; data: ${proposta.data}`;
+  }
+  if (!area) throw new Error('Este tipo de registro não está disponível na demonstração.');
+  const resultado = criarRegistro(area, pedido, dados, despachar);
+  if (resultado.pendente) throw new Error(resultado.texto);
+  return resultado.rota;
+}
+
 const sugestoes = [
   {
     Icone: Truck,
@@ -120,35 +201,6 @@ const sugestoes = [
   },
 ];
 
-function responder(texto, preparacao) {
-  const pergunta = texto
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-  if (
-    preparacao &&
-    /financ|dinheiro|orcamento|reserva|gasto|simul|custo/.test(pergunta)
-  )
-    return 'Abra Finanças e informe a renda, a reserva e a data da mudança. Em Custos previstos, separe os gastos iniciais dos mensais. Em Meu dinheiro, compare o saldo atual com o previsto após a mudança. Em Metas, você pode usar os custos do imóvel para calcular quanto guardar por mês ou por dia.';
-  if (preparacao && /servic|empre|frete|montagem/.test(pergunta))
-    return 'Em Empresas e Serviços, pesquise pelo serviço que precisa e confira onde o prestador atende. Para pedir orçamento de mudança, informe origem, destino, data, volume e se vai precisar de desmontagem ou montagem.';
-  if (/receita/.test(pergunta))
-    return 'Para montar uma receita, me diga quais ingredientes você tem e para quantas pessoas quer cozinhar. Na Cozinha, use Nova receita para guardar os ingredientes, as quantidades e o modo de preparo.';
-  if (/atividades de limpeza/.test(pergunta))
-    return 'Comece com tarefas pequenas por cômodo:\n\n• Cozinha: limpe bancada e fogão após o uso.\n• Banheiro: lave pia, vaso e box semanalmente.\n• Quarto: troque a roupa de cama uma vez por semana.\n\nEm Limpeza, abra o cômodo e use Adicionar tarefa para registrar os cuidados e escolher a próxima data.';
-  if (/servic|negocio|empresa|cliente|anuncio/.test(pergunta))
-    return 'Para apresentar seus serviços no I Agora:\n\n1. Complete o perfil da empresa com sua área de atuação e região atendida.\n2. Crie um anúncio com uma descrição clara do que está incluído no serviço.\n3. Adicione fotos que mostrem seu trabalho e revise os dados de contato.\n\nVocê pode acompanhar seus anúncios e os contatos pelo painel da empresa.';
-  if (/mudan|morar|alug|apartamento/.test(pergunta))
-    return 'Uma mudança fica mais simples quando você separa o que precisa decidir do que precisa fazer. Comece assim:\n\n1. Liste o que importa no novo lugar: localização, espaço e acesso ao transporte.\n2. Anote os custos da mudança e as despesas que vão se repetir todo mês.\n3. Faça uma lista do essencial para os primeiros dias, antes de comprar o restante.\n4. Organize documentos, caixas e transporte em um checklist.\n\nA Minha jornada reúne as etapas da preparação para morar sozinho.';
-  if (/rotina|semana|tempo|tarefa/.test(pergunta))
-    return 'Experimente começar com uma semana possível:\n\n1. Anote seus compromissos com horário fixo.\n2. Escolha até três prioridades por dia.\n3. Distribua as tarefas da casa em blocos curtos.\n4. Reserve espaço para descanso e imprevistos.\n\nNa página Rotina, você pode cadastrar tarefas e acompanhar a agenda. Ajuste a frequência conforme perceber o que funciona para você.';
-  if (/casa|limp|cozinha|comida|refeicao/.test(pergunta))
-    return 'Para cuidar do seu canto sem acumular tudo para um dia:\n\n• No dia a dia, cuide da louça e das superfícies que você usou.\n• Durante a semana, distribua roupa, banheiro e limpeza do chão conforme a necessidade.\n• Antes das compras, confira o que já tem e planeje algumas refeições.\n\nNa área Casa, você encontra os espaços de Limpeza e Cozinha para organizar esses cuidados.';
-  if (/financ|dinheiro|orcamento|gasto|conta/.test(pergunta))
-    return 'Posso mostrar como organizar seus registros no I Agora:\n\n1. Registre entradas e saídas na área de finanças.\n2. Separe os lançamentos por categoria.\n3. Cadastre vencimentos e acompanhe suas metas.\n\nAssim, você reúne as informações para revisar seu planejamento. Esta demonstração não analisa seus dados financeiros.';
-  return 'Esta é uma demonstração com respostas prontas sobre o I Agora. Posso orientar sobre mudança, cuidados com a casa, rotina, finanças e divulgação de serviços.\n\nExperimente perguntar “Como montar uma rotina para a semana?” ou escolha um dos assuntos sugeridos em uma nova conversa.';
-}
-
 const iconesCriacao = {
   rotina: ListChecks,
   limpeza: SprayCan,
@@ -171,7 +223,7 @@ export default function InteligenciaArtificial() {
 
 function AcessoIA({ pathname, state, sessao }) {
   const token = sessao?.token;
-  const [resultado, setResultado] = useState(token ? 'carregando' : 'bloqueado');
+  const [resultado, setResultado] = useState(token ? 'carregando' : 'demo');
   const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
@@ -180,7 +232,7 @@ function AcessoIA({ pathname, state, sessao }) {
     contaApi('/assistente/acesso', { token, signal: controle.signal })
       .then(dados => {
         if (!controle.signal.aborted)
-          setResultado(dados.permitido ? 'liberado' : 'bloqueado');
+          setResultado(dados.permitido ? 'liberado' : 'demo');
       })
       .catch(() => {
         if (!controle.signal.aborted) setResultado('erro');
@@ -190,6 +242,9 @@ function AcessoIA({ pathname, state, sessao }) {
 
   if (resultado === 'liberado') {
     return <ConversaIA pathname={pathname} state={state} autenticacao={sessao} />;
+  }
+  if (resultado === 'demo') {
+    return <ConversaIA pathname={pathname} state={state} autenticacao={null} />;
   }
 
   return (
@@ -396,7 +451,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
         resposta = {
           texto:
             !proposta &&
-            (resultado.receita || resultado.tarefa || resultado.lancamento)
+            (resultado.receita || resultado.tarefa || resultado.lancamento || resultado.limpeza || resultado.compra)
               ? resultado.texto +
                 '\n\nA proposta veio incompleta. Peça uma nova versão para poder salvar.'
               : resultado.texto,
@@ -433,7 +488,45 @@ function ConversaIA({ pathname, state, autenticacao }) {
         };
       }
     } else {
-      resposta = { texto: responder(conteudo, preparacao) };
+      setMensagemPendente(conteudo);
+      setErro('');
+      try {
+        const resultado = await contaApi('/assistente/demo/conversas', {
+          metodo: 'POST',
+          timeout: 35000,
+          dados: {
+            preparacao,
+            contextoDemo: acessoLocal ? contextoDaDemo(dados) : undefined,
+            mensagens: [
+              ...mensagens.slice(-8).map(({ papel, texto }) => ({
+                papel,
+                texto: texto.slice(0, 4000),
+              })),
+              { papel: 'usuario', texto: conteudo },
+            ],
+          },
+        });
+        const proposta = propostaValida(resultado);
+        resposta = {
+          texto:
+            !proposta &&
+            (resultado.receita || resultado.tarefa || resultado.lancamento || resultado.limpeza || resultado.compra)
+              ? resultado.texto +
+                '\n\nA proposta veio incompleta. Peça uma nova versão para poder salvar.'
+              : resultado.texto,
+          links: resultado.links,
+          proposta,
+          receitaSugerida: propostaValida({ receita: resultado.receitaSugerida }),
+        };
+      } catch (falha) {
+        setMensagemPendente('');
+        setTexto(conteudo);
+        setErro(!falha.status || falha.status >= 500
+          ? 'A IA da demonstração está indisponível. Confira se o backend está iniciado e tente novamente.'
+          : falha.message);
+        return;
+      }
+      setMensagemPendente('');
     }
     const novasMensagens = [
       {
@@ -701,6 +794,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
                       registro={mensagem.registro}
                       sessao={autenticacao}
                       preparacao={preparacao}
+                      salvarDemo={acessoLocal ? proposta => salvarPropostaDemo(proposta, dados, despachar) : undefined}
                       aoAtualizar={registro =>
                         alterarConversa(
                           conversa.id,
@@ -812,6 +906,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
             </label>
             <textarea
               id='ia-mensagem'
+              data-guia-secao-alvo='gora-pergunta'
               ref={campo}
               rows={2}
               maxLength={2000}
@@ -878,6 +973,7 @@ function ConversaIA({ pathname, state, autenticacao }) {
               <button
                 type='submit'
                 className='ia-enviar'
+                data-guia-secao-alvo='gora-enviar'
                 disabled={!texto.trim() || enviando || carregandoHistorico}
                 aria-label='Enviar mensagem'
               >

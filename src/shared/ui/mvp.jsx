@@ -12,9 +12,10 @@ export function PaginaMvp({
   children,
   cabecalho = true,
   classe = '',
+  alvoGuia,
 }) {
   return (
-    <main className={`mvp-pagina ${classe}`}>
+    <main className={`mvp-pagina ${classe}`} data-guia-secao-alvo={alvoGuia}>
       {cabecalho && (
         <header className='mvp-cabecalho'>
           <div>

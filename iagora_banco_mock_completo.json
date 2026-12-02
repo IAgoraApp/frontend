@@ -2090,7 +2090,7 @@
         "nota": 4.8,
         "status_publicacao": "publicado",
         "publicado_em": "2026-11-01T10:00:00",
-        "expira_em": "2026-12-01T10:00:00"
+        "expira_em": null
       },
       {
         "id": 2,
@@ -2179,7 +2179,7 @@
         "servico_id": 1,
         "plano_id": 2,
         "inicio": "2026-11-01T10:00:00",
-        "fim": "2026-12-01T10:00:00",
+        "fim": null,
         "valor": 99.9,
         "status": "ativa"
       },

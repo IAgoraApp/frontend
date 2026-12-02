@@ -51,7 +51,7 @@ export default function MarketplaceA({ dentroDaEmpresa = false }) {
   );
   const prefixo = dentroDaEmpresa ? '/empresa/marketplace' : '';
   const caminho = prefixo && pathname.startsWith(prefixo)
-    ? pathname.slice(prefixo.length) : pathname;
+    ? (pathname.slice(prefixo.length) || '/marketplace') : pathname;
   const voltar = prefixo || '/marketplace';
   const servico = caminho.startsWith('/servicos/')
     ? servicos.find(s => s.id === Number(id))

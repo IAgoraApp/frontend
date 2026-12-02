@@ -1159,6 +1159,12 @@ export default function SecaoHero() {
             <Link to='/login' className='inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-(--laranja-principal) px-6 font-bold text-white hover:bg-[#c43300] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--azul-principal)'>
               Acessar plataforma
             </Link>
+            <Link to='/demo/entrar' className='inline-flex min-h-12 items-center justify-center rounded-full border border-(--azul-titulo) bg-white px-6 font-bold text-(--azul-titulo) hover:bg-(--azul-fundo) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--azul-principal)'>
+              Ver demo completa do Stand
+            </Link>
+            <Link to='/demo/empresa/entrar' className='inline-flex min-h-12 items-center justify-center rounded-full border border-(--azul-titulo) bg-white px-6 font-bold text-(--azul-titulo) hover:bg-(--azul-fundo) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--azul-principal)'>
+              Ver demo da empresa
+            </Link>
             <a href='#funcionalidades' className='inline-flex min-h-12 items-center justify-center rounded-full border border-(--borda-suave) bg-white px-6 font-bold text-(--azul-titulo) hover:bg-(--azul-fundo) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--azul-principal)'>
               Conhecer os recursos
             </a>

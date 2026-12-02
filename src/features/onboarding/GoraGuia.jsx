@@ -306,7 +306,7 @@ export function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos, are
   );
 }
 
-function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
+function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao, pular }) {
   const [recolhido, setRecolhido] = useState(false);
   const { pathname, search } = useLocation();
   const noChecklist = pathname === '/minhajornada';
@@ -329,6 +329,7 @@ function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
       aria-expanded={!recolhido} onClick={() => setRecolhido(!recolhido)}>
       {recolhido ? 'Mostrar dica da GORA' : 'Recolher dica'}
     </button>
+    <button type='button' className='gora-opcao' onClick={pular}>Pular tutorial</button>
   </div>;
   return (
     <aside className='gora-pratica' aria-label='Prática com a GORA'>
@@ -337,7 +338,7 @@ function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
   );
 }
 
-export function ConversaGora({ escolher, fechar, preparacao, categorias, podeFechar = false }) {
+export function ConversaGora({ escolher, fechar, pular, preparacao, categorias, podeFechar = false }) {
   const primeiraResposta = useRef(null);
   useEffect(() => primeiraResposta.current?.focus(), []);
   return createPortal(
@@ -380,6 +381,9 @@ export function ConversaGora({ escolher, fechar, preparacao, categorias, podeFec
             </Link>
           </>}
         </div>
+        {pular && <button type='button' className='gora-opcao gora-pular-tutorial' onClick={pular}>
+          Pular tutorial
+        </button>}
       </section>
     </div>,
     document.body,
@@ -402,6 +406,12 @@ export default function GoraGuia({ conta, preparacao, categorias, aulas = [], ch
     trilhaMorar.some(etapa => etapa.id === pratica.etapa);
   const emPratica = mostraPratica && pathname !== rotaAulas;
   useEffect(() => {
+    if (localizacao.state?.guiaSecao && passo !== 'concluido') {
+      setPasso('concluido');
+      try { localStorage.setItem(chave, JSON.stringify({ passo: 'concluido' })); } catch { /* mantém a navegação atual */ }
+    }
+  }, [chave, localizacao.state?.guiaSecao, passo]);
+  useEffect(() => {
     if (preparacao && novaPratica && pathname !== rotaAulas)
       salvarPratica(chavePratica, novaPratica);
     else if (!preparacao || pathname === rotaAulas || (!podeRetomarPratica && !novaPratica))
@@ -416,7 +426,7 @@ export default function GoraGuia({ conta, preparacao, categorias, aulas = [], ch
     }
   }
   const inicialDoPerfil = preparacao ? 'renda' : categorias ? 'tarefa' : 'categoria';
-  const ativo = passo !== 'concluido';
+  const ativo = passo !== 'concluido' && !localizacao.state?.guiaSecao;
   const passoFinanceiro = preparacao && ['renda', 'gasto', 'fim'].includes(passo);
   const noDinheiro = pathname === '/financas-b' &&
     new URLSearchParams(localizacao.search).get('visao') === 'dinheiro';
@@ -451,7 +461,7 @@ export default function GoraGuia({ conta, preparacao, categorias, aulas = [], ch
   if (destino) return <Navigate to={destino} replace />;
   const orientacao = mostraPratica && (
     <GuiaDaPratica key={pratica.etapa + ':' + pathname} etapa={pratica.etapa}
-      fala={pratica.fala} voltarRota={pratica.voltarRota} voltarAcao={pratica.voltarAcao} />
+      fala={pratica.fala} voltarRota={pratica.voltarRota} voltarAcao={pratica.voltarAcao} pular={encerrar} />
   );
   return (
     <ContextoGora.Provider value={contexto}>
@@ -459,14 +469,15 @@ export default function GoraGuia({ conta, preparacao, categorias, aulas = [], ch
       {passo === 'conversa' && !naHome
         ? <Link className='gora-voltar-conversa' to='/home-b'>Continuar com a GORA</Link> :
         passo === 'conversa' || passo === 'ajuda'
-        ? <ConversaGora escolher={atualizar} fechar={encerrar} preparacao={preparacao}
+        ? <ConversaGora escolher={atualizar} fechar={encerrar}
+            pular={passo === 'conversa' ? encerrar : null} preparacao={preparacao}
             categorias={categorias} podeFechar={passo === 'ajuda'} /> :
         emPratica ? null : preparacao && (assuntos[passo] || passo === 'fim-aula' || passo === 'menu') && foraDoTutorial.test(pathname)
           ? <Link className='gora-voltar-conversa' to={planoDoGuia(passo, preparacao, categorias, aulas, localizacao).rota}>Continuar com a GORA</Link> :
         passoFinanceiro && !noDinheiro
           ? <Link className='gora-voltar-conversa' to={rotaDinheiro}>Continuar com a GORA</Link> :
         ativo ? <BalaoGora plano={planoDoGuia(passo, preparacao, categorias, aulas, localizacao)}
-          encerrar={encerrar}
+          encerrar={encerrar} pular={encerrar}
           areaInicial={!preparacao ? areaInicial : null}
           conversar={preparacao ? () => atualizar('conversa') : null}
           semRenda={preparacao && passo === 'renda' ? () => atualizar('sem-renda') : null}

@@ -111,6 +111,7 @@ export default function ColecaoFinancas({
               <li key={registro.id}>
                 <button
                   type='button'
+                  data-guia-secao-alvo='financas-registro'
                   onClick={() => abrir(registro)}
                   className={
                     'flex h-full w-full cursor-pointer items-center gap-3 rounded-xl py-3 text-left hover:bg-(--azul-fundo) ' +

@@ -209,6 +209,7 @@ function EmpresaConteudo({ visao }) {
     <PaginaMvp
       cabecalho={!precisaAnuncio}
       classe={precisaAnuncio ? 'empresa-anuncio-pagina' : ''}
+        alvoGuia={visao === 'anuncios' ? 'empresa-servicos' : visao === 'contatos' ? 'empresa-atendimentos' : visao === 'marketplace' ? 'empresa-marketplace' : 'empresa-conteudo'}
       titulo={titulos[visao]}
       descricao={
         visao === 'previa'
@@ -219,7 +220,7 @@ function EmpresaConteudo({ visao }) {
       }
       acao={
         visao === 'anuncios' ? (
-          <Link className='mvp-primario' to='/empresa/anunciar'>
+          <Link className='mvp-primario' to='/empresa/anunciar' data-guia-secao-alvo='empresa-servicos'>
             Cadastrar serviço
           </Link>
         ) : null
