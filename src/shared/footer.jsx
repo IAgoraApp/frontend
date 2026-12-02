@@ -56,8 +56,6 @@ export default function Rodape({ variante = 'padrao' }) {
               : '/como-funciona',
         },
         { rotulo: 'Sobre nós', rota: '/sobre-nos' },
-        { rotulo: 'Ferramentas', rota: '/ferramentas' },
-        { rotulo: 'Agradecimentos', rota: '/agradecimentos' },
       ],
     },
     {
@@ -96,7 +94,7 @@ export default function Rodape({ variante = 'padrao' }) {
       <Container classe='pt-10 pb-8 lg:pt-16'>
         <div className='grid gap-10 lg:gap-16 [@media(1024px<=width<1400px)]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[1400px]:grid-cols-[360px_minmax(0,1fr)]'>
           <div>
-            <Link
+            <span
               to='/'
               aria-label='Página inicial I Agora'
               className='inline-block rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--laranja-principal)'
@@ -108,7 +106,7 @@ export default function Rodape({ variante = 'padrao' }) {
                 height='46'
                 className='h-[46px] w-[126px] rounded-xl object-cover'
               />
-            </Link>
+            </span>
             <p className='mt-4 max-w-[360px] text-base leading-[26px]'>
               Um guia para conquistar e cuidar da sua independência.
             </p>
@@ -157,7 +155,16 @@ export default function Rodape({ variante = 'padrao' }) {
                   ['LinkedIn', 'https://www.linkedin.com/company/i-agora/?viewAsMember=true'],
                 ].map(([rotulo, href]) => (
                   <li key={rotulo}>
-                    <a href={href} className='text-sm leading-8 wrap-anywhere hover:text-(--azul-titulo) hover:underline'>
+                    <a
+                      href={href}
+                      target={href.startsWith('https://') ? '_blank' : undefined}
+                      rel={
+                        href.startsWith('https://')
+                          ? 'noopener noreferrer'
+                          : undefined
+                      }
+                      className='text-sm leading-8 wrap-anywhere hover:text-(--azul-titulo) hover:underline'
+                    >
                       {rotulo}
                     </a>
                   </li>

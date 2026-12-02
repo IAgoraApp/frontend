@@ -243,7 +243,7 @@ function useAlvoVisivel(nome, ativo) {
   return ativo && medida?.nome === nome && medida?.key === key ? medida : null;
 }
 
-function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos, areaInicial }) {
+export function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos, areaInicial, acaoPrimaria, alternativa, pular }) {
   const medida = useAlvoVisivel(plano.alvo, true);
   if (medida?.formulario) return createPortal(
     <span className='gora-execucao' role='status' aria-label='Gora aguarda a conclusão da atividade'>
@@ -273,7 +273,11 @@ function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos, areaInicia
           <p>{noMenu ? plano.falaMenu : plano.fala}</p>
         </div>
         <div className='gora-acoes'>
-          {areaInicial
+          {acaoPrimaria && (!acaoPrimaria.ocultarComAlvo || !retangulo)
+            ? <button type='button' className='gora-primario' onClick={acaoPrimaria.aoClicar}>
+                {acaoPrimaria.rotulo} <ArrowRight size={18} aria-hidden='true' />
+              </button>
+            : areaInicial
             ? <Link className='gora-primario' to={areaInicial.rota} onClick={areaInicial.aoAbrir}>
                 Começar pela Rotina <ArrowRight size={18} aria-hidden='true' />
               </Link>
@@ -292,6 +296,8 @@ function BalaoGora({ plano, encerrar, conversar, semRenda, semGastos, areaInicia
               : null}
           {semRenda && <button className='gora-opcao' type='button' onClick={semRenda}>Ainda não tenho renda</button>}
           {semGastos && <button className='gora-opcao' type='button' onClick={semGastos}>Ainda não tenho gastos</button>}
+          {alternativa && <button className='gora-opcao' type='button' onClick={alternativa.aoClicar}>{alternativa.rotulo}</button>}
+          {pular && <button className='gora-opcao' type='button' onClick={pular}>Pular tutorial</button>}
           {conversar && <button className='gora-opcao' type='button' onClick={conversar}>Mudar de assunto</button>}
         </div>
       </aside>
@@ -331,7 +337,7 @@ function GuiaDaPratica({ etapa, fala, voltarRota, voltarAcao }) {
   );
 }
 
-function ConversaGora({ escolher, fechar, preparacao, categorias, podeFechar = false }) {
+export function ConversaGora({ escolher, fechar, preparacao, categorias, podeFechar = false }) {
   const primeiraResposta = useRef(null);
   useEffect(() => primeiraResposta.current?.focus(), []);
   return createPortal(

@@ -95,6 +95,7 @@ export default function DespensaA() {
           <button
             className='mvp-primario'
             type='button'
+            data-gora-alvo='despensa'
             onClick={() => setAdicionando(true)}
           >
             <Plus size={18} aria-hidden='true' /> Adicionar produto

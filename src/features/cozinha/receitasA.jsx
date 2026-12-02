@@ -120,6 +120,7 @@ function ReceitaCard({
       <Link
         className='receitas-card-link'
         to={caminho(visao, { receita: receita.id })}
+        data-gora-alvo='receita'
       >
         <Foto key={foto?.endereco} receita={receita} />
         <div className='receitas-card-texto'>

@@ -142,7 +142,7 @@ export default function EncontrarCasa() {
       chaveSecao='imoveis-desejados'
       acao={
         usuario && (
-          <BotaoCasa onClick={() => abrirEditor()}>
+          <BotaoCasa onClick={() => abrirEditor()} data-gora-alvo='imovel'>
             <Plus size={17} aria-hidden='true' /> Adicionar imóvel
           </BotaoCasa>
         )

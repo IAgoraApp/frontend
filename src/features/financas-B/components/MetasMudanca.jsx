@@ -234,7 +234,7 @@ export default function MetasMudanca({
           </Link>
         );
       })}
-      <Link className='meta-cartao-adicionar' to={rotaMeta('nova')}>
+      <Link className='meta-cartao-adicionar' to={rotaMeta('nova')} data-gora-alvo='meta'>
         <Plus size={38} strokeWidth={1.6} aria-hidden='true' /> Adicionar meta
       </Link>
     </section>

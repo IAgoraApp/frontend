@@ -211,6 +211,7 @@ export default function ComprasA({ banco, casaId }) {
           <button
             className={lista ? 'cozinha-botao' : 'mvp-primario'}
             type='button'
+            data-gora-alvo={!lista ? 'compras' : undefined}
             onClick={() => setEditor({ tipo: 'lista', valores: lista || {} })}
           >
             {lista ? (

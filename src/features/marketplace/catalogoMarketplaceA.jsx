@@ -378,6 +378,7 @@ export default function CatalogoMarketplaceA({
                             <Link
                               className='mercado-a-cartao-link'
                               to={`${prefixo}/servicos/${s.id}`}
+                              data-gora-alvo='servico'
                               state={{
                                 retorno: {
                                   url: localizacao.pathname + localizacao.search,

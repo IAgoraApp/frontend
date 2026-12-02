@@ -22,7 +22,7 @@ export default function ListaCompras({
   return (
     <div className='space-y-5'>
       <div className='flex flex-wrap gap-3'>
-        <BotaoCasa onClick={() => aoEditar(null)}>+ Adicionar item</BotaoCasa>
+        <BotaoCasa onClick={() => aoEditar(null)} data-gora-alvo='compras'>+ Adicionar item</BotaoCasa>
         <BotaoCasa secundario onClick={aoGerar}>
           Gerar a partir do plano
         </BotaoCasa>
